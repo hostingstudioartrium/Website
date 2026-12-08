@@ -4,6 +4,8 @@ import { LeafTornado } from "@/components/animations/LeafTornado";
 import { ScrollRefresh } from "@/components/animations/ScrollRefresh";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { BackToTop } from "@/components/ui/scroll/BackToTop";
+import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { getPageSections, section } from "@/lib/content";
@@ -64,6 +66,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <ScrollRefresh />
         <SmoothScroll />
+        <CustomScrollbar />
+        <BackToTop />
         <LeafTornado />
       </body>
     </html>

@@ -1,6 +1,9 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { jumpScrollTo } from "./lenisStore";
 
+/** The pins this module will remove once they have played: their scroll space is only there for a while. */
+export const passingPins = new WeakSet<ScrollTrigger>();
+
 /** Callbacks to spread into a pinned ScrollTrigger's config. */
 export type PinCallbacks = {
   onLeave: (self: ScrollTrigger) => void;
@@ -61,6 +64,7 @@ export function playOnScrollDown(
     onLeave: release,
     // The page can load (or re-measure) already scrolled past the section: release it straight away.
     onRefresh: (self) => {
+      if (!killed.has(self)) passingPins.add(self);
       if (self.scroll() > self.end) requestAnimationFrame(() => release(self));
     },
   };

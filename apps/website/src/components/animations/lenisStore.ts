@@ -30,3 +30,37 @@ export function jumpToTop() {
   lenis?.scrollTo(0, { immediate: true, force: true });
   window.scrollTo({ top: 0, behavior: "instant" });
 }
+
+/**
+ * Scrolls to `y`. Smooth: an eased glide whose length grows with the distance (0.6 s to 1.8 s), then `onDone`.
+ * Otherwise at once, keeping Lenis in step (for dragging a scrollbar).
+ */
+export function scrollToY(y: number, smooth: boolean, onDone?: () => void) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!lenis) {
+    window.scrollTo({ top: y, behavior: smooth && !reduced ? "smooth" : "instant" });
+    onDone?.();
+    return;
+  }
+  if (!smooth || reduced) {
+    lenis.scrollTo(y, { immediate: true, force: true });
+    onDone?.();
+    return;
+  }
+  const distance = Math.abs(y - window.scrollY);
+  const duration = Math.min(1.8, Math.max(0.6, distance / 4000));
+  lenis.scrollTo(y, { duration, force: true, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: () => onDone?.() });
+}
+
+/**
+ * Glides to the very top of the page. On the way up, sections that played on the way down are put back and add
+ * their scroll space again (see playOnScrollDown), which can leave the glide short of the top: it then finishes there.
+ */
+export function glideToTop() {
+  const finish = () => {
+    if (window.scrollY > 1) jumpToTop();
+  };
+  scrollToY(0, true, () => {
+    if (window.scrollY > 1) scrollToY(0, true, finish);
+  });
+}
