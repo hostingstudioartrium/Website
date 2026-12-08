@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "node scripts/build.mjs",
-    "start": "node dist/server.mjs",
+    "start": "node --env-file-if-exists=../../.env dist/server.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

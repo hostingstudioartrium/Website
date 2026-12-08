@@ -14,3 +14,6 @@ services:
         value: production
       - key: NODE_VERSION
         value: "24"
+      # Set in the Render dashboard, never in this file. Leave empty to keep the admin closed.
+      - key: ADMIN_PASSWORD
+        sync: false

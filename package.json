@@ -21,7 +21,7 @@
     "dev:api": "pnpm --filter @artrium/api dev",
     "build": "node scripts/build.mjs",
     "typecheck": "pnpm -r typecheck",
-    "start": "node apps/api/dist/server.mjs"
+    "start": "node --env-file-if-exists=.env apps/api/dist/server.mjs"
   },
   "engines": {
     "node": ">=22.13"

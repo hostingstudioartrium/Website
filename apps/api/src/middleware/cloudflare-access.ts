@@ -7,17 +7,15 @@ import type { AppEnv } from "../types";
  *
  * - Local development (ENVIRONMENT=development and the request host is localhost or 127.0.0.1):
  *   allowed, so the admin can be tested with `pnpm dev`. Nothing is shared with the public internet.
- * - Any other host: fail closed with 503. Production must verify the Cloudflare Access JWT
- *   (`Cf-Access-Jwt-Assertion`: signature, audience and issuer against CLOUDFLARE_ACCESS_TEAM_DOMAIN
- *   and CLOUDFLARE_ACCESS_AUD). That verification is not implemented yet, so admin routes stay closed.
- *
- * No custom password authentication is implemented in this project.
+ * - Password protected (ADMIN_PROTECTED): allowed. The server (src/server.ts) has already checked the
+ *   ADMIN_USER / ADMIN_PASSWORD from the environment with HTTP Basic Auth before the request got here.
+ * - Anything else: fail closed with 503, so the admin is never open online without a password.
  */
 export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
   const { hostname } = new URL(c.req.url);
   const isLocal = c.env.ENVIRONMENT === "development" && (hostname === "localhost" || hostname === "127.0.0.1");
 
-  if (isLocal) {
+  if (isLocal || c.env.ADMIN_PROTECTED) {
     await next();
     return;
   }
@@ -26,7 +24,7 @@ export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
     apiErrorSchema.parse({
       error: {
         code: "ADMIN_NOT_CONFIGURED",
-        message: "Admin access needs Cloudflare Access JWT verification, which is not implemented yet.",
+        message: "The admin is closed: set ADMIN_PASSWORD (12 characters or more) on the server to open it.",
       },
     }),
     503,

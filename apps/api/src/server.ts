@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
+import { basicAuth } from "hono/basic-auth";
 import { createApp } from "./app";
 import { fileMediaStore } from "./node/file-media-store";
 import { migrate } from "./node/migrate";
@@ -32,20 +33,33 @@ const { db, raw } = openDatabase(join(config.dataDir, "artrium.db"));
 const applied = migrate(raw, config.migrationsDir);
 if (applied.length > 0) console.log(`Applied migrations: ${applied.join(", ")}`);
 
+// The admin opens online only with a password from the environment (ADMIN_USER, ADMIN_PASSWORD), checked by
+// HTTP Basic Auth. With no password, or a short one, the admin stays closed outside local development.
+const adminUser = process.env.ADMIN_USER || "admin";
+const adminPassword = process.env.ADMIN_PASSWORD || "";
+const adminProtected = adminPassword.length >= 12;
+if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
+
 const bindings: Bindings = {
   DB: db,
   MEDIA: fileMediaStore(join(config.dataDir, "media")),
   ENVIRONMENT: config.environment,
+  ADMIN_PROTECTED: adminProtected,
 };
 
 const api = createApp();
 const site = new Hono();
 
+if (adminProtected) {
+  // One realm for the admin pages and the admin API, so the browser asks once and reuses the login for both.
+  const adminGate = basicAuth({ username: adminUser, password: adminPassword, realm: "ARTRIUM Admin" });
+  for (const path of ["/admin", "/admin/*", "/api/admin", "/api/admin/*"]) site.use(path, adminGate);
+}
+
 site.all("/api/*", (c) => api.fetch(c.req.raw, bindings));
 
-// The admin is only served in development for now: its API refuses every request that is not local development.
-// Before the admin goes online, it needs protecting (server basic auth or Cloudflare Access).
-if (config.environment === "development") {
+// The admin is served in local development, or online once it is password protected.
+if (config.environment === "development" || adminProtected) {
   site.get("/admin", (c) => c.redirect("/admin/"));
   site.use("/admin/*", serveStatic({ root: config.adminDir, rewriteRequestPath: (path) => path.replace(/^\/admin/, "") }));
   // The admin is a single-page app: every other /admin path is one of its own routes.

@@ -54,7 +54,7 @@ Templates are committed as `.example` files. Real values are never committed.
 
 - `apps/website/.env.example`: public site URL (`NEXT_PUBLIC_*`, exposed to the browser).
 - `apps/admin/.env.example`: `VITE_API_BASE_URL` (exposed to the browser; empty uses the dev proxy).
-- Server: `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, set in the host's environment.
+- Server (`.env.example` at the root; copy to `.env`): `ADMIN_USER`, `ADMIN_PASSWORD` (12+ characters; opens the admin online behind a password), `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, set in the host's environment.
 
 ## Status
 

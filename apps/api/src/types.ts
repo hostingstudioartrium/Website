@@ -35,6 +35,8 @@ export type Bindings = {
   DB: Database;
   MEDIA: MediaStore;
   ENVIRONMENT: string;
+  /** True when the server asks for the admin password before any admin request reaches the API. */
+  ADMIN_PROTECTED: boolean;
 };
 
 export type AppEnv = {

@@ -11,7 +11,7 @@ Guidance for AI assistants and developers working in this repository.
 - Storage on the server's disk: SQLite via Node's built-in `node:sqlite` (`data/artrium.db`) and media files in `data/media/`. `DATA_DIR` moves both.
 - Hosting: everything on Hostinger (Node.js app). Until then, a free Render web service for testing. Cloudflare Workers, D1 and R2 are no longer used.
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
-- The admin API only answers local development requests (`ENVIRONMENT=development` on localhost). Before the admin goes online it must be protected by server basic auth or Cloudflare Access. No custom password authentication.
+- Admin protection: HTTP Basic Auth in `apps/api/src/server.ts`, with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/admin` and `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
 - Forbidden: Sanity, WordPress, Strapi, Supabase, Firebase, or any paid CMS.
 - Do not activate billing or create paid resources without explicit instruction.
 
@@ -36,7 +36,8 @@ Guidance for AI assistants and developers working in this repository.
 - The `esbuild` build script is allowed in the root `pnpm-workspace.yaml` (`allowBuilds`). Keep it there, not in app folders.
 - `apps/admin` imports `tslib` directly because `react-remove-scroll` (via Radix) does not declare it. Keep it.
 - The website layout uses `next/font/google`. Builds need network access to Google Fonts (Geist, Cormorant Garamond).
-- `apps/api/src/middleware/cloudflare-access.ts` (`requireAdmin`) fails closed everywhere except local development. Replace it with real protection before serving the admin online.
+- `apps/api/src/middleware/cloudflare-access.ts` (`requireAdmin`) fails closed unless the request is local development or the server's password gate is on. Keep both checks.
+- On Render's free plan, files written while running (admin edits, uploads) are lost on every restart or redeploy. Edit content locally and push `data/`.
 
 ## Commands
 
@@ -52,7 +53,7 @@ From the repository root:
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
-Server settings (environment variables): `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`.
+Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`.
 
 ## Folder conventions
 
