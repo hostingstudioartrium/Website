@@ -48,7 +48,7 @@ type Props = { projects: Project[] };
 
 export function WorkGallery({ projects }: Props) {
   const [page, setPage] = useState(0);
-  const [opened, setOpened] = useState<Project | null>(null);
+  const [opened, setOpened] = useState<{ project: Project; origin: HTMLElement } | null>(null);
 
   const pages = toPages(projects);
   const current = Math.min(page, Math.max(pages.length - 1, 0));
@@ -93,7 +93,7 @@ export function WorkGallery({ projects }: Props) {
                             key={slot}
                             type="button"
                             disabled={!project.imageKey}
-                            onClick={() => setOpened(project)}
+                            onClick={(event) => setOpened({ project, origin: event.currentTarget })}
                             aria-label={`Open ${project.title}`}
                             className="group relative h-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                           >
@@ -150,7 +150,12 @@ export function WorkGallery({ projects }: Props) {
         </>
       )}
 
-      <Lightbox src={mediaUrl(opened?.imageKey)} alt={opened?.title ?? ""} onClose={() => setOpened(null)} />
+      <Lightbox
+        src={mediaUrl(opened?.project.imageKey)}
+        alt={opened?.project.title ?? ""}
+        origin={opened?.origin}
+        onClose={() => setOpened(null)}
+      />
     </section>
   );
 }

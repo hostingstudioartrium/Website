@@ -1,11 +1,12 @@
 "use client";
 
 import type { SectionData } from "@artrium/shared";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
+import { Lightbox } from "@/components/media/Lightbox";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { mediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
@@ -30,13 +31,12 @@ const PIN_LENGTH = "+=400%";
 
 // Closing collage before the footer. While the section is pinned, the scroll drops in the
 // ART logo, then each photo with a pause after it. Once all have landed, a photo pops on
-// hover and opens large on click, over a blurred page.
+// hover and opens large on click, flipping out as a printed photo.
 export function CollageCta({ content }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [opened, setOpened] = useState<{ index: number; origin: HTMLElement } | null>(null);
 
-  const openSrc = openIndex === null ? null : mediaUrl(content.images[openIndex]?.image);
+  const openSrc = opened === null ? null : mediaUrl(content.images[opened.index]?.image);
 
   useGSAP(
     (_context, contextSafe) => {
@@ -98,24 +98,6 @@ export function CollageCta({ content }: Props) {
     { scope: sectionRef },
   );
 
-  // Open and close the native <dialog>. showModal() puts it above everything, traps focus and
-  // closes on Esc. The page under it cannot scroll while it is open.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (openSrc) {
-      if (!dialog.open) dialog.showModal();
-      document.documentElement.style.overflow = "hidden";
-    } else if (dialog.open) {
-      dialog.close();
-    }
-
-    return () => {
-      document.documentElement.style.overflow = "";
-    };
-  }, [openSrc]);
-
   return (
     <section ref={sectionRef} data-ready="true" className="group/collage mx-auto max-w-7xl px-6 py-16 lg:px-10">
       {/* One box with the Figma proportions. Everything inside is placed in % of it. */}
@@ -148,7 +130,7 @@ export function CollageCta({ content }: Props) {
               type="button"
               data-collage-card
               disabled={!item.image}
-              onClick={() => setOpenIndex(index)}
+              onClick={(event) => setOpened({ index, origin: event.currentTarget })}
               aria-label={`Open collage image ${index + 1}`}
               className={cn(
                 "absolute aspect-[4/3] w-[82%] cursor-zoom-in overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/80",
@@ -173,39 +155,13 @@ export function CollageCta({ content }: Props) {
         </div>
       </div>
 
-      {/* Full-size view. ::backdrop blurs and darkens the page; a click on it closes the dialog. */}
-      <dialog
-        ref={dialogRef}
-        onClose={() => setOpenIndex(null)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialogRef.current?.close();
-        }}
-        className={cn(
-          "m-auto max-h-none max-w-none overflow-visible bg-transparent p-0",
-          "backdrop:bg-black/40 backdrop:backdrop-blur-md",
-          // Zoom-in when it opens.
-          "transition-[opacity,scale] duration-300 ease-out starting:open:scale-90 starting:open:opacity-0",
-        )}
-      >
-        {openIndex !== null && openSrc && (
-          <div className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={openSrc}
-              alt={`Collage image ${openIndex + 1}`}
-              className="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
-            />
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Close"
-              className="absolute -top-4 -right-4 grid h-10 w-10 place-items-center rounded-full bg-white text-xl text-ink shadow-lg"
-            >
-              ×
-            </button>
-          </div>
-        )}
-      </dialog>
+      {/* Full-size view: the photo flips out of its card as a printed photo (see Lightbox). */}
+      <Lightbox
+        src={openSrc}
+        alt={opened ? `Collage image ${opened.index + 1}` : ""}
+        origin={opened?.origin}
+        onClose={() => setOpened(null)}
+      />
     </section>
   );
 }
