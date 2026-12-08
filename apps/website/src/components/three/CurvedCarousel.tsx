@@ -4,6 +4,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BackSide, RepeatWrapping, SRGBColorSpace, type Group } from "three";
+import { isSoftwareRendering } from "@/lib/softwareRendering";
 
 // The images sit on the inside of a ring. The camera is at the centre, so edge panels
 // are closer and look taller than the middle ones: that is the curved look.
@@ -77,14 +78,37 @@ type CurvedCarouselProps = {
 export function CurvedCarousel({ urls, label }: CurvedCarouselProps) {
   // This component only runs in the browser (ssr: false), so window is safe here.
   const [spin] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Without a graphics card the processor draws every frame: one pixel per screen pixel and no edge smoothing.
+  const [lite] = useState(isSoftwareRendering);
+
+  // Draw only while the ring is on screen.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry?.isIntersecting ?? true));
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
 
   if (urls.length === 0) return null;
 
   return (
-    <Canvas aria-label={label} role="img" camera={{ position: [0, 0, 0], fov: 40 }} dpr={[1, 2]} className="h-full w-full">
-      <Suspense fallback={null}>
-        <Ring urls={urls} spin={spin} />
-      </Suspense>
-    </Canvas>
+    <div ref={wrapRef} className="h-full w-full">
+      <Canvas
+        aria-label={label}
+        role="img"
+        frameloop={onScreen ? "always" : "never"}
+        camera={{ position: [0, 0, 0], fov: 40 }}
+        dpr={lite ? 1 : [1, 2]}
+        gl={{ antialias: !lite }}
+        className="h-full w-full"
+      >
+        <Suspense fallback={null}>
+          <Ring urls={urls} spin={spin} />
+        </Suspense>
+      </Canvas>
+    </div>
   );
 }

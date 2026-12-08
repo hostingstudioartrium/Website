@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
+import { isSoftwareRendering } from "@/lib/softwareRendering";
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -58,21 +59,8 @@ const SLOW_FRAME_MS = 24; // a typical frame slower than this in the first few m
 // Whether to start in lite mode: decided once, while the page is idle, from the name of the browser's renderer.
 // A page change that runs slowly anyway also switches it on, for the rest of the visit.
 let lite = false;
-const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|basic render|software|microsoft basic/i;
 function detectLite() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl");
-    if (!gl) {
-      lite = true;
-      return;
-    }
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    if (SOFTWARE_RENDERER.test(renderer)) lite = true;
-  } catch {
-    lite = true;
-  }
+  if (isSoftwareRendering()) lite = true;
 }
 const FALL_S = 2.2; // s the shed leaves keep drifting down after the tornado has crossed
 const FADE_S = 0.8; // s at the end over which any leaves still on screen fade out

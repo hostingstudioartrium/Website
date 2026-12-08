@@ -4,6 +4,7 @@ import { Canvas } from "@react-three/fiber";
 import { Bounds, Center, ContactShadows, Environment, Float, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Box3, Color, MeshStandardMaterial, Vector3, type Mesh, type Object3D } from "three";
+import { isSoftwareRendering } from "@/lib/softwareRendering";
 
 // Warm timber tone for surfaces the file gives no colour to. Models with their own materials keep them.
 const TIMBER = new Color("#b98a5e");
@@ -63,9 +64,14 @@ type ModelViewerProps = {
 // Interactive 3D model on a see-through canvas: warm sun with soft shadows, a soft studio environment for
 // reflections (built in code, no file to download), a shadow on the ground and a gentle float.
 // Drag to turn it; it turns slowly by itself. It renders only while it is on screen.
+// Without a graphics card every 3D frame is drawn on the processor and the whole page stutters, so there it is drawn
+// only when something changes: the model stands still (no float, no turning by itself) until it is dragged, the
+// ground shadow is drawn once, and there are no sun shadows or edge smoothing.
 export function ModelViewer({ url, label }: ModelViewerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
+  // This component only runs in the browser (ssr: false), so the check is safe here.
+  const [lite] = useState(isSoftwareRendering);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -80,11 +86,11 @@ export function ModelViewer({ url, label }: ModelViewerProps) {
       <Canvas
         aria-label={label}
         role="img"
-        shadows
-        frameloop={onScreen ? "always" : "never"}
+        shadows={!lite}
+        frameloop={!onScreen ? "never" : lite ? "demand" : "always"}
         camera={{ position: [5, 3.2, 7], fov: 35 }}
-        dpr={[1, 2]}
-        gl={{ alpha: true, antialias: true }}
+        dpr={lite ? 1 : [1, 2]}
+        gl={{ alpha: true, antialias: !lite }}
         className="h-full w-full"
       >
         <hemisphereLight args={["#fff4e6", "#b08a6a", 0.55]} />
@@ -111,13 +117,13 @@ export function ModelViewer({ url, label }: ModelViewerProps) {
 
         <Suspense fallback={null}>
           <Bounds fit clip observe margin={1.15}>
-            <Float speed={1.2} rotationIntensity={0} floatIntensity={0.35} floatingRange={[0, 0.12]}>
+            <Float speed={lite ? 0 : 1.2} rotationIntensity={0} floatIntensity={lite ? 0 : 0.35} floatingRange={[0, 0.12]}>
               <Center top>
                 <Model url={url} />
               </Center>
             </Float>
           </Bounds>
-          <ContactShadows position={[0, -0.01, 0]} scale={10} blur={2.4} far={4} opacity={0.45} color="#5a3a22" resolution={512} />
+          <ContactShadows position={[0, -0.01, 0]} scale={10} blur={2.4} far={4} opacity={0.45} color="#5a3a22" resolution={512} frames={lite ? 1 : Infinity} />
         </Suspense>
 
         <OrbitControls
@@ -125,7 +131,7 @@ export function ModelViewer({ url, label }: ModelViewerProps) {
           enablePan={false}
           enableZoom={false}
           enableDamping
-          autoRotate
+          autoRotate={!lite}
           autoRotateSpeed={0.6}
           minPolarAngle={Math.PI / 3.2}
           maxPolarAngle={Math.PI / 2.25}
