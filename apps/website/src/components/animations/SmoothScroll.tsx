@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { setLenis } from "./lenisStore";
+import { jumpToTop, setLenis } from "./lenisStore";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,14 @@ gsap.registerPlugin(ScrollTrigger);
 // (no lag between the page and pinned or scrubbed sections). Readers who ask for reduced motion get normal
 // scrolling: Lenis honours prefers-reduced-motion by default.
 export function SmoothScroll() {
+  const pathname = usePathname();
+
+  // Every new page starts at the top. Next.js scrolls there itself, but Lenis keeps its own scroll position and
+  // would put the old one back, so reset Lenis too. Runs before the new page is painted.
+  useLayoutEffect(() => {
+    if (!window.location.hash) jumpToTop();
+  }, [pathname]);
+
   useEffect(() => {
     const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
     setLenis(lenis);

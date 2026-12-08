@@ -24,3 +24,9 @@ export function jumpScrollTo(y: number) {
   lenis.scrollTo(y, { immediate: true, force: true });
   if (Math.abs(ahead) > 0.5) lenis.scrollTo(y + ahead, { force: true });
 }
+
+/** Goes straight to the top of the page, cancelling any smooth scrolling still in progress. */
+export function jumpToTop() {
+  lenis?.scrollTo(0, { immediate: true, force: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
