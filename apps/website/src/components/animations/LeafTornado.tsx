@@ -31,11 +31,13 @@ function internalTarget(event: MouseEvent): string | null {
 }
 
 /** Sets the canvas to the screen size and returns its 2D context, its pixel ratio and the screen size. */
-function fitCanvas(canvas: HTMLCanvasElement) {
+function fitCanvas(canvas: HTMLCanvasElement, lite: boolean) {
   const context = canvas.getContext("2d");
   const width = window.innerWidth;
   const height = window.innerHeight;
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  // Lite: one canvas pixel per screen pixel, never more. (Not fewer either: without a graphics card, stretching
+  // a smaller canvas up to the screen every frame costs more than it saves.)
+  const ratio = lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   return { context, width, height, ratio };
@@ -47,6 +49,31 @@ const LEAF = 50; // px: a leaf's height on screen at scale 1
 const DURATION_S = 1.9;
 const COLUMN_LEAVES = 680;
 const SHED_LEAVES = 170;
+// Lite mode, for computers drawing without a graphics card (hardware acceleration off, or a software renderer):
+// about half the leaves, each a little bigger so the funnel still looks full.
+const LITE_SHARE = 0.48;
+const LITE_GROW = 1.25;
+const SLOW_FRAME_MS = 24; // a typical frame slower than this in the first few means the computer needs lite mode
+
+// Whether to start in lite mode: decided once, while the page is idle, from the name of the browser's renderer.
+// A page change that runs slowly anyway also switches it on, for the rest of the visit.
+let lite = false;
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|basic render|software|microsoft basic/i;
+function detectLite() {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    if (!gl) {
+      lite = true;
+      return;
+    }
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    if (SOFTWARE_RENDERER.test(renderer)) lite = true;
+  } catch {
+    lite = true;
+  }
+}
 const FALL_S = 2.2; // s the shed leaves keep drifting down after the tornado has crossed
 const FADE_S = 0.8; // s at the end over which any leaves still on screen fade out
 const MAX_WAIT_MS = 3000; // if the new page has not rendered by then, go ahead anyway
@@ -190,15 +217,19 @@ function menuIndex(path: string): number {
  * and the keyframes of the new page's outline: the part of the screen the funnel has crossed, its edge
  * following the swaying axis.
  */
-function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
-  const { context, width, height, ratio } = fitCanvas(canvas);
+function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1, liteMode: boolean) {
+  const { context, width, height, ratio } = fitCanvas(canvas, liteMode);
+  const columnCount = liteMode ? Math.round(COLUMN_LEAVES * LITE_SHARE) : COLUMN_LEAVES;
+  const shedCount = liteMode ? Math.round(SHED_LEAVES * LITE_SHARE) : SHED_LEAVES;
+  const grow = liteMode ? LITE_GROW : 1;
+  let thin = false; // switched on mid-way if frames are slow: skip every other leaf from then on
   const sprites = leafSprites(ratio);
   const pick = () => sprites[Math.floor(Math.random() * sprites.length)]!;
   const top = Math.min(320, width * 0.22); // funnel radius at the top of the screen
   const bottom = Math.max(60, top * 0.32);
   const across = (x: number) => (direction === 1 ? x : width - x); // mirrors everything for right to left
 
-  const swirlers: Swirler[] = Array.from({ length: COLUMN_LEAVES }, (_, i) => ({
+  const swirlers: Swirler[] = Array.from({ length: columnCount }, (_, i) => ({
     sprite: pick(),
     height: Math.random(),
     rise: random(0.05, 0.2),
@@ -206,12 +237,12 @@ function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
     radius: i % 2 === 0 ? random(0, 0.4) : random(0.45, 1.05),
     angle: random(0, Math.PI * 2),
     speed: random(4.5, 7.5),
-    scale: random(0.7, 1.3),
+    scale: random(0.7, 1.3) * grow,
     tumble: random(-6, 6),
     flipSpeed: random(5, 11),
     phase: random(0, Math.PI * 2),
   }));
-  const shed: Shed[] = Array.from({ length: SHED_LEAVES }, () => ({
+  const shed: Shed[] = Array.from({ length: shedCount }, () => ({
     sprite: pick(),
     at: random(0.1, DURATION_S - 0.1),
     from: [random(-top * 0.6, top * 0.3), random(0, height * 0.9)],
@@ -219,13 +250,13 @@ function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
     sink: random(240, 400),
     swing: random(18, 46),
     swingSpeed: random(2, 3.4),
-    scale: random(0.6, 1.1),
+    scale: random(0.6, 1.1) * grow,
     tilt: random(0, Math.PI * 2),
     phase: random(0, Math.PI * 2),
   }));
-  const xs = new Float32Array(COLUMN_LEAVES);
-  const ys = new Float32Array(COLUMN_LEAVES);
-  const depths = new Float32Array(COLUMN_LEAVES);
+  const xs = new Float32Array(columnCount);
+  const ys = new Float32Array(columnCount);
+  const depths = new Float32Array(columnCount);
 
   const start = -top - 80;
   const end = width + top + 80;
@@ -271,17 +302,17 @@ function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
 
     // Leaves thrown out behind the funnel, drifting down over the new page as real leaves do: the throw dies
     // away in the air, they sink at a gentle steady speed, and sway and rock from side to side as they go.
-    for (const leaf of shed) {
+    shed.forEach((leaf, i) => {
       const t = time - leaf.at;
-      if (t < 0) continue;
+      if (t < 0 || (thin && i % 2 === 1)) return;
       const drag = 1 - Math.exp(-t / 0.45); // how much of the throw the air has used up
       const swing = Math.sin(t * leaf.swingSpeed + leaf.phase);
       const x = across(centreAt(leaf.at) + leaf.from[0] + leaf.fling[0] * 0.45 * drag + leaf.swing * swing);
       const y = leaf.from[1] + leaf.sink * t + (leaf.fling[1] - leaf.sink) * 0.45 * drag;
-      if (y > height + 40 || x < -40 || x > width + 40) continue;
+      if (y > height + 40 || x < -40 || x > width + 40) return;
       const rock = 0.5 * Math.cos(t * leaf.swingSpeed + leaf.phase);
       drawLeaf(context, leaf.sprite, ratio, x, y, leaf.tilt + rock, Math.cos(t * 3 + leaf.phase), leaf.scale, fade);
-    }
+    });
     if (time > DURATION_S) return;
 
     // The funnel: the back half first, then the front half over it.
@@ -298,7 +329,8 @@ function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
       swirlers.forEach((leaf, i) => {
         const depth = depths[i]!;
         const x = xs[i]!;
-        if (depth >= 0 !== front || x < -40 || x > width + 40) return;
+        // Thinning keeps every other pair, so the core and the outer leaves thin out evenly.
+        if (depth >= 0 !== front || x < -40 || x > width + 40 || (thin && (i >> 1) % 2 === 1)) return;
         const near = (depth + 1) / 2;
         drawLeaf(
           context,
@@ -315,7 +347,10 @@ function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
     }
   };
 
-  return { draw, total, clipFrames };
+  const lighten = () => {
+    thin = true;
+  };
+  return { draw, total, clipFrames, lighten };
 }
 
 // Page change as an autumn tornado, using the browser's view transitions: the browser keeps a picture of the old
@@ -331,6 +366,12 @@ export function LeafTornado() {
   const rendered = useRef<(() => void) | null>(null);
   const run = useRef(0); // which page change is current; older ones must not clean up after it
   const stopPlaying = useRef<(() => void) | null>(null);
+
+  // Check once, while the browser is idle, whether it draws without a graphics card.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1500));
+    idle(detectLite);
+  }, []);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -369,7 +410,7 @@ export function LeafTornado() {
       void transition.ready
         .then(() => {
           if (id !== run.current || !canvas) return finish();
-          const { draw, total, clipFrames } = buildTornado(canvas, direction);
+          const { draw, total, clipFrames, lighten } = buildTornado(canvas, direction, lite);
           const edge = root.animate(clipFrames, {
             duration: DURATION_S * 1000,
             easing: "linear",
@@ -381,10 +422,25 @@ export function LeafTornado() {
           // clock carries on while the thrown leaves drift down.
           let origin: number | null = null;
           let frame = 0;
+          let previous: number | null = null;
+          const frameTimes: number[] = [];
           const tick = () => {
             const now = document.timeline.currentTime;
             if (origin === null && typeof edge.startTime === "number") origin = edge.startTime;
             const time = origin === null || typeof now !== "number" ? 0 : (now - origin) / 1000;
+            // Watch the first frames of the crossing: if they are slow, thin the leaves out now and start in lite
+            // mode from the next page change on.
+            if (!lite && time > 0 && typeof now === "number") {
+              if (previous !== null) frameTimes.push(now - previous);
+              previous = now;
+              if (frameTimes.length === 12) {
+                const typical = [...frameTimes].sort((a, b) => a - b)[6]!;
+                if (typical > SLOW_FRAME_MS) {
+                  lite = true;
+                  lighten();
+                }
+              }
+            }
             draw(time);
             if (time < total) frame = requestAnimationFrame(tick);
             else finish();
