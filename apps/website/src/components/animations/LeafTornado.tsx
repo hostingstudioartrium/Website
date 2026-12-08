@@ -12,7 +12,15 @@ function internalTarget(event: MouseEvent): string | null {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return null;
   }
-  const link = (event.target as Element | null)?.closest?.("a[href]");
+  let link = (event.target as Element | null)?.closest?.("a[href]");
+  // While the tornado crosses, the browser sends clicks to the page root rather than the link under the
+  // pointer. The header is in the same place on every page, so find the header link there by its position.
+  if (!link && event.target === document.documentElement && "leafTornado" in document.documentElement.dataset) {
+    link = [...document.querySelectorAll("header a[href]")].find((candidate) => {
+      const box = candidate.getBoundingClientRect();
+      return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    });
+  }
   if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return null;
   const url = new URL(link.href, window.location.href);
   if (url.origin !== window.location.origin || url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) {
@@ -36,13 +44,14 @@ function fitCanvas(canvas: HTMLCanvasElement) {
 // Autumn browns, rusts and ambers.
 const COLOURS = ["#7a3b1c", "#8b4a24", "#a0522d", "#b5651d", "#c27c2c", "#6b2f16", "#d08a3a", "#9c4a1a"];
 const LEAF = 50; // px: a leaf's height on screen at scale 1
-const DETAIL = 3;
 const DURATION_S = 1.9;
 const COLUMN_LEAVES = 680;
 const SHED_LEAVES = 170;
 const FALL_S = 2.2; // s the shed leaves keep drifting down after the tornado has crossed
 const FADE_S = 0.8; // s at the end over which any leaves still on screen fade out
 const MAX_WAIT_MS = 3000; // if the new page has not rendered by then, go ahead anyway
+const CLIP_STEPS = 48; // keyframes for the edge between the pages
+const EDGE_ROWS = 12;
 
 type Sprite = { image: HTMLCanvasElement; size: number };
 type Swirler = {
@@ -90,14 +99,19 @@ const HALF: [number, number][] = [
   [0.04, 0.82],
 ];
 
-function leafSprites(): Sprite[] {
-  return COLOURS.map((colour) => {
+// Drawn once per pixel ratio, a little larger than the biggest leaf on screen, so stamping them is cheap.
+const spriteCache = new Map<number, Sprite[]>();
+function leafSprites(ratio: number): Sprite[] {
+  const cached = spriteCache.get(ratio);
+  if (cached) return cached;
+  const detail = ratio * 1.6;
+  const sprites = COLOURS.map((colour) => {
     const image = document.createElement("canvas");
-    image.width = image.height = LEAF * DETAIL;
+    image.width = image.height = Math.ceil(LEAF * detail);
     const context = image.getContext("2d");
     if (context) {
       const half = LEAF / 2;
-      context.scale(DETAIL, DETAIL);
+      context.scale(detail, detail);
       context.translate(half, half);
       context.scale(half * 0.95, half * 0.95);
       context.beginPath();
@@ -130,6 +144,8 @@ function leafSprites(): Sprite[] {
     }
     return { image, size: LEAF };
   });
+  spriteCache.set(ratio, sprites);
+  return sprites;
 }
 
 function drawLeaf(
@@ -151,19 +167,36 @@ function drawLeaf(
   context.drawImage(sprite.image, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
 }
 
+/** Where `path` sits in the header menu, left to right (a sub-page counts as its section), or -1. */
+function menuIndex(path: string): number {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("header nav a[href]")].map((a) => new URL(a.href).pathname);
+  let found = -1;
+  let longest = -1;
+  links.forEach((link, index) => {
+    const matches = link === "/" ? path === "/" : path === link || path.startsWith(link.endsWith("/") ? link : `${link}/`);
+    if (matches && link.length > longest) {
+      found = index;
+      longest = link.length;
+    }
+  });
+  return found;
+}
+
 /**
- * Plays the tornado: a funnel of maple leaves (wider at the top, narrower at the bottom, its axis swaying)
- * spins its way across the screen from left to right. Leaves at the back of the funnel are smaller and dimmer,
- * those at the front larger and brighter, and some are shed behind it and flutter down. `setClip` receives, each
- * frame, the outline of the screen left of the funnel's swaying axis: where the new page shows.
+ * Builds the tornado: a funnel of maple leaves (wider at the top, narrower at the bottom, its axis swaying)
+ * spins its way across the screen, left to right (`direction` 1) or right to left (-1). Leaves at the back of
+ * the funnel are smaller and dimmer, those at the front larger and brighter; some are thrown out behind it and
+ * drift down. Returns `draw` (the canvas at a given time, in seconds), `total` (when the last leaves are gone)
+ * and the keyframes of the new page's outline: the part of the screen the funnel has crossed, its edge
+ * following the swaying axis.
  */
-function playTornado(canvas: HTMLCanvasElement, setClip: (clip: string) => void) {
+function buildTornado(canvas: HTMLCanvasElement, direction: 1 | -1) {
   const { context, width, height, ratio } = fitCanvas(canvas);
-  if (!context) return gsap.timeline();
-  const sprites = leafSprites();
+  const sprites = leafSprites(ratio);
   const pick = () => sprites[Math.floor(Math.random() * sprites.length)]!;
   const top = Math.min(320, width * 0.22); // funnel radius at the top of the screen
   const bottom = Math.max(60, top * 0.32);
+  const across = (x: number) => (direction === 1 ? x : width - x); // mirrors everything for right to left
 
   const swirlers: Swirler[] = Array.from({ length: COLUMN_LEAVES }, (_, i) => ({
     sprite: pick(),
@@ -190,103 +223,135 @@ function playTornado(canvas: HTMLCanvasElement, setClip: (clip: string) => void)
     tilt: random(0, Math.PI * 2),
     phase: random(0, Math.PI * 2),
   }));
+  const xs = new Float32Array(COLUMN_LEAVES);
+  const ys = new Float32Array(COLUMN_LEAVES);
+  const depths = new Float32Array(COLUMN_LEAVES);
 
   const start = -top - 80;
   const end = width + top + 80;
-  const ease = gsap.parseEase("power1.inOut");
+  const ease = gsap.parseEase("sine.inOut");
   const centreAt = (time: number) => start + (end - start) * ease(Math.min(1, time / DURATION_S));
   const sway = (y: number, time: number) => 36 * Math.sin(y / 170 + time * 2.2) + 14 * Math.sin(y / 61 - time * 3.1);
-
   const total = DURATION_S + FALL_S;
 
-  const draw = (time: number) => {
+  // The new page's outline over time, for the browser to animate on its own (no work for the page each frame).
+  const clipFrames: Keyframe[] = Array.from({ length: CLIP_STEPS + 1 }, (_, step) => {
+    const time = (step / CLIP_STEPS) * DURATION_S;
     const centre = centreAt(time);
-    if (time <= DURATION_S) {
-      const edge: string[] = ["0 0"];
-      for (let y = 0; y <= height; y += height / 12) edge.push(`${Math.max(0, centre + sway(y, time)).toFixed(1)}px ${y.toFixed(1)}px`);
-      edge.push(`0 ${height}px`);
-      setClip(`polygon(${edge.join(",")})`);
+    const side = direction === 1 ? 0 : width;
+    const points = [`${side}px 0px`];
+    for (let row = 0; row <= EDGE_ROWS; row++) {
+      const y = (row / EDGE_ROWS) * height;
+      const x = Math.min(width, Math.max(0, centre + sway(y, time)));
+      points.push(`${across(x).toFixed(1)}px ${y.toFixed(1)}px`);
     }
+    points.push(`${side}px ${height}px`);
+    return { clipPath: `polygon(${points.join(",")})`, offset: step / CLIP_STEPS };
+  });
+
+  const haze = context?.createLinearGradient(-top * 1.2, 0, top * 1.2, 0);
+  haze?.addColorStop(0, "rgba(120,60,25,0)");
+  haze?.addColorStop(0.5, "rgba(120,60,25,0.5)");
+  haze?.addColorStop(1, "rgba(120,60,25,0)");
+
+  const draw = (time: number) => {
+    if (!context || !haze) return;
+    const centre = centreAt(time);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.globalAlpha = 1;
     context.clearRect(0, 0, width, height);
     const fade = Math.min(1, Math.max(0, (total - time) / FADE_S));
 
     // Dust raised by the funnel: a soft brown haze along it.
-    const haze = context.createLinearGradient(centre - top * 1.2, 0, centre + top * 1.2, 0);
-    haze.addColorStop(0, "rgba(120,60,25,0)");
-    haze.addColorStop(0.5, "rgba(120,60,25,0.5)");
-    haze.addColorStop(1, "rgba(120,60,25,0)");
-    context.fillStyle = haze;
-    context.fillRect(centre - top * 1.2, 0, top * 2.4, height);
+    if (time <= DURATION_S) {
+      context.setTransform(ratio, 0, 0, ratio, ratio * across(centre), 0);
+      context.fillStyle = haze;
+      context.fillRect(-top * 1.2, 0, top * 2.4, height);
+    }
 
-    // Leaves shed behind the funnel, drifting down over the new page as real leaves do: the throw dies away
-    // in the air, they sink at a gentle steady speed, and sway and rock from side to side as they go.
+    // Leaves thrown out behind the funnel, drifting down over the new page as real leaves do: the throw dies
+    // away in the air, they sink at a gentle steady speed, and sway and rock from side to side as they go.
     for (const leaf of shed) {
       const t = time - leaf.at;
       if (t < 0) continue;
       const drag = 1 - Math.exp(-t / 0.45); // how much of the throw the air has used up
       const swing = Math.sin(t * leaf.swingSpeed + leaf.phase);
-      const x = centreAt(leaf.at) + leaf.from[0] + leaf.fling[0] * 0.45 * drag + leaf.swing * swing;
+      const x = across(centreAt(leaf.at) + leaf.from[0] + leaf.fling[0] * 0.45 * drag + leaf.swing * swing);
       const y = leaf.from[1] + leaf.sink * t + (leaf.fling[1] - leaf.sink) * 0.45 * drag;
       if (y > height + 40 || x < -40 || x > width + 40) continue;
       const rock = 0.5 * Math.cos(t * leaf.swingSpeed + leaf.phase);
       drawLeaf(context, leaf.sprite, ratio, x, y, leaf.tilt + rock, Math.cos(t * 3 + leaf.phase), leaf.scale, fade);
     }
+    if (time > DURATION_S) return;
 
-    // The funnel, back to front.
-    const placed = swirlers.map((leaf) => {
+    // The funnel: the back half first, then the front half over it.
+    swirlers.forEach((leaf, i) => {
       const h = (((leaf.height - leaf.rise * time) % 1) + 1) % 1;
       const y = -40 + h * (height + 80);
       const radius = (top + (bottom - top) * h) * leaf.radius;
       const angle = leaf.angle + leaf.speed * (1.25 - 0.45 * (1 - h)) * time;
-      const depth = Math.sin(angle); // -1 at the back, 1 at the front
-      return { leaf, x: centre + sway(y, time) + radius * Math.cos(angle), y, depth };
+      xs[i] = across(centre + sway(y, time) + radius * Math.cos(angle));
+      ys[i] = y;
+      depths[i] = Math.sin(angle); // -1 at the back, 1 at the front
     });
-    placed.sort((a, b) => a.depth - b.depth);
-    for (const { leaf, x, y, depth } of placed) {
-      if (time > DURATION_S || x < -40 || x > width + 40) continue;
-      const near = (depth + 1) / 2;
-      drawLeaf(
-        context,
-        leaf.sprite,
-        ratio,
-        x,
-        y,
-        leaf.tumble * time + leaf.phase,
-        Math.cos(time * leaf.flipSpeed + leaf.phase),
-        leaf.scale * (0.7 + 0.5 * near),
-        0.7 + 0.3 * near,
-      );
+    for (const front of [false, true]) {
+      swirlers.forEach((leaf, i) => {
+        const depth = depths[i]!;
+        const x = xs[i]!;
+        if (depth >= 0 !== front || x < -40 || x > width + 40) return;
+        const near = (depth + 1) / 2;
+        drawLeaf(
+          context,
+          leaf.sprite,
+          ratio,
+          x,
+          ys[i]!,
+          leaf.tumble * time + leaf.phase,
+          Math.cos(time * leaf.flipSpeed + leaf.phase),
+          leaf.scale * (0.7 + 0.5 * near),
+          0.7 + 0.3 * near,
+        );
+      });
     }
   };
 
-  // Runs past the page change itself, so the shed leaves finish drifting down and fade out.
-  const state = { time: 0 };
-  return gsap.timeline().to(state, { time: total, duration: total, ease: "none", onUpdate: () => draw(state.time) });
+  return { draw, total, clipFrames };
 }
 
-// Page change as an autumn tornado. Uses the browser's view transitions: the browser keeps a picture of the old
-// page underneath, the new page renders live over it, and is shown up to the funnel as it crosses.
-// Browsers without view transitions, and visitors who ask for reduced motion, get plain page changes.
+// Page change as an autumn tornado, using the browser's view transitions: the browser keeps a picture of the old
+// page underneath, the new page renders live over it and shows only where the funnel has crossed. Going to a
+// page further right in the header menu, it crosses left to right; going back towards the left, right to left.
+// A click while it plays starts a fresh one. Browsers without view transitions, and visitors who ask for
+// reduced motion, get plain page changes.
 export function LeafTornado() {
   const router = useRouter();
   const pathname = usePathname();
   const [active, setActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendered = useRef<(() => void) | null>(null);
+  const run = useRef(0); // which page change is current; older ones must not clean up after it
+  const stopPlaying = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      if (active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       if (typeof document.startViewTransition !== "function") return;
       const next = internalTarget(event);
       if (!next) return;
       event.preventDefault();
       event.stopPropagation();
 
+      const id = ++run.current;
+      stopPlaying.current?.();
+      stopPlaying.current = null;
+      const from = menuIndex(window.location.pathname);
+      const to = menuIndex(new URL(next, window.location.href).pathname);
+      const direction = from >= 0 && to >= 0 && to < from ? -1 : 1;
+
       const root = document.documentElement;
       flushSync(() => setActive(true)); // the leaf layer must exist before the browser pictures the old page
+      const canvas = canvasRef.current;
+      canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
       root.dataset.leafTornado = "";
       root.style.setProperty("--leaf-duration", `${DURATION_S}s`);
 
@@ -298,30 +363,47 @@ export function LeafTornado() {
             router.push(next);
           }),
       );
-      // The leaf layer stays after the page change, until the last leaves have drifted down and faded.
-      let timeline: gsap.core.Timeline | undefined;
       const finish = () => {
-        root.style.removeProperty("--leaf-clip");
-        setActive(false);
+        if (id === run.current) setActive(false);
       };
       void transition.ready
         .then(() => {
-          const canvas = canvasRef.current;
-          if (!canvas) return finish();
-          timeline = playTornado(canvas, (clip) => root.style.setProperty("--leaf-clip", clip));
-          timeline.eventCallback("onComplete", finish);
+          if (id !== run.current || !canvas) return finish();
+          const { draw, total, clipFrames } = buildTornado(canvas, direction);
+          const edge = root.animate(clipFrames, {
+            duration: DURATION_S * 1000,
+            easing: "linear",
+            fill: "both",
+            pseudoElement: "::view-transition-new(root)",
+          });
+          // The leaves keep time by the edge's own clock, which only starts once the browser shows the new page
+          // (a moment after this): so the funnel always sits on the edge between the pages. Afterwards the same
+          // clock carries on while the thrown leaves drift down.
+          let origin: number | null = null;
+          let frame = 0;
+          const tick = () => {
+            const now = document.timeline.currentTime;
+            if (origin === null && typeof edge.startTime === "number") origin = edge.startTime;
+            const time = origin === null || typeof now !== "number" ? 0 : (now - origin) / 1000;
+            draw(time);
+            if (time < total) frame = requestAnimationFrame(tick);
+            else finish();
+          };
+          frame = requestAnimationFrame(tick);
+          stopPlaying.current = () => cancelAnimationFrame(frame);
         })
         .catch(finish);
       void transition.finished.finally(() => {
+        if (id !== run.current) return;
         delete root.dataset.leafTornado;
         root.style.removeProperty("--leaf-duration");
         rendered.current = null;
-        if (!timeline) finish();
+        if (!stopPlaying.current) finish();
       });
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [active, router]);
+  }, [router]);
 
   // The new page has rendered: the browser may picture it and start the tornado. (Not on an animation frame:
   // the browser holds frames back until this resolves.)

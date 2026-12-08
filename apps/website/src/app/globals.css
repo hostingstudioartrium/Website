@@ -150,15 +150,16 @@ footer {
   .work-roll { overflow-x: auto; }
   .work-roll-track { animation: none; }
 }
-/* Leaf tornado page change (components/animations/LeafTornado.tsx). The browser keeps a picture of
-   the old page underneath and draws the new page over it, shown only to the left of the tornado (--leaf-clip, which follows its swaying axis);
-   the leaves are their own live layer on top. The hold animation only sets how long the change lasts. */
+/* Leaf tornado page change (components/animations/LeafTornado.tsx). The browser keeps a picture of the old
+   page underneath and draws the new page over it; the script animates the new page's outline so it shows only
+   where the tornado has crossed. The leaves are their own live layer on top. The hold animation only sets how
+   long the change lasts. */
 html[data-leaf-tornado]::view-transition-old(root) {
   animation: leaf-tornado-hold var(--leaf-duration, 1.9s) linear both;
 }
 html[data-leaf-tornado]::view-transition-new(root) {
   animation: none;
-  clip-path: var(--leaf-clip, inset(0 100% 0 0));
+  clip-path: inset(0 100% 0 0);
 }
 html[data-leaf-tornado]::view-transition-group(leaf-tornado),
 html[data-leaf-tornado]::view-transition-new(leaf-tornado) {
