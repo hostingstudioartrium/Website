@@ -62,9 +62,62 @@ export function WcwFan({ heading, body, items }: Props) {
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+      // After the last card has left, the stack stays empty while the reader scrolls on, so the hero does not seem to
+      // start again. The cards come back once the hero is off screen, or slide back in if the reader turns back up first.
+      let comeBack: ScrollTrigger | null = null;
+      const stopComeBack = () => {
+        comeBack?.kill();
+        comeBack = null;
+      };
+      const slideBackIn = () =>
+        gsap.fromTo(
+          cards,
+          { yPercent: -15, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: (index: number) => stateFor(index).opacity,
+            duration: 0.6,
+            ease: "power2.out",
+            stagger: 0.08,
+          },
+        );
+      let waitFrame = 0;
+      const watchComeBack = contextSafe!(() => {
+        comeBack = ScrollTrigger.create({
+          trigger: section,
+          start: "top top",
+          end: "bottom top",
+          onLeave: () => {
+            stopComeBack();
+            resetStatic(); // out of sight: put the stack back as it was
+          },
+          onUpdate: (self) => {
+            if (self.direction !== -1) return;
+            stopComeBack();
+            resetStatic();
+            slideBackIn();
+          },
+        });
+        // Already past the hero (the page loaded further down): put the stack back at once.
+        if (window.scrollY >= comeBack.end) {
+          stopComeBack();
+          resetStatic();
+        }
+      });
+      const waitToComeBack = () => {
+        stopComeBack();
+        gsap.set(cards, { opacity: 0 });
+        // Watch from the next frame: the page first jumps to make up for the removed pin, which must not count as
+        // the reader scrolling up.
+        cancelAnimationFrame(waitFrame);
+        waitFrame = requestAnimationFrame(watchComeBack);
+      };
+
       playOnScrollDown(
         section,
         (callbacks: PinCallbacks) => {
+          cancelAnimationFrame(waitFrame);
+          stopComeBack();
           resetStatic();
 
           // The exit, scrubbed by the scroll position: one step per card.
@@ -90,28 +143,19 @@ export function WcwFan({ heading, body, items }: Props) {
             onUpdate: (self) => exit.progress(self.progress),
           });
 
-          // Finished: the images come back to their places, sliding down gently, as the section moves on.
+          // Finished: the stack stays empty until the hero is off screen (see waitToComeBack).
           return () => {
             exit.kill();
             resetStatic();
-            gsap.fromTo(
-              cards,
-              { yPercent: -15, opacity: 0 },
-              {
-                yPercent: 0,
-                opacity: (index: number) => stateFor(index).opacity,
-                duration: 0.6,
-                ease: "power2.out",
-                stagger: 0.08,
-                delay: 0.2,
-              },
-            );
+            waitToComeBack();
           };
         },
         contextSafe,
         // The hero is at the top of the page, so it re-arms when the reader is back at the very top.
         1,
       );
+
+      return () => cancelAnimationFrame(waitFrame);
     },
     { scope: sectionRef },
   );
