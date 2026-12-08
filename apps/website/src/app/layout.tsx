@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Serif_Display, Geist, Geist_Mono, Manrope, Playfair_Display } from "next/font/google";
+import { LeafTornado } from "@/components/animations/LeafTornado";
 import { ScrollRefresh } from "@/components/animations/ScrollRefresh";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <ScrollRefresh />
         <SmoothScroll />
+        <LeafTornado />
       </body>
     </html>
   );
