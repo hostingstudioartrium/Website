@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { Cormorant_Garamond, DM_Serif_Display, Geist, Geist_Mono, Manrope, Playfair_Display } from "next/font/google";
+import { ScrollRefresh } from "@/components/animations/ScrollRefresh";
+import { SmoothScroll } from "@/components/animations/SmoothScroll";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import "lenis/dist/lenis.css";
+import "./globals.css";
+import { getPageSections, section } from "@/lib/content";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
+// Homepage design (Figma "ARTRIUM 1"): DM Serif Display for the bold headings, Playfair Display for the lighter
+// "Our Approach" title, and Manrope for body copy. The PDF export does not name its fonts, so these were matched
+// by eye and by measured text widths.
+const dmSerif = DM_Serif_Display({
+  variable: "--font-dm-serif",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "ARTRIUM — Architecture & Experiential Design",
+  description: "ARTRIUM is an architecture and experiential design studio.",
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const global = await getPageSections("global");
+
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${dmSerif.variable} ${playfair.variable} ${manrope.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">
+        <SiteHeader content={section(global, "global.header")} />
+        {children}
+        <ScrollRefresh />
+        <SmoothScroll />
+      </body>
+    </html>
+  );
+}

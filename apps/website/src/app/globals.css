@@ -1,0 +1,152 @@
+﻿@import "tailwindcss";
+
+/* ARTRIUM brand tokens, taken from the Marketing_website Figma file. */
+@theme {
+  --color-cream: #f7f1ec;
+  --color-sand: #f3e9e1;
+  --color-terracotta: #b65f47;
+  --color-ink: #1d1b1a;
+  --color-muted: #6b625c;
+  --color-paper: #f9f4f0;
+  --color-linen: #f6ebe1;
+  --color-rust: #a84b31;
+  --color-umber: #977052;
+  --color-stone: #726b62;
+
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-cormorant);
+  --font-didone: var(--font-dm-serif);
+  --font-playfair: var(--font-playfair-display);
+  --font-body: var(--font-manrope);
+}
+
+/* Height of the fixed header. Sections under it use it to offset their content or their pinned position. */
+:root {
+  --header-h: 3.2rem;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-h: min(4.35vw, 82px);
+  }
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Client logo carousel: a track of two identical copies that scrolls by half its width. */
+@keyframes logo-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.logo-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.logo-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: logo-marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee-track {
+    animation: none;
+  }
+}
+
+/* Featured image carousel: continuous loop, one copy of the list per half of the track. */
+@keyframes trio-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.trio-marquee-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: trio-marquee 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trio-marquee-track {
+    animation: none;
+  }
+}
+
+/* Gentle section snapping: when scrolling stops near a section, the page settles on its top edge.
+   scroll-padding keeps the top of each section clear of the fixed header. */
+html {
+  scroll-padding-top: 6rem;
+}
+
+section,
+footer {
+  scroll-snap-align: start;
+}
+
+@keyframes gallery-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+.gallery-roll {
+  overflow: hidden;
+  /* Fade the top and bottom edges so cards slide in and out softly. */
+  mask-image: linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+}
+
+.gallery-roll-track {
+  animation: gallery-roll 40s linear infinite;
+}
+
+/* Pause on hover so a visitor can read a card. */
+.gallery-roll:hover .gallery-roll-track {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: no rolling; the column scrolls by hand instead. */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-roll { overflow-y: auto; }
+  .gallery-roll-track { animation: none; position: static; }
+}
+
+@keyframes work-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.work-roll {
+  overflow: hidden;
+  /* Soft fade at the left and right edges. */
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+
+.work-roll-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: work-roll 60s linear infinite;
+}
+
+/* Middle row rolls the other way. */
+.work-roll-track[data-reverse="true"] {
+  animation-direction: reverse;
+}
+
+/* Pause the row under the mouse. */
+.work-roll:hover .work-roll-track {
+  animation-play-state: paused;
+}
+
+/* Reduced motion: no rolling; each row scrolls sideways by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .work-roll { overflow-x: auto; }
+  .work-roll-track { animation: none; }
+}

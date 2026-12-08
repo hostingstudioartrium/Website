@@ -1,0 +1,29 @@
+{
+  "name": "artrium",
+  "version": "1.0.0",
+  "description": "ARTRIUM marketing website, admin and API monorepo.",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:website": "pnpm --filter website dev",
+    "dev:admin": "pnpm --filter @artrium/admin dev",
+    "dev:api": "pnpm --filter @artrium/api dev",
+    "build": "node scripts/build.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "start": "node apps/api/dist/server.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

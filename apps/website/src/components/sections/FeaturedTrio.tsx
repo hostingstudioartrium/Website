@@ -1,0 +1,69 @@
+﻿"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import type { SectionData } from "@artrium/shared";
+import { MediaFrame } from "@/components/media/MediaFrame";
+
+type Props = { content: SectionData<"home.trio"> };
+
+const POP = 0.285; // Figma: centre card 582×474, side cards 453×369, so the centre one is 1.285× larger
+const FADE_REACH = 0.3; // fraction of the screen width over which the pop fades out from the centre
+
+// A continuous carousel of images, all the same size. The row never stops.
+// The image nearest the centre of the screen pops out larger than the others, and the effect fades out
+// toward the edges.
+export function FeaturedTrio({ content }: Props) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Older saved content may not have the images list yet, so show placeholders until images are uploaded.
+  const uploaded = Array.isArray(content.images) ? content.images : [];
+  const items = uploaded.length > 0 ? uploaded : [{ image: null }, { image: null }, { image: null }];
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-trio-card]"));
+
+    // Runs every frame while the row moves, so the centred image is always the one that pops.
+    const update = () => {
+      const centre = window.innerWidth / 2;
+      const reach = window.innerWidth * FADE_REACH;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - centre);
+        const amount = Math.max(0, 1 - distance / reach);
+        gsap.set(card, { scale: 1 + POP * amount, zIndex: amount > 0.5 ? 2 : 1 });
+      }
+    };
+
+    gsap.ticker.add(update);
+    return () => {
+      gsap.ticker.remove(update);
+    };
+  }, []);
+
+  return (
+    <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden py-16 lg:py-[8.85vw]">
+      <div className="trio-marquee-track">
+        {[0, 1].map((copy) => (
+          <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw]">
+            {items.map((item, index) => (
+              <div key={index} data-trio-card className="relative aspect-[582/474] w-[70vw] shrink-0 will-change-transform lg:w-[31.5vw]">
+                <MediaFrame
+                  image={item.image}
+                  label={`Featured image ${index + 1}`}
+                  className="h-full w-full rounded-2xl shadow-xl lg:rounded-[1.1vw]"
+                  tone={index % 3 === 0 ? "warm" : index % 3 === 1 ? "dark" : "light"}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+

@@ -1,0 +1,42 @@
+/** A prepared SQL statement. Values are always bound as parameters, never built into the SQL string. */
+export type Statement = {
+  bind(...values: unknown[]): Statement;
+  all<T>(): Promise<{ results: T[] }>;
+  first<T>(): Promise<T | null>;
+  run(): Promise<{ meta: { changes: number } }>;
+};
+
+/** The content database (SQLite). */
+export type Database = {
+  prepare(sql: string): Statement;
+};
+
+export type MediaObject = {
+  body: ReadableStream<Uint8Array>;
+  /** Size of the whole file, whatever part of it `body` holds. */
+  size: number;
+  contentType: string;
+  etag: string;
+};
+
+/** Byte range, both ends included. */
+export type ByteRange = { start: number; end: number };
+
+/** Uploaded images, videos and 3D models. */
+export type MediaStore = {
+  put(key: string, data: ArrayBuffer): Promise<void>;
+  /** The file, or only `range` of it. Null when there is no such file. */
+  get(key: string, range?: ByteRange): Promise<MediaObject | null>;
+  /** Size in bytes, or null when there is no such file. */
+  size(key: string): Promise<number | null>;
+};
+
+export type Bindings = {
+  DB: Database;
+  MEDIA: MediaStore;
+  ENVIRONMENT: string;
+};
+
+export type AppEnv = {
+  Bindings: Bindings;
+};

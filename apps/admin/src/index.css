@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Neutral palette used by the shadcn/ui components in src/components/ui. */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+  --color-primary: #171717;
+  --color-primary-foreground: #fafafa;
+  --color-muted: #f5f5f5;
+  --color-muted-foreground: #737373;
+  --color-border: #e5e5e5;
+  --color-ring: #a3a3a3;
+  --color-destructive: #dc2626;
+  --radius-md: 0.5rem;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

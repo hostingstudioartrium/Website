@@ -1,0 +1,129 @@
+ARTRIUM - PROJECT STRUCTURE
+===========================
+
+One monorepo, three apps, one shared package. Each app runs on its own,
+and they share code only through packages/shared.
+
+artrium/
+|
+|-- CLAUDE.md                     Project rules and commands (read first)
+|-- README.md
+|-- package.json                  Root scripts: dev, build, typecheck
+|-- pnpm-workspace.yaml           Workspace list and allowed build scripts
+|-- pnpm-lock.yaml                Lockfile (one, at the root)
+|
+|-- docs/
+|   |-- PROJECT-STRUCTURE.txt     This file
+|   |-- EFFICIENT-CODING-GUIDE.md How we write and change code here
+|
+|-- apps/
+|   |
+|   |-- website/                  PUBLIC SITE (Next.js 16, static export)
+|   |   |-- src/
+|   |   |   |-- app/              ROUTES. One folder per URL.
+|   |   |   |   |-- layout.tsx        Fonts, header, page shell
+|   |   |   |   |-- globals.css       Tailwind + theme colours + keyframes
+|   |   |   |   |-- page.tsx          Home (/)
+|   |   |   |   |-- what-we-create/   /what-we-create/
+|   |   |   |   |-- how-we-create/    /how-we-create/
+|   |   |   |   |-- work/             /work/
+|   |   |   |   |-- contact/          /contact/
+|   |   |   |   |-- journal/          /journal/
+|   |   |   |
+|   |   |   |-- components/       REUSABLE UI, grouped by job
+|   |   |   |   |-- layout/           Header, footers
+|   |   |   |   |-- media/            Image/video frames and placeholders
+|   |   |   |   |-- sections/         Page sections
+|   |   |   |   |   |-- what-we-create/  Sections for one page
+|   |   |   |   |   |-- how-we-create/
+|   |   |   |   |   |-- work/
+|   |   |   |   |   |-- contact/
+|   |   |   |   |-- three/            3D model viewer (loaded client-side only)
+|   |   |   |
+|   |   |   |-- lib/              Plain helpers, no React
+|   |   |       |-- content.ts        Fetches page content from the API
+|   |   |       |-- media.ts          Builds media URLs
+|   |   |       |-- utils.ts          cn() class-name helper
+|   |   |
+|   |   |-- next.config.ts        output: "export" (static HTML)
+|   |   |-- postcss.config.mjs    Tailwind v4 via @tailwindcss/postcss
+|   |
+|   |-- admin/                    ADMIN PANEL (React + Vite, at /admin)
+|   |   |-- src/
+|   |   |   |-- main.tsx          Entry point
+|   |   |   |-- App.tsx           Router (basename /admin)
+|   |   |   |-- routes/           One file per admin screen
+|   |   |   |-- components/
+|   |   |   |   |-- ui/           shadcn primitives (button, card, field)
+|   |   |   |   |-- layout/       Sidebar and page frame
+|   |   |   |   |-- sections/     Section editor fields and preview
+|   |   |   |   |-- media/        Upload widget
+|   |   |   |-- services/         API calls (admin-api.ts, api-client.ts)
+|   |   |   |-- hooks/            Reusable React hooks
+|   |   |   |-- lib/              Plain helpers
+|   |   |-- vite.config.ts        base "/admin/", proxies /api to the API
+|   |
+|   |-- api/                      BACKEND (Hono on Node.js; also serves the site)
+|       |-- src/
+|       |   |-- server.ts         Node entry: API, website, admin
+|       |   |-- app.ts            Hono app: mounts routes and middleware
+|       |   |-- types.ts          Bindings (database, media store, env)
+|       |   |-- errors.ts         AppError class
+|       |   |-- routes/           HTTP handlers only: parse, call service, respond
+|       |   |   |-- content.ts        Public read endpoints
+|       |   |   |-- admin.ts          Write endpoints (admin only)
+|       |   |   |-- media.ts          Serve media files (with byte ranges)
+|       |   |   |-- health.ts
+|       |   |-- services/         BUSINESS LOGIC: rules, checks, shaping data
+|       |   |-- db/               SQLite access only (repositories)
+|       |   |-- middleware/       Access check, error handler
+|       |
+|       |-- migrations/           SQL schema changes, applied in order
+|       |   |-- 0001_initial.sql
+|       |   |-- 0002_content.sql
+|       |   |-- 0003_sections.sql     NEVER edit an applied migration.
+|       |                             Add 0004_name.sql instead.
+|       |-- scripts/build.mjs     bundles the server to dist/server.mjs
+|
+|-- packages/
+    |-- shared/                   SHARED TYPES AND VALIDATION (no build step)
+        |-- src/
+            |-- index.ts          Public exports
+            |-- schemas/
+                |-- sections.ts   Section definitions: fields, defaults, types
+                |-- content.ts    Page and project shapes
+                |-- common.ts     Reusable Zod pieces
+                |-- health.ts
+
+WHERE THINGS LIVE - QUICK LOOKUP
+--------------------------------
+Change a page's layout ............ apps/website/src/components/sections/<page>/
+Change a page's route ............. apps/website/src/app/<page>/page.tsx
+Change colours or fonts ........... apps/website/src/app/globals.css
+Add a CMS field ................... packages/shared/src/schemas/sections.ts
+Change a saved CMS value .......... admin UI (or PUT /api/admin/sections/:key)
+Add a database column ............. new file in apps/api/migrations/
+Add an API endpoint ............... apps/api/src/routes/ + services/
+Change admin screens .............. apps/admin/src/routes/
+Shared type used by two apps ...... packages/shared/src/schemas/
+
+DATA FLOW (one picture)
+-----------------------
+  admin UI  --PUT-->  api routes/admin.ts --> services --> db (SQLite)
+                                                              |
+  website  <--GET--  api routes/content.ts <-- services <------+
+     (builds to static HTML; media from data/media via routes/media.ts)
+
+Both apps import types from packages/shared, so a field defined once
+is checked everywhere.
+
+RULES THAT KEEP IT CLEAN
+------------------------
+1. Routes stay thin: parse input, call a service, return the result.
+2. SQL lives only in db/. Services never write SQL.
+3. The website never has secrets. Only NEXT_PUBLIC_* values reach it.
+4. Shared code goes in packages/shared, never copied between apps.
+5. Each section component reads from the CMS content it is given.
+   It does not fetch data itself.
+6. Generated files (the lockfile) are committed
+   in the same commit as the change that made them.

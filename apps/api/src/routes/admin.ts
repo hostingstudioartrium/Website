@@ -1,0 +1,78 @@
+import { collectionSchema, contentListSchema, mediaSchema, sectionWriteSchema } from "@artrium/shared";
+import { Hono } from "hono";
+import { AppError } from "../errors";
+import { requireAdmin } from "../middleware/cloudflare-access";
+import { getAllSections, saveSection } from "../services/section.service";
+import { listAllMedia, uploadMedia } from "../services/media.service";
+import {
+  createEntry,
+  listCollection,
+  removeCollectionEntry,
+  updateCollectionEntry,
+} from "../services/content.service";
+import type { AppEnv } from "../types";
+
+// Every route here is an admin route: it sees drafts and can change content.
+export const adminRoutes = new Hono<AppEnv>();
+
+adminRoutes.use("*", requireAdmin);
+
+function parseCollection(value: string) {
+  const parsed = collectionSchema.safeParse(value);
+  if (!parsed.success) throw new AppError(404, "NOT_FOUND", "Unknown collection.");
+  return parsed.data;
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  return request.json().catch(() => {
+    throw new AppError(400, "INVALID_JSON", "Request body must be JSON.");
+  });
+}
+
+adminRoutes.get("/content/:collection", async (c) => {
+  const collection = parseCollection(c.req.param("collection"));
+  const items = await listCollection(c.env.DB, collection, { publishedOnly: false });
+  return c.json(contentListSchema.parse({ items }));
+});
+
+adminRoutes.post("/content/:collection", async (c) => {
+  const collection = parseCollection(c.req.param("collection"));
+  const entry = await createEntry(c.env.DB, collection, await readJson(c.req.raw));
+  return c.json(entry, 201);
+});
+
+adminRoutes.put("/content/:collection/:id", async (c) => {
+  const collection = parseCollection(c.req.param("collection"));
+  const entry = await updateCollectionEntry(c.env.DB, collection, c.req.param("id"), await readJson(c.req.raw));
+  return c.json(entry);
+});
+
+adminRoutes.delete("/content/:collection/:id", async (c) => {
+  const collection = parseCollection(c.req.param("collection"));
+  await removeCollectionEntry(c.env.DB, collection, c.req.param("id"));
+  return c.body(null, 204);
+});
+
+// Sections: every editable block of every page, with its current data.
+adminRoutes.get("/sections", async (c) => {
+  return c.json({ sections: await getAllSections(c.env.DB) });
+});
+
+adminRoutes.put("/sections/:key", async (c) => {
+  const body = sectionWriteSchema.parse(await readJson(c.req.raw));
+  const saved = await saveSection(c.env.DB, c.req.param("key"), body);
+  return c.json(saved);
+});
+
+adminRoutes.get("/media", async (c) => {
+  const items = await listAllMedia(c.env.DB);
+  return c.json({ items: items.map((item) => mediaSchema.parse(item)) });
+});
+
+adminRoutes.post("/media", async (c) => {
+  const formData = await c.req.formData().catch(() => {
+    throw new AppError(400, "VALIDATION_ERROR", "Send a multipart form with a \"file\" field.");
+  });
+  const media = await uploadMedia(c.env, formData);
+  return c.json(mediaSchema.parse(media), 201);
+});

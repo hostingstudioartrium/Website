@@ -1,0 +1,74 @@
+import {
+  adminSectionSchema,
+  adminSectionsResponseSchema,
+  apiErrorSchema,
+  contentEntrySchema,
+  contentListSchema,
+  mediaSchema,
+  type AdminSection,
+  type CollectionName,
+  type ContentEntry,
+  type EntryInput,
+  type Media,
+} from "@artrium/shared";
+
+// Only the public API base URL is read here. Never add secrets to frontend code.
+const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
+
+async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  const isForm = init.body instanceof FormData;
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    headers: isForm ? init.headers : { "Content-Type": "application/json", ...init.headers },
+  });
+
+  if (response.status === 204) return null;
+
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const parsed = apiErrorSchema.safeParse(body);
+    throw new Error(parsed.success ? parsed.data.error.message : `Request failed with HTTP ${response.status}`);
+  }
+  return body;
+}
+
+export async function listEntries(collection: CollectionName): Promise<ContentEntry[]> {
+  return contentListSchema.parse(await request(`/api/admin/content/${collection}`)).items;
+}
+
+export async function createEntry(collection: CollectionName, input: EntryInput): Promise<ContentEntry> {
+  return contentEntrySchema.parse(
+    await request(`/api/admin/content/${collection}`, { method: "POST", body: JSON.stringify(input) }),
+  );
+}
+
+export async function updateEntry(collection: CollectionName, id: string, input: EntryInput): Promise<ContentEntry> {
+  return contentEntrySchema.parse(
+    await request(`/api/admin/content/${collection}/${id}`, { method: "PUT", body: JSON.stringify(input) }),
+  );
+}
+
+export async function deleteEntry(collection: CollectionName, id: string): Promise<void> {
+  await request(`/api/admin/content/${collection}/${id}`, { method: "DELETE" });
+}
+
+export async function listSections(): Promise<AdminSection[]> {
+  return adminSectionsResponseSchema.parse(await request("/api/admin/sections")).sections;
+}
+
+export async function saveSection(key: string, data: Record<string, unknown>): Promise<AdminSection> {
+  return adminSectionSchema.parse(
+    await request(`/api/admin/sections/${key}`, { method: "PUT", body: JSON.stringify({ data }) }),
+  );
+}
+
+export async function uploadMedia(file: File): Promise<Media> {
+  const form = new FormData();
+  form.append("file", file);
+  return mediaSchema.parse(await request("/api/admin/media", { method: "POST", body: form }));
+}
+
+/** Public URL for a stored file, used for previews. */
+export function mediaPreviewUrl(key: string): string {
+  return `${baseUrl}/api/media/${key}`;
+}

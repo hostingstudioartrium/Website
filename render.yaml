@@ -1,0 +1,16 @@
+# Render Blueprint for the test site (free web service). Render reads this when the repo is connected as a Blueprint.
+# The database and media ship in data/ with the code: the free plan keeps no files written while running,
+# so the admin stays closed online (ENVIRONMENT=production) and content is edited locally, then pushed.
+services:
+  - type: web
+    name: artrium
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: node apps/api/dist/server.mjs
+    healthCheckPath: /api/health/db
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: NODE_VERSION
+        value: "24"

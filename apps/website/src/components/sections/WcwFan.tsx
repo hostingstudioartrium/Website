@@ -1,0 +1,157 @@
+﻿"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { playOnScrollDown, type PinCallbacks } from "@/components/animations/playOnScrollDown";
+import { MediaFrame } from "@/components/media/MediaFrame";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+export type FanItem = {
+  image: string | null;
+  title: string;
+};
+
+type Props = {
+  heading: string;
+  body: string;
+  items: FanItem[];
+};
+
+// Figma (1440 frame): the front card is 364×450. The cards behind it shrink and step out to the right, their right
+// edges 155, 277 and 373px past the front card's, all centred on the same line.
+const SCALES = [1, 0.862, 0.758, 0.613];
+const OFFSETS = [0, 0.427, 0.76, 1.023]; // right-edge offset, as a share of the front card's width
+const VISIBLE = SCALES.length;
+
+const staticStyle = (index: number) =>
+  index < VISIBLE
+    ? { transform: `translateX(${OFFSETS[index]! * 100}%) scale(${SCALES[index]})`, transformOrigin: "100% 50%", zIndex: 100 - index }
+    : { transform: `translateX(${OFFSETS[VISIBLE - 1]! * 100}%) scale(${SCALES[VISIBLE - 1]! * 0.9})`, transformOrigin: "100% 50%", zIndex: 0, opacity: 0 };
+
+// The hero: the heading on the left, a stack of images on the right.
+// Scrolling down pins the section and the images leave the stack one at a time, the next one moving forward.
+// When the last one has gone the pin is released and the stack comes back in place, so scrolling up shows it still.
+export function WcwFan({ heading, body, items }: Props) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const list: FanItem[] = items.length > 0 ? items : [{ image: null, title: "" }];
+
+  useGSAP(
+    (_context, contextSafe) => {
+      const section = sectionRef.current;
+      const cards = gsap.utils.toArray<HTMLElement>("[data-fan-card]");
+      const count = cards.length;
+      if (!section || count === 0) return;
+
+      // Cards scale from their right edge, so each one's right edge lands exactly on its offset.
+      const stateFor = (position: number) => {
+        const width = cards[0]!.offsetWidth;
+        if (position < 0) return { x: width * 2.4, opacity: 0, scale: 1, zIndex: 200 };
+        if (position > VISIBLE - 1) {
+          return { x: width * OFFSETS[VISIBLE - 1]!, opacity: 0, scale: SCALES[VISIBLE - 1]! * 0.9, zIndex: 0 };
+        }
+        return { x: width * OFFSETS[position]!, opacity: 1, scale: SCALES[position]!, zIndex: 100 - position };
+      };
+
+      const resetStatic = () => cards.forEach((card, index) => gsap.set(card, { ...stateFor(index), yPercent: 0 }));
+      gsap.set(cards, { transformOrigin: "100% 50%" });
+      resetStatic();
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      playOnScrollDown(
+        section,
+        (callbacks: PinCallbacks) => {
+          resetStatic();
+
+          // The exit, scrubbed by the scroll position: one step per card.
+          const exit = gsap.timeline({ paused: true });
+          for (let step = 0; step < count; step++) {
+            cards.forEach((card, index) => {
+              exit.to(card, { ...stateFor(index - (step + 1)), duration: 1, ease: "power1.inOut" }, step);
+            });
+          }
+
+          ScrollTrigger.create({
+            trigger: section,
+            start: "top top",
+            end: `+=${count * 100}%`,
+            pin: true,
+            invalidateOnRefresh: true,
+            onRefresh: (self) => {
+              resetStatic();
+              exit.invalidate().progress(self.progress);
+              callbacks.onRefresh(self);
+            },
+            onLeave: callbacks.onLeave,
+            onUpdate: (self) => exit.progress(self.progress),
+          });
+
+          // Finished: the images come back to their places, sliding down gently, as the section moves on.
+          return () => {
+            exit.kill();
+            resetStatic();
+            gsap.fromTo(
+              cards,
+              { yPercent: -15, opacity: 0 },
+              {
+                yPercent: 0,
+                opacity: (index: number) => stateFor(index).opacity,
+                duration: 0.6,
+                ease: "power2.out",
+                stagger: 0.08,
+                delay: 0.2,
+              },
+            );
+          };
+        },
+        contextSafe,
+        // The hero is at the top of the page, so it re-arms when the reader is back at the very top.
+        1,
+      );
+    },
+    { scope: sectionRef },
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-svh flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[47.2vw] lg:min-h-0 lg:p-0"
+    >
+      {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
+      <div className="lg:absolute lg:top-[14.93vw] lg:left-[4.44vw] lg:w-[36vw]">
+        <h1 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[3.63vw]">
+          {heading}
+        </h1>
+        <p className="font-body mt-6 max-w-md text-sm leading-[1.5] tracking-[0.084em] text-[#161615] uppercase lg:mt-[2.6vw] lg:max-w-[33vw] lg:text-[1.06vw]">
+          {body}
+        </p>
+      </div>
+
+      {/* The stack. The front card is 364×450, 636px from the left and 140px from the top of the page. */}
+      <div className="relative h-[56vw] lg:absolute lg:inset-0 lg:h-auto">
+        {list.map((item, index) => (
+          <div
+            key={index}
+            data-fan-card
+            className="absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:top-[9.72vw] lg:left-[44.2vw] lg:h-[31.25vw] lg:w-[25.3vw]"
+            // The stacked state from the server, so the stack looks right before the script runs.
+            style={staticStyle(index)}
+          >
+            <MediaFrame
+              image={item.image}
+              label={item.title || `Image ${index + 1}`}
+              className="h-full w-full rounded-xl shadow-xl lg:rounded-[0.7vw]"
+              tone={index % 3 === 0 ? "warm" : index % 3 === 1 ? "dark" : "light"}
+            />
+          </div>
+        ))}
+        {/* Thin terracotta rule under the stack. */}
+        <div aria-hidden="true" className="absolute top-[43.1vw] left-[44.2vw] hidden h-px w-[52.25vw] bg-terracotta lg:block" />
+      </div>
+    </section>
+  );
+}
