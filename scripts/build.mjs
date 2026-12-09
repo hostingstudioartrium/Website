@@ -1,9 +1,10 @@
-// Builds the whole site for the one Node server (Hostinger, or Render while testing):
+// Builds the whole site for the one Node server (Render for now):
 //   1. the server bundle (apps/api/dist/server.mjs)
 //   2. the website, as static files, with its content read from that server (apps/website/out)
 //   3. the admin, as static files (apps/admin/dist)
 // The website and admin are built for the same origin as the server, so their API and media URLs are relative.
 import { spawn } from "node:child_process";
+import { rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const BUILD_PORT = process.env.BUILD_API_PORT || "8790";
@@ -41,6 +42,9 @@ try {
   // Without the API the website would build with default text and no images, so stop here instead.
   if (!healthy) throw new Error(`The server did not become healthy at ${origin}.`);
 
+  // Next.js keeps fetched content in .next/cache/fetch-cache and reuses it on later builds (hosts such as Render keep
+  // that folder between builds too), so content edits would never reach the site. Drop it: every build reads fresh.
+  rmSync("apps/website/.next/cache/fetch-cache", { recursive: true, force: true });
   await run("pnpm", ["--filter", "website", "build"], { CONTENT_API_URL: origin, NEXT_PUBLIC_API_URL: "" });
   await run("pnpm", ["--filter", "@artrium/admin", "build"], { VITE_API_BASE_URL: "", VITE_WEBSITE_URL: "" });
 } finally {
