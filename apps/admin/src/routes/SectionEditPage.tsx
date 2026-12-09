@@ -53,7 +53,7 @@ export function SectionEditPage() {
     setMessage(null);
     try {
       await saveSection(sectionKey, data);
-      setMessage({ kind: "ok", text: "Section saved. Rebuild the website to publish it." });
+      setMessage({ kind: "ok", text: "Section saved. It goes live after publishing: see Publish on the Dashboard." });
     } catch (error) {
       setMessage({ kind: "error", text: error instanceof Error ? error.message : "Could not save the section." });
     } finally {
