@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
+import { addLogoAssembly, ArtriumBrokenLogo } from "@/components/artrium-broken-logo/ArtriumBrokenLogo";
 import { Lightbox } from "@/components/media/Lightbox";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { mediaUrl } from "@/lib/media";
@@ -31,10 +32,11 @@ const tones = ["light", "warm", "dark", "warm"] as const;
 // Scroll pause after each drop, in timeline units (one drop = 1 unit).
 const HOLD = 0.8;
 // How long the section stays pinned. Longer = more scrolling for the whole sequence.
-const PIN_LENGTH = "+=400%";
+// The arch drop, the logo's pieces and the R filling with colour come before the four photos, so the pin is long.
+const PIN_LENGTH = "+=900%";
 
-// Closing collage before the footer. While the section is pinned, the scroll drops in the
-// ART logo, then each photo with a pause after it. Once all have landed, a photo pops on
+// Closing collage before the footer. While the section is pinned, the scroll brings the
+// ARTRIUM logo together piece by piece, then drops each photo with a pause after it. Once all have landed, a photo pops on
 // hover and opens large on click, flipping out as a printed photo.
 export function CollageCta({ content, cardLogo }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -76,10 +78,19 @@ export function CollageCta({ content, cardLogo }: Props) {
           });
           previous = timeline;
 
-          // 1. The logo drops in first.
-          timeline.from("[data-collage-art]", { y: -240, opacity: 0, ease: "power2.out", duration: 1 });
+          // 1. The double arch drops in from above and bounces to a stop. Hidden until then, so it is never seen
+          //    waiting above, over the section before this one.
+          const arch = section.querySelector("[data-collage-arch]");
+          if (arch) {
+            timeline.fromTo(arch, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0);
+            timeline.fromTo(arch, { y: () => -window.innerHeight }, { y: 0, duration: 0.9, ease: "bounce.out" }, 0);
+          }
 
-          // 2. Each photo drops after a pause (">+HOLD" = HOLD after the previous drop ends). Back card first.
+          // 2. The logo comes together, one broken piece per stretch of scrolling; the R last, filling with colour.
+          const logo = section.querySelector<HTMLElement>("[data-broken-logo]");
+          if (logo) addLogoAssembly(timeline, logo, 1.1);
+
+          // 3. Each photo drops after a pause (">+HOLD" = HOLD after the previous drop ends). Back card first.
           section.querySelectorAll<HTMLElement>("[data-collage-card]").forEach((card, index) => {
             timeline.from(
               card,
@@ -88,7 +99,7 @@ export function CollageCta({ content, cardLogo }: Props) {
             );
           });
 
-          // 3. Everything has landed: mark it, then hold the pin a little longer before the page moves on.
+          // 4. Everything has landed: mark it, then hold the pin a little longer before the page moves on.
           timeline.addLabel("settled", `>+${HOLD}`).to({}, { duration: 1 });
 
           return () => {
@@ -106,8 +117,9 @@ export function CollageCta({ content, cardLogo }: Props) {
     <section ref={sectionRef} data-ready="true" className="group/collage mx-auto max-w-7xl px-6 py-16 lg:px-10">
       {/* One box with the Figma proportions. Everything inside is placed in % of it. */}
       <div className="relative mx-auto aspect-[4/3] w-full max-w-5xl">
-        {/* Double arch outline, at the back. It stays still. */}
+        {/* Double arch outline, at the back. It drops in first. */}
         <svg
+          data-collage-arch
           aria-hidden="true"
           viewBox="0 0 200 400"
           fill="none"
@@ -118,16 +130,14 @@ export function CollageCta({ content, cardLogo }: Props) {
           <path d="M48 400V112a52 52 0 0 1 104 0v288" stroke="currentColor" strokeWidth="6" />
         </svg>
 
-        {/* ART logo in the marked area: on desktop it starts left of the box and is almost as wide. */}
-        <div
-          data-collage-art
-          className="absolute top-[55%] left-0 aspect-[3/1] w-[85%] lg:-left-[22%] lg:w-[95%]"
-        >
-          <MediaFrame image={content.artImage} label="ARTRIUM sculpture" tone="warm" className="h-full w-full" />
-        </div>
+        {/* The ARTRIUM logo, in five pieces that fly in one by one (see addLogoAssembly). On desktop it starts left
+            of the box and is almost as wide. */}
+        <ArtriumBrokenLogo className="absolute top-[52%] left-0 w-[85%] lg:-left-[22%] lg:w-[95%]" />
 
-        {/* Fan of cards, in front. */}
-        <div className="absolute top-[4%] left-[31%] h-[90%] w-[67%]">
+        {/* Fan of cards, in front. On desktop it sits up and to the right, past the box's right edge, above "IUM" and
+            right of the logo's arch, so the whole logo stays visible. Narrower below 1536px wide, so it never runs
+            off the screen. */}
+        <div className="absolute top-[4%] left-[31%] h-[90%] w-[67%] lg:top-0 lg:left-[62%] lg:h-[78%] lg:w-[55%] 2xl:w-[68%]">
           {content.images.slice(0, places.length).map((item, index) => (
             <button
               key={index}

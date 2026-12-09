@@ -346,7 +346,8 @@ export const sectionDefinitions = {
       400,
     ),
         logo: image("Centre logo (optional; the ARTRIUM wordmark is shown when empty)"),
-    // 14 cards on the turning wheel. Title and description replace the heading while a card is hovered.
+    // Cards on the turning wheel (14 to start, up to 28: each card added makes the wheel denser, with no picture
+    // repeated). Title and description replace the heading while a card is popped out.
     cards: list(
       "Cards",
       "Card",
@@ -356,7 +357,7 @@ export const sectionDefinitions = {
         description: textarea("Description (shown on hover)", "", 300),
       },
       Array.from({ length: 14 }, () => ({ image: null, title: "", description: "" })),
-      14,
+      28,
     ),
   }),
   "work.statement": defineSection("work", "Statement Band", {

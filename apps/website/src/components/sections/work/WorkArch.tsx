@@ -13,14 +13,14 @@ gsap.registerPlugin(useGSAP, Draggable, InertiaPlugin);
 
 type Props = { content: SectionData<"work.arch"> };
 
-// Distance from the wheel's centre to each card's centre, in % of the wheel's width (cqw). The wheel is 160% as
-// wide as the stage and its centre sits well below the stage, so the visible arc is flat.
-const RADIUS = "40.6cqw";
+// Distance from the wheel's centre to each card's centre, in % of the wheel's width (cqw). The wheel is as wide as
+// the stage and its centre sits on the stage's bottom edge, so the cards stand in a round half circle.
+const RADIUS = "40cqw";
 // How long a popped-out picture stays before it goes back and the wheel turns on.
 const SHOW_MS = 3000;
-// Places on the wheel. With fewer cards than this they repeat, so the gaps stay small on the large wheel; a card
-// and its copy are always more than a screen apart.
-const MIN_SLOTS = 18;
+// Fewest places on the wheel. Each card gets one place, so more cards in the admin make the wheel denser. With fewer
+// cards than this, they repeat in whole rounds only, so a card and its copy stay on opposite sides of the wheel.
+const MIN_SLOTS = 14;
 // Seconds for one full turn while the wheel turns by itself.
 const SPIN_SECONDS = 60;
 
@@ -52,7 +52,8 @@ export function WorkArch({ content }: Props) {
   };
 
   const cards = content.cards;
-  const slots = cards.length === 0 ? [] : Array.from({ length: Math.max(cards.length, MIN_SLOTS) }, (_, i) => cards[i % cards.length]!);
+  const slotCount = cards.length === 0 ? 0 : Math.ceil(MIN_SLOTS / cards.length) * cards.length;
+  const slots = Array.from({ length: slotCount }, (_, i) => cards[i % cards.length]!);
   const step = 360 / Math.max(slots.length, 1); // degrees between cards
 
   const featured = shown === null ? undefined : slots[shown];
@@ -127,6 +128,29 @@ export function WorkArch({ content }: Props) {
     { scope: sectionRef, dependencies: [step] },
   );
 
+  // Which card lies on top where cards overlap: every card covers the one to its left, the same all along the arch.
+  // In page order the same would hold, except where the last card meets the first: that card would sit in front of
+  // both its neighbours. So the order is counted by where a card is now, starting from the bottom of the wheel, where
+  // the stage cuts the wheel off and the one break in the order cannot be seen. Checked every frame, as the wheel
+  // turns by itself, by hand and when a card is picked.
+  useGSAP(
+    () => {
+      const layer = () => {
+        const rotation = currentRotation();
+        cardRefs.current.forEach((card, index) => {
+          if (!card) return;
+          // -180 (bottom, left side) up to +180 (bottom, right side), through 0 at the top centre.
+          const z = String(Math.round((normalise(index * step + rotation) + 180) * 5));
+          if (card.style.zIndex !== z) card.style.zIndex = z;
+        });
+      };
+      layer();
+      gsap.ticker.add(layer);
+      return () => gsap.ticker.remove(layer);
+    },
+    { scope: sectionRef, dependencies: [step] },
+  );
+
   // A popped-out picture goes back after a few seconds and the wheel turns on.
   useEffect(() => {
     if (shown === null) return;
@@ -164,14 +188,15 @@ export function WorkArch({ content }: Props) {
   );
 
   return (
-    // pb-0: the orange statement band that follows sits directly under the dome, as in Figma.
+    // pb-0: the orange statement band that follows sits directly under the dome.
     <section ref={sectionRef} className="overflow-hidden pt-16 pb-0">
-      {/* The stage shows the top of the wheel. It clips only top and bottom, so cards run out to the screen edges.
+      {/* The stage: the top half of the wheel. It clips only top and bottom, so cards run out to the screen edges.
           max-w keeps it at most about 95% of the screen tall. */}
       <div className="@container relative mx-auto aspect-[25/14] w-full max-w-[min(110rem,170svh)] [overflow:visible_clip]">
-        {/* The wheel: a square 160% as wide as the stage, its centre well below the stage, so the arc is flat.
-            GSAP turns it; Draggable lets the visitor spin it by hand or click a card. */}
-        <div ref={wheelRef} className="@container absolute top-0 left-[-30%] aspect-square w-[160%] cursor-grab active:cursor-grabbing">
+        {/* The wheel: a square as wide as the stage, its centre on the stage's bottom edge (the stage is 56cqw tall,
+            the wheel's centre 50cqw below its top, so top = 6cqw). GSAP turns it; Draggable lets the visitor spin it
+            by hand or click a card. */}
+        <div ref={wheelRef} className="@container absolute top-[6cqw] left-0 aspect-square w-full cursor-grab active:cursor-grabbing">
           {slots.map((card, index) => (
             <div
               key={index}
@@ -180,7 +205,7 @@ export function WorkArch({ content }: Props) {
                 cardRefs.current[index] = element;
               }}
               className={cn(
-                "absolute top-1/2 left-1/2 aspect-[3/4] w-[11.9cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1cqw] shadow-xl select-none",
+                "absolute top-1/2 left-1/2 aspect-[3/4] w-[22cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
                 "transition-opacity duration-300",
                 // The popped card's slot empties, so it does not show behind the pop-out.
                 index === shown && "opacity-0",
@@ -198,52 +223,37 @@ export function WorkArch({ content }: Props) {
           ))}
         </div>
 
-        {/* The cream dome: the top of a circle with the same centre as the wheel (80cqw below the stage's top), so it
-            follows the cards' flat arc. It does not turn, and lets clicks through to the wheel. */}
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[26cqw] w-[88cqw] -translate-x-1/2 flex-col items-center justify-start bg-cream px-[22cqw] pt-[5cqw] text-center [clip-path:circle(50cqw_at_50%_50cqw)]">
-          {/* Section heading for screen readers and search engines only; the dome shows the logo instead. */}
-          <h2 className="sr-only">{content.heading}</h2>
-
-          {/* Logo and card text share one spot (same grid cell) and cross-fade:
-              the logo while nothing is popped out, the card's text while a picture is out. */}
+        {/* The cream dome: a half circle on the stage's bottom edge, with the same centre as the wheel, covering the
+            cards' inner ends. It does not turn, and lets clicks through to the wheel. */}
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[29cqw] w-[58cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[12cqw] pt-[5cqw] text-center">
+          {/* The section's heading and text, and a popped-out card's text, share one spot (same grid cell) and
+              cross-fade: the heading while nothing is popped out, the card's text while a picture is out. */}
           <div className="grid w-full place-items-center">
             <div
               aria-hidden={featured ? true : undefined}
-              className={cn(
-                "[grid-area:1/1] transition-opacity duration-300",
-                featured ? "opacity-0" : "opacity-100",
-              )}
+              className={cn("[grid-area:1/1] transition-opacity duration-300", featured ? "opacity-0" : "opacity-100")}
             >
-              {content.logo ? (
-                <MediaFrame
-                  image={content.logo}
-                  label="ARTRIUM Studio"
-                  className="h-[8cqw] w-[22cqw] rounded-none bg-transparent [&_img]:object-contain"
-                />
-              ) : (
-                <span className="flex flex-col items-center leading-none">
-                  <span className="font-display text-[clamp(2rem,4.5cqw,5rem)] font-semibold tracking-wide text-terracotta">
-                    ARTRIUM
-                  </span>
-                  <span className="mt-[0.8cqw] text-[clamp(0.6rem,1cqw,1.1rem)] tracking-[0.35em] text-muted">STUDIO</span>
-                </span>
+              <h2 className="text-[clamp(0.7rem,2.8cqw,3rem)] leading-[1.15] font-semibold tracking-[0.06em] uppercase">
+                {content.heading}
+              </h2>
+              {content.body && (
+                <p className="mt-[2cqw] hidden text-[clamp(0.75rem,1.35cqw,1.4rem)] md:block leading-relaxed tracking-[0.1em] uppercase">
+                  {content.body}
+                </p>
               )}
             </div>
 
             {/* aria-live: screen readers announce the card's text when it appears. */}
             <div
               aria-live="polite"
-              className={cn(
-                "[grid-area:1/1] transition-opacity duration-300",
-                featured ? "opacity-100" : "opacity-0",
-              )}
+              className={cn("[grid-area:1/1] transition-opacity duration-300", featured ? "opacity-100" : "opacity-0")}
             >
               {featured && (
                 <>
-                  <h3 className="text-[clamp(1rem,2cqw,2.25rem)] leading-tight font-semibold tracking-[0.2em] uppercase">
+                  <h3 className="text-[clamp(0.7rem,2.8cqw,3rem)] leading-[1.15] font-semibold tracking-[0.06em] uppercase">
                     {featured.title}
                   </h3>
-                  <p className="mt-[1.5cqw] text-[clamp(0.75rem,0.9cqw,1rem)] leading-relaxed tracking-[0.2em] text-muted uppercase">
+                  <p className="mt-[2cqw] hidden text-[clamp(0.75rem,1.35cqw,1.4rem)] md:block leading-relaxed tracking-[0.1em] uppercase">
                     {featured.description}
                   </p>
                 </>
@@ -252,14 +262,15 @@ export function WorkArch({ content }: Props) {
           </div>
         </div>
 
-        {/* The pop-out at the top centre, above the dome. Centred with `left`, not a translate class,
-            because GSAP's x/y would cancel a translate class. key={shown} rebuilds it for each card. */}
+        {/* The pop-out at the top centre, above the dome: upright, a little larger than the cards. Centred with
+            `left`, not a translate class, because GSAP's x/y would cancel a translate class. key={shown} rebuilds
+            it for each card. */}
         {featured && (
           <div
             key={shown}
             ref={popRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-[3%] left-[calc(50%-11cqw)] z-20 aspect-[4/5] w-[22cqw] overflow-hidden rounded-[1.6cqw] shadow-2xl"
+            className="pointer-events-none absolute top-0 left-[calc(50%-11.5cqw)] z-20 aspect-[3/4] w-[23cqw] overflow-hidden rounded-[0.4cqw] shadow-2xl"
           >
             <MediaFrame image={featured.image} label="" tone="warm" className="h-full w-full rounded-none" />
           </div>

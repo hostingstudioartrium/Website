@@ -18,7 +18,9 @@ export default async function HowWeCreatePage() {
   const cardLogo = mediaUrl(header.cardLogo) ?? mediaUrl(header.logo) ?? "/brand/artrium-logo.png";
 
   return (
-    <main className="flex-1">
+    // overflow-x-clip: the logo pieces of the collage start beyond the screen edges; without it the page would scroll
+    // sideways while they wait there. (clip, not hidden: it makes no scroll box, so pinning still works.)
+    <main className="flex-1 overflow-x-clip">
       <HwcHero content={section(sections, "hwc.hero")} />
       <Gallery content={section(sections, "hwc.gallery")} />
       <CollageCta content={section(sections, "hwc.collage")} cardLogo={cardLogo} />
