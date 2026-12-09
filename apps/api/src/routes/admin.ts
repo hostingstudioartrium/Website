@@ -1,4 +1,12 @@
-import { collectionSchema, contentListSchema, mediaSchema, publishResponseSchema, sectionWriteSchema } from "@artrium/shared";
+import {
+  collectionSchema,
+  contentListSchema,
+  mediaSchema,
+  publishResponseSchema,
+  publishStatusSchema,
+  sectionWriteSchema,
+  type PublishStatus,
+} from "@artrium/shared";
 import { Hono } from "hono";
 import { AppError } from "../errors";
 import { requireAdmin } from "../middleware/cloudflare-access";
@@ -16,6 +24,12 @@ import type { AppEnv } from "../types";
 export const adminRoutes = new Hono<AppEnv>();
 
 adminRoutes.use("*", requireAdmin);
+
+// Every successful change (save, upload, delete) starts the wait before an automatic publish, where that is on.
+adminRoutes.use("*", async (c, next) => {
+  await next();
+  if (c.req.method !== "GET" && c.res.ok && !c.req.path.endsWith("/publish")) c.env.PUBLISH?.changed();
+});
 
 function parseCollection(value: string) {
   const parsed = collectionSchema.safeParse(value);
@@ -64,7 +78,19 @@ adminRoutes.put("/sections/:key", async (c) => {
   return c.json(saved);
 });
 
-// Publish: sends the content to GitHub, and the host rebuilds the live website from it (see node/github-publish.ts).
+// Publish: sends the content to GitHub, and the host rebuilds the live website from it (see node/publish-queue.ts).
+const publishOff: PublishStatus = {
+  mode: "off",
+  auto: false,
+  autoDelaySeconds: 0,
+  dueAt: null,
+  running: false,
+  last: null,
+  lastError: null,
+};
+
+adminRoutes.get("/publish", (c) => c.json(publishStatusSchema.parse(c.env.PUBLISH?.status() ?? publishOff)));
+
 adminRoutes.post("/publish", async (c) => {
   if (!c.env.PUBLISH) {
     throw new AppError(
@@ -73,7 +99,7 @@ adminRoutes.post("/publish", async (c) => {
       "Publishing is not set up on this server: set GITHUB_TOKEN and GITHUB_REPO in the host's environment settings.",
     );
   }
-  return c.json(publishResponseSchema.parse(await c.env.PUBLISH()));
+  return c.json(publishResponseSchema.parse(await c.env.PUBLISH.publishNow()));
 });
 
 adminRoutes.get("/media", async (c) => {

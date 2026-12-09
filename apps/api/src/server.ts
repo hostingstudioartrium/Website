@@ -8,10 +8,12 @@ import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { createApp } from "./app";
 import { fileMediaStore } from "./node/file-media-store";
+import { canPublishWithGit, gitPublisher } from "./node/git-publish";
 import { githubPublisher } from "./node/github-publish";
+import { publishQueue } from "./node/publish-queue";
 import { migrate } from "./node/migrate";
 import { openDatabase } from "./node/sqlite-database";
-import type { Bindings } from "./types";
+import type { Bindings, PublishControl } from "./types";
 
 // One Node process serves the whole site: the API at /api, the admin at /admin and the website at /.
 // This file runs from apps/api/src (development) or apps/api/dist (the built bundle): both are two levels
@@ -41,14 +43,22 @@ const adminPassword = process.env.ADMIN_PASSWORD || "";
 const adminProtected = adminPassword.length >= 12;
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
-// Publish button in the admin: commits the content to GitHub, and the host rebuilds the website from it. Needs a
-// fine-grained token (GITHUB_TOKEN, "Contents: read and write" on this repository only) and GITHUB_REPO (owner/name).
-// Without them the button says publishing is not set up.
+// Publishing (the admin's Publish button): sends the content to GitHub, and the host rebuilds the website from it.
+// - Online, with GITHUB_TOKEN (fine-grained, "Contents: read and write" on this repository only) and GITHUB_REPO
+//   (owner/name): commits through the GitHub API, and also publishes by itself PUBLISH_AUTO_DELAY seconds (default
+//   120) after the last change in the admin.
+// - Local development in a git checkout: commits data/ and pushes it with your own git login, on the button only.
+// - Otherwise off: the button says publishing is not set up.
 const githubToken = process.env.GITHUB_TOKEN || "";
 const githubRepo = process.env.GITHUB_REPO || "";
-const publisher = githubToken && githubRepo
-  ? githubPublisher({ token: githubToken, repo: githubRepo, branch: process.env.GITHUB_BRANCH || "main", raw, dataDir: config.dataDir })
-  : null;
+const autoDelaySeconds = Number(process.env.PUBLISH_AUTO_DELAY || 120);
+let publisher: PublishControl | null = null;
+if (githubToken && githubRepo) {
+  const github = githubPublisher({ token: githubToken, repo: githubRepo, branch: process.env.GITHUB_BRANCH || "main", raw, dataDir: config.dataDir });
+  publisher = publishQueue("github", github, autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null);
+} else if (config.environment === "development" && (await canPublishWithGit(config.dataDir))) {
+  publisher = publishQueue("git", gitPublisher({ raw, dataDir: config.dataDir }), null);
+}
 
 const bindings: Bindings = {
   DB: db,

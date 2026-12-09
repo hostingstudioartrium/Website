@@ -4,8 +4,8 @@ export type { ApiError } from "./schemas/common";
 export { healthResponseSchema } from "./schemas/health";
 export type { HealthResponse } from "./schemas/health";
 
-export { publishResponseSchema } from "./schemas/publish";
-export type { PublishResponse } from "./schemas/publish";
+export { publishResponseSchema, publishStatusSchema } from "./schemas/publish";
+export type { PublishResponse, PublishStatus } from "./schemas/publish";
 
 export {
   collectionDataSchemas,

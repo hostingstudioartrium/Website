@@ -10,7 +10,7 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/api`: Hono on Node.js (`@hono/node-server`). One process serves the API at `/api`, the website's static export at `/` and (in development) the admin at `/admin`.
 - Storage on the server's disk: SQLite via Node's built-in `node:sqlite` (`data/artrium.db`) and media files in `data/media/`. `DATA_DIR` moves both.
 - Hosting: a free Render web service for now. Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
-- Publishing: the admin's Publish button (`POST /api/admin/publish`, `apps/api/src/node/github-publish.ts`) commits `data/artrium.db` and new files in `data/media/` to GitHub as one commit; the host rebuilds the website from it. Needs `GITHUB_TOKEN` (fine-grained, this repository only, "Contents: read and write") and `GITHUB_REPO` on the server. Without them publishing is off.
+- Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). Online, with `GITHUB_TOKEN` (fine-grained, this repository only, "Contents: read and write") and `GITHUB_REPO`, the server commits `data/artrium.db` and `data/media/` through the GitHub API (`github-publish.ts`) and also publishes by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last admin change. Locally (`ENVIRONMENT=development` in a git checkout) the button commits `data/` and pushes with your own git login (`git-publish.ts`); it refuses when the branch is ahead of or behind GitHub. Every publish first deletes uploads no content uses that are over an hour old (`media-cleanup.ts`), on disk and in GitHub. The host rebuilds the website from the commit.
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
 - Admin protection: HTTP Basic Auth in `apps/api/src/server.ts`, with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/admin` and `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
 - Forbidden: Sanity, WordPress, Strapi, Supabase, Firebase, or any paid CMS.
@@ -32,7 +32,7 @@ Guidance for AI assistants and developers working in this repository.
 
 - Tailwind v4 in Next.js needs `postcss.config.mjs` with `@tailwindcss/postcss`. Do not add `@tailwindcss/turbopack`: it is a Turbopack loader that is not wired up, and it breaks `@theme`.
 - Node.js 22.13 or newer is required (`node:sqlite`).
-- The website reads its content while it builds, so `pnpm build` starts the built server on port 8790 first. Content edits only reach the website after a rebuild.
+- The website reads its content while it builds, so `pnpm build` starts the built server on port 8790 first. Content edits only reach the website after a rebuild. `scripts/build.mjs` deletes `apps/website/.next/cache/fetch-cache` first: Next.js (and Render) keep it between builds, and stale content would be reused. Keep that.
 - Next.js requests page data as `__next.a.b.txt` but exports it as `__next.a/b.txt`; `apps/api/src/server.ts` maps one to the other. Keep that if the static serving changes.
 - The `esbuild` build script is allowed in the root `pnpm-workspace.yaml` (`allowBuilds`). Keep it there, not in app folders.
 - `apps/admin` imports `tslib` directly because `react-remove-scroll` (via Radix) does not declare it. Keep it.
@@ -54,7 +54,7 @@ From the repository root:
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
-Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`).
+Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`), `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off).
 
 ## Folder conventions
 

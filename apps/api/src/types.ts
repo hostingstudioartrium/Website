@@ -1,4 +1,4 @@
-import type { PublishResponse } from "@artrium/shared";
+import type { PublishResponse, PublishStatus } from "@artrium/shared";
 
 /** A prepared SQL statement. Values are always bound as parameters, never built into the SQL string. */
 export type Statement = {
@@ -36,14 +36,22 @@ export type MediaStore = {
 /** Sends the current content (database and media) to where the live website is built from. */
 export type Publisher = () => Promise<PublishResponse>;
 
+/** Publishing on this server: by hand, automatically after changes, and its current state for the admin. */
+export type PublishControl = {
+  publishNow: () => Promise<PublishResponse>;
+  /** Call after every change in the admin: starts (or restarts) the wait before an automatic publish. */
+  changed: () => void;
+  status: () => PublishStatus;
+};
+
 export type Bindings = {
   DB: Database;
   MEDIA: MediaStore;
   ENVIRONMENT: string;
   /** True when the server asks for the admin password before any admin request reaches the API. */
   ADMIN_PROTECTED: boolean;
-  /** Null when publishing is not set up on this server (no GitHub settings). */
-  PUBLISH: Publisher | null;
+  /** Null when publishing is not set up on this server. */
+  PUBLISH: PublishControl | null;
 };
 
 export type AppEnv = {

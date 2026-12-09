@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile, rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { PublishResponse } from "@artrium/shared";
 import { AppError } from "../errors";
 import type { Publisher } from "../types";
+import { cleanUnusedMedia } from "./media-cleanup";
 
 type Options = {
   /** Fine-grained GitHub token with "Contents: read and write" on this one repository. Server only. */
@@ -42,8 +43,9 @@ function hintFor(status: number): string {
 
 /**
  * Publishes the content to GitHub as one commit on the branch the host deploys from: a consistent copy of the
- * database, plus any media files GitHub does not have yet. The host sees the commit and rebuilds the website, which
- * reads its content while it builds. Nothing is deleted from the repository.
+ * database, plus any media files GitHub does not have yet. Unused media is deleted first (see media-cleanup.ts), on
+ * the server and in the same commit. The host sees the commit and rebuilds the website, which reads its content
+ * while it builds.
  */
 export function githubPublisher(options: Options): Publisher {
   const { token, repo, branch, raw, dataDir } = options;
@@ -77,17 +79,14 @@ export function githubPublisher(options: Options): Publisher {
     }
   }
 
-  async function mediaFiles(): Promise<string[]> {
-    const names = await readdir(join(dataDir, "media")).catch(() => [] as string[]);
-    // Skip half-written uploads (.tmp) and hidden files.
-    return names.filter((name) => !name.startsWith(".") && !name.endsWith(".tmp"));
-  }
-
-  async function publish(): Promise<PublishResponse> {
+  return async function publish(): Promise<PublishResponse> {
     const head = await github<{ object: { sha: string } }>(`/git/ref/heads/${branch}`);
     const commit = await github<{ tree: { sha: string } }>(`/git/commits/${head.object.sha}`);
     const tree = await github<{ tree: { path: string; sha: string }[] }>(`/git/trees/${commit.tree.sha}?recursive=1`);
     const inRepo = new Map(tree.tree.map((entry) => [entry.path, entry.sha]));
+
+    // Delete unused uploads first, so the database copy below no longer lists them either.
+    const media = await cleanUnusedMedia(raw, dataDir);
 
     const changes: Change[] = [];
     const database = await snapshotDatabase();
@@ -95,12 +94,19 @@ export function githubPublisher(options: Options): Publisher {
       changes.push({ path: `${REPO_DATA}/artrium.db`, bytes: database });
     }
     // Media files are never changed after upload (each has its own random name), so only missing ones are sent.
-    for (const name of await mediaFiles()) {
+    for (const name of media.kept) {
       const path = `${REPO_DATA}/media/${name}`;
       if (!inRepo.has(path)) changes.push({ path, bytes: await readFile(join(dataDir, "media", name)) });
     }
+    // Media in GitHub that nothing uses any more is deleted there too (git history still has it).
+    const deletions = [...inRepo.keys()].filter((path) => {
+      const name = path.startsWith(`${REPO_DATA}/media/`) ? path.slice(REPO_DATA.length + 7) : null;
+      return name !== null && !name.includes("/") && !media.isKept(name);
+    });
 
-    if (changes.length === 0) return { status: "unchanged", files: 0, commitUrl: null };
+    if (changes.length === 0 && deletions.length === 0) {
+      return { status: "unchanged", files: 0, removed: media.removed.length, commitUrl: null };
+    }
 
     const tooBig = changes.find((change) => change.bytes.length > MAX_FILE_BYTES);
     if (tooBig) {
@@ -108,29 +114,27 @@ export function githubPublisher(options: Options): Publisher {
     }
 
     // One blob per file, then one tree and one commit, so the host rebuilds once.
-    const entries = [];
+    // A null sha deletes the file from the tree.
+    const entries: { path: string; mode: string; type: string; sha: string | null }[] = deletions.map((path) => ({
+      path,
+      mode: "100644",
+      type: "blob",
+      sha: null,
+    }));
     for (const change of changes) {
       const blob = await github<{ sha: string }>("/git/blobs", { content: change.bytes.toString("base64"), encoding: "base64" });
       entries.push({ path: change.path, mode: "100644", type: "blob", sha: blob.sha });
     }
     const newTree = await github<{ sha: string }>("/git/trees", { base_tree: commit.tree.sha, tree: entries });
+    const summary = [...changes.map((change) => `- ${change.path}`), ...deletions.map((path) => `- removed ${path}`)];
     const newCommit = await github<{ sha: string; html_url: string }>("/git/commits", {
-      message: `chore: publish content from admin\n\n${changes.map((change) => `- ${change.path}`).join("\n")}`,
+      message: `chore: publish content from admin\n\n${summary.join("\n")}`,
       tree: newTree.sha,
       parents: [head.object.sha],
     });
     // Not forced: if someone pushed in the meantime, GitHub refuses and nothing is overwritten.
     await github(`/git/refs/heads/${branch}`, { sha: newCommit.sha, force: false }, "PATCH");
 
-    return { status: "published", files: changes.length, commitUrl: newCommit.html_url };
-  }
-
-  // One publish at a time: a second click while one is running waits for it and gets the same answer.
-  let running: Promise<PublishResponse> | null = null;
-  return () => {
-    running ??= publish().finally(() => {
-      running = null;
-    });
-    return running;
+    return { status: "published", files: changes.length, removed: new Set([...media.removed, ...deletions.map((path) => path.slice(REPO_DATA.length + 7))]).size, commitUrl: newCommit.html_url };
   };
 }
