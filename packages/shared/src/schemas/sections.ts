@@ -90,7 +90,8 @@ const clientNames = Array.from({ length: 7 }, (_, index) => ({
 export const sectionDefinitions = {
   // Global, shown in the footer on every page
     "global.header": defineSection("global", "Header", {
-    logo: image("Logo (transparent PNG; the built-in ARTRIUM logo is used when empty)"),
+        logo: image("Logo (transparent PNG; the built-in ARTRIUM logo is used when empty)"),
+    cardLogo: image("Logo on the back of opened photos (transparent PNG; the word ARTRIUM is shown when empty)"),
     nav: list(
       "Menu links",
       "Link",

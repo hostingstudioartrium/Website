@@ -1,4 +1,4 @@
-import { collectionSchema, contentListSchema, mediaSchema, sectionWriteSchema } from "@artrium/shared";
+import { collectionSchema, contentListSchema, mediaSchema, publishResponseSchema, sectionWriteSchema } from "@artrium/shared";
 import { Hono } from "hono";
 import { AppError } from "../errors";
 import { requireAdmin } from "../middleware/cloudflare-access";
@@ -62,6 +62,18 @@ adminRoutes.put("/sections/:key", async (c) => {
   const body = sectionWriteSchema.parse(await readJson(c.req.raw));
   const saved = await saveSection(c.env.DB, c.req.param("key"), body);
   return c.json(saved);
+});
+
+// Publish: sends the content to GitHub, and the host rebuilds the live website from it (see node/github-publish.ts).
+adminRoutes.post("/publish", async (c) => {
+  if (!c.env.PUBLISH) {
+    throw new AppError(
+      503,
+      "PUBLISH_NOT_CONFIGURED",
+      "Publishing is not set up on this server: set GITHUB_TOKEN and GITHUB_REPO in the host's environment settings.",
+    );
+  }
+  return c.json(publishResponseSchema.parse(await c.env.PUBLISH()));
 });
 
 adminRoutes.get("/media", async (c) => {

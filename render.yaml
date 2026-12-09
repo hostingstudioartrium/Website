@@ -1,6 +1,7 @@
 # Render Blueprint for the test site (free web service). Render reads this when the repo is connected as a Blueprint.
-# The database and media ship in data/ with the code: the free plan keeps no files written while running,
-# so the admin stays closed online (ENVIRONMENT=production) and content is edited locally, then pushed.
+# The database and media ship in data/ with the code: the free plan keeps no files written while running.
+# Content is either edited locally and pushed, or edited in the online admin and sent with its Publish button, which
+# commits data/ to GitHub; Render then rebuilds from that commit (autoDeploy).
 services:
   - type: web
     name: artrium
@@ -16,4 +17,10 @@ services:
         value: "24"
       # Set in the Render dashboard, never in this file. Leave empty to keep the admin closed.
       - key: ADMIN_PASSWORD
+        sync: false
+      # Publish button: a fine-grained GitHub token for this repository ("Contents: read and write") and owner/name.
+      # Set in the Render dashboard, never in this file. Leave empty to turn publishing off.
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
         sync: false

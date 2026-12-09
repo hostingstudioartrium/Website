@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { createApp } from "./app";
 import { fileMediaStore } from "./node/file-media-store";
+import { githubPublisher } from "./node/github-publish";
 import { migrate } from "./node/migrate";
 import { openDatabase } from "./node/sqlite-database";
 import type { Bindings } from "./types";
@@ -40,11 +41,21 @@ const adminPassword = process.env.ADMIN_PASSWORD || "";
 const adminProtected = adminPassword.length >= 12;
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
+// Publish button in the admin: commits the content to GitHub, and the host rebuilds the website from it. Needs a
+// fine-grained token (GITHUB_TOKEN, "Contents: read and write" on this repository only) and GITHUB_REPO (owner/name).
+// Without them the button says publishing is not set up.
+const githubToken = process.env.GITHUB_TOKEN || "";
+const githubRepo = process.env.GITHUB_REPO || "";
+const publisher = githubToken && githubRepo
+  ? githubPublisher({ token: githubToken, repo: githubRepo, branch: process.env.GITHUB_BRANCH || "main", raw, dataDir: config.dataDir })
+  : null;
+
 const bindings: Bindings = {
   DB: db,
   MEDIA: fileMediaStore(join(config.dataDir, "media")),
   ENVIRONMENT: config.environment,
   ADMIN_PROTECTED: adminProtected,
+  PUBLISH: publisher,
 };
 
 const api = createApp();

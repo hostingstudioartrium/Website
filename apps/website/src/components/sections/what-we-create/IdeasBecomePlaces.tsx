@@ -5,6 +5,7 @@ import type { SectionData } from "@artrium/shared";
 import { ArchMotif } from "@/components/media/ArchMotif";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { mediaUrl } from "@/lib/media";
+import { Rise } from "@/components/animations/Rise";
 
 type Props = { content: SectionData<"wcw.ideas"> };
 
@@ -80,9 +81,11 @@ export function IdeasBecomePlaces({ content }: Props) {
                     : "lg:absolute lg:top-[4.4vw] lg:left-[6.94vw] lg:w-[44.5vw]"
                 }
               >
-                <h2 className="font-didone text-3xl leading-none tracking-[0.062em] text-black uppercase lg:text-[2.5vw]">{row.title}</h2>
+                                <h2 className="font-didone text-3xl leading-none tracking-[0.062em] text-black uppercase lg:text-[2.5vw]">
+                  <Rise>{row.title}</Rise>
+                </h2>
                 <p className="font-body mt-6 text-xs leading-[1.57] tracking-[0.076em] whitespace-pre-line text-black uppercase lg:mt-[4.2vw] lg:text-[0.97vw]">
-                  {row.body}
+                  <Rise delay={0.2}>{row.body}</Rise>
                 </p>
               </div>
             </div>

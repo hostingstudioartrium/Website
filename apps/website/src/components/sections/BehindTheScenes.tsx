@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
 import type { SectionData } from "@artrium/shared";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { Rise } from "@/components/animations/Rise";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -88,8 +89,12 @@ export function BehindTheScenes({ content }: Props) {
     <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white lg:h-[min(49.4vw,calc(100svh-var(--header-h)))]">
       {/* Heading: right-aligned in the top-right corner, 69px from the right edge and 34px from the top. */}
       <div className="absolute inset-x-6 top-24 z-10 text-right lg:inset-x-auto lg:top-[2.36vw] lg:right-[4.8vw] lg:w-[47.3vw]">
-        <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[2.5vw]">{content.heading}</h2>
-        <p className="font-body mt-4 text-sm tracking-[0.1em] uppercase lg:mt-[2vw] lg:text-[1.11vw]">{content.label}</p>
+                <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[2.5vw]">
+          <Rise>{content.heading}</Rise>
+        </h2>
+        <p className="font-body mt-4 text-sm tracking-[0.1em] uppercase lg:mt-[2vw] lg:text-[1.11vw]">
+          <Rise delay={0.2}>{content.label}</Rise>
+        </p>
       </div>
 
       {/* Photos stand on the bottom edge with their tops in a staircase. On desktop they keep the design widths. */}

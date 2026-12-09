@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { PublishCard } from "@/components/layout/PublishCard";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { useApiHealth } from "@/hooks/useApiHealth";
@@ -28,6 +29,8 @@ export function DashboardPage() {
           </Link>
         </Card>
       </div>
+
+      <PublishCard />
 
       <Card className="mt-4">
         <CardTitle>API status</CardTitle>

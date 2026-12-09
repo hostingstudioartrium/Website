@@ -13,7 +13,11 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-type Props = { content: SectionData<"hwc.collage"> };
+type Props = {
+  content: SectionData<"hwc.collage">;
+  /** Logo on the back of an opened photo (Global → Header in the admin); the word ARTRIUM when empty. */
+  cardLogo?: string | null;
+};
 
 // Each card's place inside the fan (back to front), measured from the Figma frame.
 const places = [
@@ -32,7 +36,7 @@ const PIN_LENGTH = "+=400%";
 // Closing collage before the footer. While the section is pinned, the scroll drops in the
 // ART logo, then each photo with a pause after it. Once all have landed, a photo pops on
 // hover and opens large on click, flipping out as a printed photo.
-export function CollageCta({ content }: Props) {
+export function CollageCta({ content, cardLogo }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const [opened, setOpened] = useState<{ index: number; origin: HTMLElement } | null>(null);
 
@@ -160,6 +164,7 @@ export function CollageCta({ content }: Props) {
         src={openSrc}
         alt={opened ? `Collage image ${opened.index + 1}` : ""}
         origin={opened?.origin}
+        backLogo={cardLogo}
         onClose={() => setOpened(null)}
       />
     </section>

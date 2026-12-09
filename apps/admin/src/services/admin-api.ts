@@ -5,11 +5,13 @@ import {
   contentEntrySchema,
   contentListSchema,
   mediaSchema,
+  publishResponseSchema,
   type AdminSection,
   type CollectionName,
   type ContentEntry,
   type EntryInput,
   type Media,
+  type PublishResponse,
 } from "@artrium/shared";
 
 // Only the public API base URL is read here. Never add secrets to frontend code.
@@ -66,6 +68,11 @@ export async function uploadMedia(file: File): Promise<Media> {
   const form = new FormData();
   form.append("file", file);
   return mediaSchema.parse(await request("/api/admin/media", { method: "POST", body: form }));
+}
+
+/** Sends the content to GitHub; the host then rebuilds the live website from it. */
+export async function publishContent(): Promise<PublishResponse> {
+  return publishResponseSchema.parse(await request("/api/admin/publish", { method: "POST" }));
 }
 
 /** Public URL for a stored file, used for previews. */

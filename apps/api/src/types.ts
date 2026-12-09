@@ -1,3 +1,5 @@
+import type { PublishResponse } from "@artrium/shared";
+
 /** A prepared SQL statement. Values are always bound as parameters, never built into the SQL string. */
 export type Statement = {
   bind(...values: unknown[]): Statement;
@@ -31,12 +33,17 @@ export type MediaStore = {
   size(key: string): Promise<number | null>;
 };
 
+/** Sends the current content (database and media) to where the live website is built from. */
+export type Publisher = () => Promise<PublishResponse>;
+
 export type Bindings = {
   DB: Database;
   MEDIA: MediaStore;
   ENVIRONMENT: string;
   /** True when the server asks for the admin password before any admin request reaches the API. */
   ADMIN_PROTECTED: boolean;
+  /** Null when publishing is not set up on this server (no GitHub settings). */
+  PUBLISH: Publisher | null;
 };
 
 export type AppEnv = {

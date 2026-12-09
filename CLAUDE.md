@@ -9,7 +9,8 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/admin`: React, Vite, TypeScript, Tailwind CSS v4 via `@tailwindcss/vite`, shadcn/ui.
 - `apps/api`: Hono on Node.js (`@hono/node-server`). One process serves the API at `/api`, the website's static export at `/` and (in development) the admin at `/admin`.
 - Storage on the server's disk: SQLite via Node's built-in `node:sqlite` (`data/artrium.db`) and media files in `data/media/`. `DATA_DIR` moves both.
-- Hosting: everything on Hostinger (Node.js app). Until then, a free Render web service for testing. Cloudflare Workers, D1 and R2 are no longer used.
+- Hosting: a free Render web service for now. Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
+- Publishing: the admin's Publish button (`POST /api/admin/publish`, `apps/api/src/node/github-publish.ts`) commits `data/artrium.db` and new files in `data/media/` to GitHub as one commit; the host rebuilds the website from it. Needs `GITHUB_TOKEN` (fine-grained, this repository only, "Contents: read and write") and `GITHUB_REPO` on the server. Without them publishing is off.
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
 - Admin protection: HTTP Basic Auth in `apps/api/src/server.ts`, with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/admin` and `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
 - Forbidden: Sanity, WordPress, Strapi, Supabase, Firebase, or any paid CMS.
@@ -20,7 +21,7 @@ Guidance for AI assistants and developers working in this repository.
 - Inspect existing files before modifying them. Preserve working code and dependencies.
 - Strict TypeScript everywhere. Do not weaken `strict` or add `any` to get past errors.
 - Never put credentials in frontend code. Only `NEXT_PUBLIC_*` (website) and `VITE_*` (admin) reach the browser, and they must be public values.
-- Do not deploy (Render, Hostinger or anywhere else) without explicit instruction.
+- Do not deploy (Render or anywhere else) without explicit instruction.
 - Do not claim a task is complete without running it.
 - Do not build the final website design until Figma designs and assets are provided. The homepage is a placeholder-image build of Figma Page 1.
 - Do not downgrade Next.js, React or Tailwind unnecessarily.
@@ -37,7 +38,7 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/admin` imports `tslib` directly because `react-remove-scroll` (via Radix) does not declare it. Keep it.
 - The website layout uses `next/font/google`. Builds need network access to Google Fonts (Geist, Cormorant Garamond).
 - `apps/api/src/middleware/cloudflare-access.ts` (`requireAdmin`) fails closed unless the request is local development or the server's password gate is on. Keep both checks.
-- On Render's free plan, files written while running (admin edits, uploads) are lost on every restart or redeploy. Edit content locally and push `data/`.
+- On Render's free plan, files written while running (admin edits, uploads) are lost on every restart or redeploy. Either edit content locally and push `data/`, or edit online and click Publish soon after. The server also commits to `main` when publishing, so `git pull` before pushing.
 
 ## Commands
 
@@ -53,7 +54,7 @@ From the repository root:
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
-Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`.
+Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`).
 
 ## Folder conventions
 

@@ -2,8 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import type { SectionData } from "@artrium/shared";
+import { playOnEnter } from "@/components/animations/playOnEnter";
 import { MediaFrame } from "@/components/media/MediaFrame";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type Props = { content: SectionData<"home.trio"> };
 
@@ -45,19 +50,51 @@ export function FeaturedTrio({ content }: Props) {
     };
   }, []);
 
+    // Entrance, when the section comes into view: each image rises from below, unmasking from its bottom edge and
+  // settling from a slight zoom, one after another. It plays each time the reader scrolls down to it, never in
+  // reverse (see playOnEnter). It moves an inner wrapper, because the centre pop above sets the card's scale every frame.
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const root = sectionRef.current;
+      if (!root) return;
+
+      const rises = gsap.utils.toArray<HTMLElement>("[data-trio-rise]", root);
+
+      gsap.set(rises, { y: 160, scale: 1.15, clipPath: "inset(100% 0% 0% 0% round 1.1vw)" });
+
+      const timeline = gsap.timeline({ paused: true });
+      playOnEnter(root, timeline);
+
+      timeline.to(rises, {
+        y: 0,
+        scale: 1,
+        clipPath: "inset(0% 0% 0% 0% round 1.1vw)",
+        duration: 1.2,
+        ease: "power4.out",
+        stagger: 0.12,
+        // Drop the mask once landed, so it does not cut off the card's shadow.
+        clearProps: "clipPath",
+      });
+    },
+    { scope: sectionRef },
+  );
+
   return (
     <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden py-16 lg:py-[8.85vw]">
       <div className="trio-marquee-track">
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw]">
             {items.map((item, index) => (
-              <div key={index} data-trio-card className="relative aspect-[582/474] w-[70vw] shrink-0 will-change-transform lg:w-[31.5vw]">
-                <MediaFrame
-                  image={item.image}
-                  label={`Featured image ${index + 1}`}
-                  className="h-full w-full rounded-2xl shadow-xl lg:rounded-[1.1vw]"
-                  tone={index % 3 === 0 ? "warm" : index % 3 === 1 ? "dark" : "light"}
-                />
+                <div key={index} data-trio-card className="relative aspect-[582/474] w-[70vw] shrink-0 will-change-transform lg:w-[31.5vw]">
+                <div data-trio-rise className="h-full w-full will-change-transform">
+                  <MediaFrame
+                    image={item.image}
+                    label={`Featured image ${index + 1}`}
+                    className="h-full w-full rounded-2xl shadow-xl lg:rounded-[1.1vw]"
+                    tone={index % 3 === 0 ? "warm" : index % 3 === 1 ? "dark" : "light"}
+                  />
+                </div>
               </div>
             ))}
           </div>

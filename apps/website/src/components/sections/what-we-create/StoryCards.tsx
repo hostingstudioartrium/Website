@@ -47,11 +47,16 @@ export function StoryCards({ content }: Props) {
       const headingWords = gsap.utils.toArray<HTMLElement>("[data-heading] [data-word]", root);
       const subheading = root.querySelector<HTMLElement>("[data-subheading]");
       const bodyWords = gsap.utils.toArray<HTMLElement>("[data-body] [data-word]", root);
-      const figures = gsap.utils.toArray<HTMLElement>("[data-story-card]", root);
+      const rises = gsap.utils.toArray<HTMLElement>("[data-story-rise]", root);
+      const zooms = gsap.utils.toArray<HTMLElement>("[data-story-zoom]", root);
+      const captions = gsap.utils.toArray<HTMLElement>("[data-story-caption]", root);
 
       gsap.set([...headingWords, ...bodyWords], { yPercent: 115, rotate: 4, opacity: 0 });
       if (subheading) gsap.set(subheading, { autoAlpha: 0, y: 12 });
-      gsap.set(figures, { y: 32, autoAlpha: 0 });
+      // Each image waits below its place, hidden behind a mask that opens from the bottom edge.
+      gsap.set(rises, { y: 160, clipPath: "inset(100% 0% 0% 0%)" });
+      gsap.set(zooms, { scale: 1.25 });
+      gsap.set(captions, { y: 30, autoAlpha: 0 });
 
       const timeline = gsap.timeline({ paused: true });
       playOnEnter(root, timeline);
@@ -59,8 +64,11 @@ export function StoryCards({ content }: Props) {
       timeline
         .to(headingWords, { yPercent: 0, rotate: 0, opacity: 1, duration: 0.9, ease: "power4.out", stagger: 0.07 }, 0)
         .to(subheading, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power2.out" }, 0.5)
-        .to(bodyWords, { yPercent: 0, rotate: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.015 }, 0.8)
-        .to(figures, { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: 0.12 }, 1.3);
+        .to(bodyWords, { yPercent: 0, rotate: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.015 }, 0.6)
+        // The images rise from the bottom one after another, unmasking as they come up and settling from a zoom.
+        .to(rises, { y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power4.out", stagger: 0.15 }, 0.4)
+        .to(zooms, { scale: 1, duration: 1.6, ease: "power3.out", stagger: 0.15 }, 0.4)
+        .to(captions, { y: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out", stagger: 0.15 }, 0.9);
     },
     { scope: sectionRef },
   );
@@ -82,19 +90,21 @@ export function StoryCards({ content }: Props) {
       </div>
 
       <div className="mt-10 grid w-full gap-6 md:grid-cols-3 lg:mt-[2.7vw] lg:gap-[0.97vw]">
-        {content.cards.map((card, index) => (
+          {content.cards.map((card, index) => (
           <figure key={index} data-story-card className="group transition-transform duration-500 ease-out hover:-translate-y-1">
-            <div className="overflow-hidden transition-shadow duration-500 group-hover:shadow-2xl">
-              <div className="transition-transform duration-700 ease-out group-hover:scale-[1.03]">
-                <MediaFrame
-                  image={card.image}
-                  label={card.title}
-                  className="aspect-[4/3] w-full lg:aspect-auto lg:h-[31.5vw]"
-                  tone={index === 0 ? "dark" : index === 1 ? "light" : "warm"}
-                />
+            <div data-story-rise className="overflow-hidden transition-shadow duration-500 will-change-transform group-hover:shadow-2xl">
+              <div data-story-zoom className="will-change-transform">
+                <div className="transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                  <MediaFrame
+                    image={card.image}
+                    label={card.title}
+                    className="aspect-[4/3] w-full lg:aspect-auto lg:h-[31.5vw]"
+                    tone={index === 0 ? "dark" : index === 1 ? "light" : "warm"}
+                  />
+                </div>
               </div>
             </div>
-            <figcaption className="font-body mt-4 text-base leading-[1.4] tracking-[0.05em] text-black uppercase lg:mt-[1.94vw] lg:text-[1.39vw]">
+            <figcaption data-story-caption className="font-body mt-4 text-base leading-[1.4] tracking-[0.05em] text-black uppercase lg:mt-[1.94vw] lg:text-[1.39vw]">
               <p className="font-semibold transition-colors group-hover:text-terracotta">{card.title}</p>
               <p>{card.caption}</p>
             </figcaption>

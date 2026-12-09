@@ -6,6 +6,7 @@ import { MediaFrame } from "@/components/media/MediaFrame";
 import type { Project } from "@/lib/content";
 import { mediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { RiseImage } from "@/components/animations/RiseImage";
 
 const PER_PAGE = 12;
 
@@ -38,17 +39,21 @@ const ROWS = [
 function toPages(projects: Project[]): Project[][] {
   const count = Math.ceil(projects.length / PER_PAGE);
   return Array.from({ length: count }, (_, page) =>
-    Array.from({ length: PER_PAGE }, (_, slot) => projects[(page * PER_PAGE + slot) % projects.length]).filter(
-      (project): project is Project => project !== undefined,
-    ),
+    Array.from(
+      { length: PER_PAGE },
+      (_, slot) => projects[(page * PER_PAGE + slot) % projects.length],
+    ).filter((project): project is Project => project !== undefined),
   );
 }
 
-type Props = { projects: Project[] };
+type Props = { projects: Project[]; cardLogo?: string | null };
 
-export function WorkGallery({ projects }: Props) {
+export function WorkGallery({ projects, cardLogo }: Props) {
   const [page, setPage] = useState(0);
-  const [opened, setOpened] = useState<{ project: Project; origin: HTMLElement } | null>(null);
+  const [opened, setOpened] = useState<{
+    project: Project;
+    origin: HTMLElement;
+  } | null>(null);
 
   const pages = toPages(projects);
   const current = Math.min(page, Math.max(pages.length - 1, 0));
@@ -60,10 +65,12 @@ export function WorkGallery({ projects }: Props) {
     // Desktop: exactly one screen below the header (about 6rem), so all 12 images and the numbers fit.
     <section className="mx-auto flex w-full max-w-[110rem] flex-col px-4 py-6 lg:h-[calc(100svh-6rem)] lg:min-h-[36rem] lg:px-10">
       {projects.length === 0 ? (
-        <p className="text-center text-sm text-muted">Projects will appear here once they are published.</p>
+        <p className="text-center text-sm text-muted">
+          Projects will appear here once they are published.
+        </p>
       ) : (
         <>
-                    {/* Takes all the height above the numbers; the rows share it 24 : 28 : 26. */}
+          {/* Takes all the height above the numbers; the rows share it 24 : 28 : 26. */}
           <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
             {ROWS.map((row, rowIndex) => (
               <div key={rowIndex} className={cn("overflow-hidden", row.height)}>
@@ -85,7 +92,7 @@ export function WorkGallery({ projects }: Props) {
                         row.columns,
                       )}
                     >
-                      {row.slots.map((slot) => {
+                      {row.slots.map((slot, position) => {
                         const project = items[slot];
                         if (!project) return <div key={slot} />;
                         return (
@@ -93,17 +100,28 @@ export function WorkGallery({ projects }: Props) {
                             key={slot}
                             type="button"
                             disabled={!project.imageKey}
-                            onClick={(event) => setOpened({ project, origin: event.currentTarget })}
+                            onClick={(event) =>
+                              setOpened({
+                                project,
+                                origin: event.currentTarget,
+                              })
+                            }
                             aria-label={`Open ${project.title}`}
                             className="group relative h-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                           >
-                            {/* Slight zoom on hover; no caption. */}
-                            <MediaFrame
-                              image={project.imageKey}
-                              label={project.title}
-                              tone="warm"
-                              className="h-full w-full rounded-none motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-[1.03]"
-                            />
+                            {/* Rises from below when the row comes into view: rows one after another, and within a
+                                row left to right. Slight zoom on hover; no caption. */}
+                            <RiseImage
+                              delay={rowIndex * 0.15 + position * 0.08}
+                              className="h-full w-full"
+                            >
+                              <MediaFrame
+                                image={project.imageKey}
+                                label={project.title}
+                                tone="warm"
+                                className="h-full w-full rounded-none motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-[1.03]"
+                              />
+                            </RiseImage>
                           </button>
                         );
                       })}
@@ -116,7 +134,10 @@ export function WorkGallery({ projects }: Props) {
 
           {/* Pagination: 01 02 03 … → */}
           {pages.length > 1 && (
-                        <nav aria-label="Gallery pages" className="mt-6 flex shrink-0 items-center justify-center gap-4 text-sm tracking-[0.15em]">
+            <nav
+              aria-label="Gallery pages"
+              className="mt-6 flex shrink-0 items-center justify-center gap-4 text-sm tracking-[0.15em]"
+            >
               {pages.map((_, pageIndex) => {
                 const active = pageIndex === current;
                 return (
@@ -128,7 +149,9 @@ export function WorkGallery({ projects }: Props) {
                     aria-label={`Page ${pageIndex + 1}`}
                     className={cn(
                       "pb-0.5 transition-colors hover:text-terracotta",
-                      active ? "border-b border-terracotta text-terracotta" : "border-b border-transparent text-muted",
+                      active
+                        ? "border-b border-terracotta text-terracotta"
+                        : "border-b border-transparent text-muted",
                     )}
                   >
                     {String(pageIndex + 1).padStart(2, "0")}
@@ -141,7 +164,15 @@ export function WorkGallery({ projects }: Props) {
                 aria-label="Next page"
                 className="ml-2 text-terracotta transition-transform hover:translate-x-1"
               >
-                <svg aria-hidden="true" width="40" height="12" viewBox="0 0 40 12" fill="none" stroke="currentColor" strokeWidth="1.2">
+                <svg
+                  aria-hidden="true"
+                  width="40"
+                  height="12"
+                  viewBox="0 0 40 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                >
                   <path d="M0 6h38M33 1l5 5-5 5" />
                 </svg>
               </button>
@@ -154,6 +185,7 @@ export function WorkGallery({ projects }: Props) {
         src={mediaUrl(opened?.project.imageKey)}
         alt={opened?.project.title ?? ""}
         origin={opened?.origin}
+        backLogo={cardLogo}
         onClose={() => setOpened(null)}
       />
     </section>

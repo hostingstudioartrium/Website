@@ -4,6 +4,7 @@ import { WorkArch } from "@/components/sections/work/WorkArch";
 import { WorkGallery } from "@/components/sections/work/WorkGallery";
 import { WorkHero } from "@/components/sections/work/WorkHero";
 import { getPageSections, getPublishedProjects, getSettings, section } from "@/lib/content";
+import { mediaUrl } from "@/lib/media";
 
 // Our work (/work/). Sections come from the CMS; the project gallery comes from the Projects collection.
 export default async function WorkPage() {
@@ -15,11 +16,14 @@ export default async function WorkPage() {
   ]);
 
   const statement = section(sections, "work.statement");
+  // Back of an opened photo: its own logo if uploaded, else the header logo, else the built-in one.
+  const header = section(footer, "global.header");
+  const cardLogo = mediaUrl(header.cardLogo) ?? mediaUrl(header.logo) ?? "/brand/artrium-logo.png";
 
   return (
     <main className="flex-1">
       <WorkHero content={section(sections, "work.hero")} />
-      <WorkGallery projects={projects} />
+      <WorkGallery projects={projects} cardLogo={cardLogo} />
       <WorkArch content={section(sections, "work.arch")} />
       <StatementBand title={statement.title} subtitle={statement.subtitle} />
       <SiteFooter content={section(footer, "global.footer")} settings={settings} />

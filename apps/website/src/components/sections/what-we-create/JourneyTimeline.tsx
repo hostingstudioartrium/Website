@@ -8,6 +8,7 @@ import type { SectionData } from "@artrium/shared";
 import { playOnEnter } from "@/components/animations/playOnEnter";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { cn } from "@/lib/utils";
+import { Rise } from "@/components/animations/Rise";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -19,7 +20,9 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 // The design breaks each title before its last word: "The First / Idea", "The Next / Chapter".
 function splitTitle(title: string) {
   const words = title.trim().split(/\s+/);
-  return words.length < 2 ? title : `${words.slice(0, -1).join(" ")}\n${words.at(-1)}`;
+  return words.length < 2
+    ? title
+    : `${words.slice(0, -1).join(" ")}\n${words.at(-1)}`;
 }
 
 // Journey timeline. Five cards in a row, each under its year. The selected card is taller, raised and terracotta,
@@ -35,21 +38,34 @@ export function JourneyTimeline({ content }: Props) {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const cards = gsap.utils.toArray<HTMLElement>("[data-journey-card]", section);
+      if (
+        !section ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      const cards = gsap.utils.toArray<HTMLElement>(
+        "[data-journey-card]",
+        section,
+      );
       const timeline = gsap.timeline({ paused: true });
-      timeline.fromTo(cards, { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: 0.1 });
+      timeline.fromTo(
+        cards,
+        { y: 60, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: 0.1 },
+      );
       playOnEnter(section, timeline, "top 70%");
     },
     { scope: sectionRef },
   );
 
   return (
-    <section ref={sectionRef} className="overflow-hidden bg-white pt-16 pb-16 lg:pt-[4.86vw] lg:pb-[4.24vw]">
+    <section
+      ref={sectionRef}
+      className="overflow-hidden bg-white pt-16 pb-16 lg:pt-[4.86vw] lg:pb-[4.24vw]"
+    >
       <h2 className="font-didone px-6 text-3xl leading-none tracking-[0.048em] text-black uppercase lg:pl-[4.375vw] lg:text-[2.78vw]">
-        {content.heading}
+        <Rise>{content.heading}</Rise>
       </h2>
-
       <ol className="mt-10 flex snap-x items-end gap-5 overflow-x-auto px-6 pb-6 lg:mt-[1.53vw] lg:gap-[1.94vw] lg:overflow-visible lg:pr-0 lg:pb-0 lg:pl-[7.71vw]">
         {milestones.map((item, index) => {
           const isActive = index === active;
@@ -62,51 +78,66 @@ export function JourneyTimeline({ content }: Props) {
               )}
             >
               <div data-journey-card className="flex flex-col">
-              <p
-                className={cn(
-                  "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-500 lg:text-[0.97vw]",
-                  isActive ? "font-semibold text-[#c15b3d]" : "text-umber",
-                )}
-              >
-                {item.year}
-              </p>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "mt-3 block w-full transition-all duration-500 lg:mt-[0.9vw]",
-                  isActive ? "h-1 bg-[#c15b3d] lg:h-[0.28vw]" : "h-0.5 bg-umber/25 lg:h-[0.14vw]",
-                )}
-              />
-              <button
-                type="button"
-                onClick={() => setActive(index)}
-                aria-pressed={isActive}
-                aria-label={`${item.year}: ${item.title}`}
-                className={cn(
-                  "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-500 lg:mt-[1vw] lg:rounded-[0.9vw]",
-                  isActive
-                    ? "h-[30rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[34.72vw] lg:p-[1.74vw]"
-                    : "h-[26rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[30.56vw] lg:p-[1.46vw]",
-                )}
-              >
-                {isActive && <ActiveBackdrop image={item.image} title={item.title} />}
-                <CardBody item={item} index={index} isActive={isActive} />
-              </button>
+                <p
+                  className={cn(
+                    "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-500 lg:text-[0.97vw]",
+                    isActive ? "font-semibold text-[#c15b3d]" : "text-umber",
+                  )}
+                >
+                  {item.year}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "mt-3 block w-full transition-all duration-500 lg:mt-[0.9vw]",
+                    isActive
+                      ? "h-1 bg-[#c15b3d] lg:h-[0.28vw]"
+                      : "h-0.5 bg-umber/25 lg:h-[0.14vw]",
+                  )}
+                />
+                <button
+                  type="button"
+                  onClick={() => setActive(index)}
+                  aria-pressed={isActive}
+                  aria-label={`${item.year}: ${item.title}`}
+                  className={cn(
+                    "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-500 lg:mt-[1vw] lg:rounded-[0.9vw]",
+                    isActive
+                      ? "h-[30rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[34.72vw] lg:p-[1.74vw]"
+                      : "h-[26rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[30.56vw] lg:p-[1.46vw]",
+                  )}
+                >
+                  {isActive && (
+                    <ActiveBackdrop image={item.image} title={item.title} />
+                  )}
+                  <CardBody item={item} index={index} isActive={isActive} />
+                </button>
               </div>
             </li>
           );
         })}
       </ol>
-
     </section>
   );
 }
 
 // The selected card's background: its image, faint, under a terracotta wash, with corner marks at the top.
-function ActiveBackdrop({ image, title }: { image: string | null; title: string }) {
+function ActiveBackdrop({
+  image,
+  title,
+}: {
+  image: string | null;
+  title: string;
+}) {
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {image && <MediaFrame image={image} label={title} className="absolute inset-0 h-full w-full opacity-25 mix-blend-luminosity" />}
+      {image && (
+        <MediaFrame
+          image={image}
+          label={title}
+          className="absolute inset-0 h-full w-full opacity-25 mix-blend-luminosity"
+        />
+      )}
       <span className="absolute inset-0 bg-gradient-to-b from-[#cf6e50]/70 via-[#c8664a]/80 to-[#c15b3d]/90" />
       <span className="absolute top-3 left-3 size-3 border-t border-l border-white/40 lg:top-[0.83vw] lg:left-[0.83vw] lg:size-[0.9vw]" />
       <span className="absolute top-3 right-3 size-3 border-t border-r border-white/40 lg:top-[0.83vw] lg:right-[0.83vw] lg:size-[0.9vw]" />
@@ -114,7 +145,15 @@ function ActiveBackdrop({ image, title }: { image: string | null; title: string 
   );
 }
 
-function CardBody({ item, index, isActive }: { item: Milestone; index: number; isActive: boolean }) {
+function CardBody({
+  item,
+  index,
+  isActive,
+}: {
+  item: Milestone;
+  index: number;
+  isActive: boolean;
+}) {
   const tag = item.tag ?? "";
   const kicker = item.kicker ?? "";
   return (
@@ -122,10 +161,17 @@ function CardBody({ item, index, isActive }: { item: Milestone; index: number; i
       <span
         className={cn(
           "relative block w-full overflow-hidden rounded-lg transition-all duration-500 lg:rounded-[0.55vw]",
-          isActive ? "h-48 ring-1 ring-white/20 lg:h-[13.33vw]" : "h-44 lg:h-[12.22vw]",
+          isActive
+            ? "h-48 ring-1 ring-white/20 lg:h-[13.33vw]"
+            : "h-44 lg:h-[12.22vw]",
         )}
       >
-        <MediaFrame image={item.image} label={item.title} className="h-full w-full" tone={isActive ? "warm" : "light"} />
+        <MediaFrame
+          image={item.image}
+          label={item.title}
+          className="h-full w-full"
+          tone={isActive ? "warm" : "light"}
+        />
         {tag && (
           <span
             className={cn(
@@ -140,11 +186,18 @@ function CardBody({ item, index, isActive }: { item: Milestone; index: number; i
         )}
       </span>
 
-      <span className={cn("flex items-end", isActive ? "mt-4 lg:mt-[1.08vw]" : "mt-4 lg:mt-[1.46vw]")}>
+      <span
+        className={cn(
+          "flex items-end",
+          isActive ? "mt-4 lg:mt-[1.08vw]" : "mt-4 lg:mt-[1.46vw]",
+        )}
+      >
         <span
           className={cn(
             "font-display leading-none font-light transition-all duration-500",
-            isActive ? "text-5xl text-white lg:text-[3.33vw]" : "text-4xl text-[#c15b3d] lg:text-[2.5vw]",
+            isActive
+              ? "text-5xl text-white lg:text-[3.33vw]"
+              : "text-4xl text-[#c15b3d] lg:text-[2.5vw]",
           )}
         >
           {item.number}
@@ -175,17 +228,29 @@ function CardBody({ item, index, isActive }: { item: Milestone; index: number; i
         {item.body}
       </span>
 
-      <span className={cn("mt-auto block h-0.5 w-full lg:h-[0.14vw]", isActive ? "bg-white/25" : "bg-[#e2d4c3]/80")} />
+      <span
+        className={cn(
+          "mt-auto block h-0.5 w-full lg:h-[0.14vw]",
+          isActive ? "bg-white/25" : "bg-[#e2d4c3]/80",
+        )}
+      />
       <span
         className={cn(
           "font-body mt-3 flex items-center justify-between text-[0.65rem] lg:mt-[1.18vw]",
-          isActive ? "text-white/90 lg:text-[0.76vw]" : "text-[#6e645e] lg:text-[0.69vw]",
+          isActive
+            ? "text-white/90 lg:text-[0.76vw]"
+            : "text-[#6e645e] lg:text-[0.69vw]",
         )}
       >
         Phase {ROMAN[index] ?? index + 1}
         <span
           aria-hidden="true"
-          className={cn("rounded-full", isActive ? "size-2 bg-white lg:size-[0.55vw]" : "size-1.5 bg-umber/50 lg:size-[0.42vw]")}
+          className={cn(
+            "rounded-full",
+            isActive
+              ? "size-2 bg-white lg:size-[0.55vw]"
+              : "size-1.5 bg-umber/50 lg:size-[0.42vw]",
+          )}
         />
       </span>
     </span>
