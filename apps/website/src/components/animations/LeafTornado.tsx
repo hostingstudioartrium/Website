@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { isSoftwareRendering } from "@/lib/softwareRendering";
+import { jumpToTop } from "./lenisStore";
 
 const random = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -389,6 +390,10 @@ export function LeafTornado() {
           new Promise<void>((resolve) => {
             rendered.current = resolve;
             window.setTimeout(resolve, MAX_WAIT_MS);
+            // The browser has pictured the old page, so the live page can move now without anyone seeing it. Go to
+            // the top first: otherwise the new page is built at the old page's scroll position, and its scroll
+            // animations take themselves as already scrolled past and show their finished state.
+            jumpToTop();
             router.push(next);
           }),
       );

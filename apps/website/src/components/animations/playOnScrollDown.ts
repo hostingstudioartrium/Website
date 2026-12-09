@@ -45,7 +45,15 @@ export function playOnScrollDown(
   // Triggers already removed: a late onRefresh from an old build must not touch the current one.
   const killed = new WeakSet<ScrollTrigger>();
 
+  let building = false;
+
   const release = (self: ScrollTrigger) => {
+    // The page can already be scrolled past the section while it is being built, and ScrollTrigger then calls
+    // onLeave from inside build(), before there is a finisher to call: release it on the next frame instead.
+    if (building) {
+      requestAnimationFrame(() => release(self));
+      return;
+    }
     if (released || killed.has(self)) return;
     released = true;
     killed.add(self);
@@ -69,7 +77,15 @@ export function playOnScrollDown(
     },
   };
 
-  let finish = safeBuild(callbacks).finish;
+  const rebuild = () => {
+    building = true;
+    try {
+      return safeBuild(callbacks).finish;
+    } finally {
+      building = false;
+    }
+  };
+  let finish = rebuild();
 
   // Re-arm: when the section's top drops back below the bottom of the screen (the reader is above it), rebuild it.
   // The new pin's scroll space is added below the section, so nothing the reader sees moves.
@@ -79,7 +95,7 @@ export function playOnScrollDown(
     onLeaveBack: () => {
       if (!released) return;
       released = false;
-      finish = safeBuild(callbacks).finish;
+      finish = rebuild();
       ScrollTrigger.refresh();
     },
   });
