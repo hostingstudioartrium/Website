@@ -87,6 +87,7 @@ const publishOff: PublishStatus = {
   running: false,
   last: null,
   lastError: null,
+  liveCommit: process.env.RENDER_GIT_COMMIT || null,
 };
 
 adminRoutes.get("/publish", (c) => c.json(publishStatusSchema.parse(c.env.PUBLISH?.status() ?? publishOff)));

@@ -105,7 +105,7 @@ export function githubPublisher(options: Options): Publisher {
     });
 
     if (changes.length === 0 && deletions.length === 0) {
-      return { status: "unchanged", files: 0, removed: media.removed.length, commitUrl: null };
+      return { status: "unchanged", files: 0, removed: media.removed.length, commit: null, commitUrl: null };
     }
 
     const tooBig = changes.find((change) => change.bytes.length > MAX_FILE_BYTES);
@@ -135,6 +135,6 @@ export function githubPublisher(options: Options): Publisher {
     // Not forced: if someone pushed in the meantime, GitHub refuses and nothing is overwritten.
     await github(`/git/refs/heads/${branch}`, { sha: newCommit.sha, force: false }, "PATCH");
 
-    return { status: "published", files: changes.length, removed: new Set([...media.removed, ...deletions.map((path) => path.slice(REPO_DATA.length + 7))]).size, commitUrl: newCommit.html_url };
+    return { status: "published", files: changes.length, removed: new Set([...media.removed, ...deletions.map((path) => path.slice(REPO_DATA.length + 7))]).size, commit: newCommit.sha, commitUrl: newCommit.html_url };
   };
 }

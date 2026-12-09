@@ -12,6 +12,8 @@ export const publishResponseSchema = z.object({
   files: z.number().int().nonnegative(),
   /** How many unused media files were deleted (from the server and from GitHub). */
   removed: z.number().int().nonnegative(),
+  /** The commit that was made (its full id), or null when nothing was published. */
+  commit: z.string().nullable(),
   /** Link to the commit on GitHub, when one was made. */
   commitUrl: z.url().nullable(),
 });
@@ -36,6 +38,11 @@ export const publishStatusSchema = z.object({
   last: z.object({ at: z.iso.datetime(), result: publishResponseSchema }).nullable(),
   /** Message of the last failed publish, cleared by the next successful one. */
   lastError: z.string().nullable(),
+  /**
+   * The commit this server is running (Render sets RENDER_GIT_COMMIT), or null when unknown (local development).
+   * When it changes after a publish, the host has deployed the new content.
+   */
+  liveCommit: z.string().nullable(),
 });
 
 export type PublishStatus = z.infer<typeof publishStatusSchema>;

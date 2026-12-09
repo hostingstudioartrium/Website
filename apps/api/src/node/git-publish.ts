@@ -54,7 +54,7 @@ export function gitPublisher({ raw, dataDir }: { raw: DatabaseSync; dataDir: str
     // Only the content: the database and the media folder (deleted files included), nothing else in the repository.
     await git(dataDir, "add", "--all", "--", "artrium.db", "media");
     const changed = (await git(dataDir, "status", "--porcelain", "--", "artrium.db", "media")).split("\n").filter(Boolean);
-    if (changed.length === 0) return { status: "unchanged", files: 0, removed: media.removed.length, commitUrl: null };
+    if (changed.length === 0) return { status: "unchanged", files: 0, removed: media.removed.length, commit: null, commitUrl: null };
 
     const removed = changed.filter((line) => line.startsWith("D")).length;
     await git(dataDir, "commit", "--quiet", "-m", "chore: publish content from admin", "--", "artrium.db", "media");
@@ -67,6 +67,7 @@ export function gitPublisher({ raw, dataDir }: { raw: DatabaseSync; dataDir: str
       status: "published",
       files: changed.length - removed,
       removed: Math.max(removed, media.removed.length),
+      commit: sha,
       commitUrl: match ? `https://github.com/${match[1]}/commit/${sha}` : null,
     };
   };

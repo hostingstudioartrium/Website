@@ -6,7 +6,13 @@ import type { PublishControl, Publisher } from "../types";
  * Runs publishes one at a time and, when `autoDelayMs` is set, publishes by itself that long after the last change
  * in the admin. Every new change restarts the wait, so a burst of edits becomes one publish (and one rebuild).
  */
-export function publishQueue(mode: "github" | "git", publisher: Publisher, autoDelayMs: number | null): PublishControl {
+export function publishQueue(
+  mode: "github" | "git",
+  publisher: Publisher,
+  autoDelayMs: number | null,
+  /** The commit this server runs (RENDER_GIT_COMMIT on Render), so the admin can tell when a publish is live. */
+  liveCommit: string | null,
+): PublishControl {
   let timer: NodeJS.Timeout | null = null;
   let dueAt: number | null = null;
   let running: Promise<PublishResponse> | null = null;
@@ -59,6 +65,7 @@ export function publishQueue(mode: "github" | "git", publisher: Publisher, autoD
       running: running !== null,
       last,
       lastError,
+      liveCommit,
     }),
   };
 }

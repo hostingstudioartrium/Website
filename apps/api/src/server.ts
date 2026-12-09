@@ -52,12 +52,14 @@ if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter th
 const githubToken = process.env.GITHUB_TOKEN || "";
 const githubRepo = process.env.GITHUB_REPO || "";
 const autoDelaySeconds = Number(process.env.PUBLISH_AUTO_DELAY || 120);
+// Render tells every running server which commit it was built from; the admin uses it to see a publish go live.
+const liveCommit = process.env.RENDER_GIT_COMMIT || null;
 let publisher: PublishControl | null = null;
 if (githubToken && githubRepo) {
   const github = githubPublisher({ token: githubToken, repo: githubRepo, branch: process.env.GITHUB_BRANCH || "main", raw, dataDir: config.dataDir });
-  publisher = publishQueue("github", github, autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null);
+  publisher = publishQueue("github", github, autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
 } else if (config.environment === "development" && (await canPublishWithGit(config.dataDir))) {
-  publisher = publishQueue("git", gitPublisher({ raw, dataDir: config.dataDir }), null);
+  publisher = publishQueue("git", gitPublisher({ raw, dataDir: config.dataDir }), null, liveCommit);
 }
 
 const bindings: Bindings = {
