@@ -130,3 +130,19 @@
     transition: none;
   }
 }
+
+/* Phones: a smaller back-to-top pill, closer to the corner so it takes less of the screen. */
+/* Phones: the arrow alone in a small round button, with no "Back to top" text. */
+@media (max-width: 767px) {
+  .btt {
+    right: 14px;
+    bottom: 14px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .btt-label {
+    display: none;
+  }
+}

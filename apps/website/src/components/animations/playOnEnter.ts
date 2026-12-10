@@ -16,11 +16,18 @@ export function playOnEnter(trigger: Element, timeline: gsap.core.Timeline, star
   // ignores those repeats.
   let played = false;
 
-  ScrollTrigger.create({
+   ScrollTrigger.create({
     trigger,
     start,
     onEnter: () => {
       if (played) return;
+      played = true;
+      timeline.play(0);
+    },
+    // Re-measured while already past the start (for example after a pinned section above it has been released): the
+    // entrance must still play, because onEnter does not fire for a page that is already past it.
+    onRefresh: (self) => {
+      if (played || self.progress <= 0) return;
       played = true;
       timeline.play(0);
     },

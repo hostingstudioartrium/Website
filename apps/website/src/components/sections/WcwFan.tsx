@@ -131,7 +131,8 @@ export function WcwFan({ heading, body, items }: Props) {
           ScrollTrigger.create({
             trigger: section,
             start: "top top",
-            end: `+=${count * 100}%`,
+                        // Phones: a shorter pin, so one swipe carries the cards out. Desktop keeps the full length.
+            end: () => `+=${count * (window.innerWidth < 1024 ? 45 : 100)}%`,
             pin: true,
             invalidateOnRefresh: true,
             onRefresh: (self) => {
@@ -163,7 +164,7 @@ export function WcwFan({ heading, body, items }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-svh flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[47.2vw] lg:min-h-0 lg:p-0"
+            className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[47.2vw] lg:min-h-0 lg:p-0"
     >
       {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
       <div className="lg:absolute lg:top-[14.93vw] lg:left-[4.44vw] lg:w-[36vw]">

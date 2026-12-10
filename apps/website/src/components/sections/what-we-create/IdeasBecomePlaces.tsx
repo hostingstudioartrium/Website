@@ -20,7 +20,7 @@ function HoverMedia({ image, video, label, className, tone }: {
   const ref = useRef<HTMLVideoElement>(null);
   const src = mediaUrl(video);
 
-  const popOut = "rounded-2xl transition-[transform,box-shadow] duration-[800ms] ease-in-out will-change-transform hover:z-10 hover:scale-[1.22] hover:shadow-[0_35px_60px_-15px_rgba(29,27,26,0.45)]";
+    const popOut = "rounded-2xl transition-[transform,box-shadow] duration-[800ms] ease-in-out will-change-transform hover:z-10 lg:hover:scale-[1.22] hover:shadow-[0_35px_60px_-15px_rgba(29,27,26,0.45)]";
 
   if (!src) return <MediaFrame image={image} label={label} className={`${className} ${popOut}`} tone={tone} />;
 
