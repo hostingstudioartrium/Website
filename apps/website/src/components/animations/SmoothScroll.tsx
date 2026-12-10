@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { jumpToTop, setLenis } from "./lenisStore";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Smooth scrolling for the whole site, with Lenis.
 // Lenis runs on GSAP's ticker, so the scroll position and every ScrollTrigger animation update in the same frame

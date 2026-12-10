@@ -7,6 +7,7 @@ import { FeaturedTrio } from "@/components/sections/FeaturedTrio";
 import { Stats } from "@/components/sections/Stats";
 import { Vision } from "@/components/sections/Vision";
 import { getPageSections, getSettings, section } from "@/lib/content";
+import { mediaUrl } from "@/lib/media";
 
 // Studio home (/). Every section's copy and media comes from the CMS.
 export default async function Home() {
@@ -16,6 +17,10 @@ export default async function Home() {
     getSettings(),
   ]);
 
+  // Back of an opened photo: its own logo if uploaded, else the header logo, else the built-in one.
+  const header = section(footer, "global.header");
+  const cardLogo = mediaUrl(header.cardLogo) ?? mediaUrl(header.logo) ?? "/brand/artrium-logo.png";
+
   return (
     <main className="flex-1 bg-white">
       <Hero content={section(sections, "home.hero")} />
@@ -23,10 +28,9 @@ export default async function Home() {
       <Vision content={section(sections, "home.vision")} />
       <Approach content={section(sections, "home.approach")} />
       <ExperienceSpace content={section(sections, "home.experience")} />
-      <BehindTheScenes content={section(sections, "home.behindScenes")} />
+      <BehindTheScenes content={section(sections, "home.behindScenes")} cardLogo={cardLogo} />
       <Stats content={section(sections, "home.stats")} />
       <SiteFooter content={section(footer, "global.footer")} settings={settings} />
     </main>
   );
 }
-

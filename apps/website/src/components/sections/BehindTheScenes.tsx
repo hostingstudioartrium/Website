@@ -6,12 +6,18 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
 import type { SectionData } from "@artrium/shared";
+import { Lightbox } from "@/components/media/Lightbox";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { Rise } from "@/components/animations/Rise";
+import { mediaUrl } from "@/lib/media";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-type Props = { content: SectionData<"home.behindScenes"> };
+type Props = {
+  content: SectionData<"home.behindScenes">;
+  /** Logo printed on the back of an opened photo (the header logo); the word ARTRIUM when empty. */
+  cardLogo?: string | null;
+};
 
 const SCROLL_PER_PHOTO = 60; // percent of the viewport height of scrolling for each photo that pops up
 
@@ -19,13 +25,16 @@ const SCROLL_PER_PHOTO = 60; // percent of the viewport height of scrolling for 
 // starts near the top of the screen, and each one after it starts lower. The heading sits in the open space above the
 // right-hand photos. Each photo starts blurred and rises from the bottom, one after another: the leftmost first.
 // Phones (below 1024px): the photos are a 2 × 2 grid of squares, each sliding in from a side. The heading is centred.
-// Tapping a photo on a phone makes it pop out over its neighbours; tapping it again puts it back.
-export function BehindTheScenes({ content }: Props) {
+// Tapping a photo opens it large with the same flip as the collage: it turns out of the photo and shows the logo on
+// its back.
+export function BehindTheScenes({ content, cardLogo }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [popped, setPopped] = useState<number | null>(null);
+  const [opened, setOpened] = useState<{ index: number; origin: HTMLElement } | null>(null);
   const photos = Array.isArray(content.photos) && content.photos.length > 0
     ? content.photos
     : [{ label: "Photo 1", image: null }, { label: "Photo 2", image: null }, { label: "Photo 3", image: null }, { label: "Photo 4", image: null }];
+
+  const openSrc = opened === null ? null : mediaUrl(photos[opened.index]?.image);
 
   // Figma (1440 frame, 711px tall section): photo widths and heights as a share of the section, left to right.
   // The widths are proportions: the photos share the full screen width in these ratios, so every photo is fully
@@ -109,11 +118,14 @@ export function BehindTheScenes({ content }: Props) {
       {/* Desktop: photos stand on the bottom edge with their tops in a staircase. Phones: a 2 × 2 grid of squares. */}
       <div className="bts-strip">
         {photos.map((photo, index) => (
-          <div
+          <button
             key={index}
+            type="button"
             data-photo
-            onClick={() => setPopped(popped === index ? null : index)}
-            className={`min-w-0 bts-photo${popped === index ? " is-popped" : ""}`}
+            disabled={!photo.image}
+            onClick={(event) => setOpened({ index, origin: event.currentTarget })}
+            aria-label={`Open photo ${index + 1}`}
+            className="min-w-0 cursor-zoom-in bts-photo"
             style={
               {
                 "--h-desktop": `${heightFor(index)}%`,
@@ -121,12 +133,19 @@ export function BehindTheScenes({ content }: Props) {
               } as CSSProperties
             }
           >
-            <div className="bts-pop">
-              <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[1.1vw]" tone="warm" />
-            </div>
-          </div>
+            <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[1.1vw]" tone="warm" />
+          </button>
         ))}
       </div>
+
+      {/* Full-size view: the photo flips out of its place as a printed photo (see Lightbox). */}
+      <Lightbox
+        src={openSrc}
+        alt={opened ? `Photo ${opened.index + 1}` : ""}
+        origin={opened?.origin}
+        backLogo={cardLogo}
+        onClose={() => setOpened(null)}
+      />
 
       {/* Soft light band along the bottom edge (65px in the design). */}
       <div
