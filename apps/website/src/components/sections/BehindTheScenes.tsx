@@ -76,7 +76,7 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
             );
           });
 
-          let furthest = 0;
+    
           ScrollTrigger.create({
             trigger: section,
             // Pin just below the fixed header, so the heading in the top corner stays visible.
@@ -85,10 +85,9 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
             pin: true,
             invalidateOnRefresh: true,
             ...callbacks,
-            onUpdate: (self) => {
-              if (self.progress <= furthest) return;
-              furthest = self.progress;
-              gsap.to(timeline, { progress: furthest, duration: 1, ease: "power1.out", overwrite: true });
+              onUpdate: (self) => {
+              gsap.to(timeline, { progress: self.progress, duration: 1, ease: "power1.out", overwrite: true });
+             console.log("progress", self.progress.toFixed(2));
             },
           });
 
