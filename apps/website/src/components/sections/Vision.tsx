@@ -12,7 +12,7 @@ export function Vision({ content }: Props) {
   const sentences = content.body.split(/(?<=[.!?])\s+/).filter(Boolean);
 
   return (
-    <section className="relative px-6 py-16 lg:h-[32.5vw] lg:p-0 lg:[clip-path:inset(-12vw_0_0_0)]">
+        <section className="relative px-6 pt-4 pb-16 lg:h-[32.5vw] lg:p-0 lg:[clip-path:inset(-12vw_0_0_0)]">
       <ArchMotif
         line="#f4e6e2"
         background="#ffffff"

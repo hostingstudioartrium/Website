@@ -81,7 +81,7 @@ export function FeaturedTrio({ content }: Props) {
   );
 
   return (
-    <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden py-16 lg:py-[8.85vw]">
+        <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden pt-16 pb-4 lg:py-[8.85vw]">
       <div className="trio-marquee-track">
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw]">

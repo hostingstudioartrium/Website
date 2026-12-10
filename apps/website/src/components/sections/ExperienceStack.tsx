@@ -91,7 +91,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
 
       // Far enough right that a waiting card sits fully past the screen edge (the section clips it). A function, so
       // it is measured again when ScrollTrigger refreshes after a resize.
-      const offscreenX = () => window.innerWidth * 0.6;
+            const offscreenX = () => window.innerWidth * (window.innerWidth < 1024 ? 1 : 0.6);
       // A thrown card arcs in from a little above where it lands.
       const throwHeight = () => -window.innerHeight * 0.3;
 
@@ -197,10 +197,10 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
     // Exactly one screen tall below the header, so the whole section fits while it is pinned.
     <section
       ref={sectionRef}
-      className="relative flex min-h-[calc(100svh-var(--header-h))] items-center overflow-hidden bg-paper lg:h-[calc(100svh-var(--header-h))]"
+      className="relative flex min-h-[calc(100svh-var(--header-h))] items-start lg:items-center overflow-hidden bg-paper lg:h-[calc(100svh-var(--header-h))]"
     >
       {/* Figma (1440 frame, sizes in vw = px / 14.4): text block 65px from the left edge. */}
-      <div className="relative z-10 w-full px-6 py-12 lg:w-1/2 lg:px-[4.5vw] lg:py-0">
+      <div className="relative z-10 w-full px-6 pt-8 pb-12 lg:w-1/2 lg:px-[4.5vw] lg:py-0">
         <ArchMotif
           line="#ece0d5"
           background="#f9f4f0"
@@ -209,7 +209,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
         />
 
         <div className="relative">
-          <h2 className="font-display text-5xl leading-[0.99] tracking-[0.17em] uppercase whitespace-pre-line lg:max-w-[32vw] lg:text-[3.8vw]">
+          <h2 className="font-display text-3xl leading-[0.99] tracking-[0.12em] lg:tracking-[0.17em] uppercase whitespace-pre-line lg:max-w-[32vw] lg:text-[3.8vw]">
             {" "}
             {heading.split("\n").map((line, index) => (
               <Rise key={index} delay={index * 0.1}>
@@ -224,12 +224,12 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
             {list.map((item, index) => (
               <div key={index} data-caption className="[grid-area:1/1]">
                 <Rise as="div" delay={0.4}>
-                  <p className="font-body mt-8 inline-flex items-center rounded-full bg-terracotta px-3 py-1.5 text-sm tracking-[0.25em] text-white uppercase lg:mt-[2vw] lg:h-[2.43vw] lg:px-[0.76vw] lg:py-0 lg:text-[1.26vw]">
+                  <p className="font-body mt-5 inline-flex items-center rounded-full bg-terracotta px-3 py-1.5 text-sx tracking-[0.25em] text-white uppercase lg:mt-[2vw] lg:h-[2.43vw] lg:px-[0.76vw] lg:py-0 lg:text-[1.26vw]">
                     {item.title || pill}
                   </p>
                 </Rise>
                 <Rise as="div" delay={0.5}>
-                  <p className="font-body mt-10 max-w-xl text-xs leading-[1.44] tracking-[0.12em] text-stone uppercase lg:mt-[3.2vw] lg:max-w-[41vw] lg:text-[1vw]">
+                  <p className="font-body mt-5 max-w-xl text-[0.6875rem] leading-[1.44] tracking-[0.12em] text-stone uppercase lg:mt-[3.2vw] lg:max-w-[41vw] lg:text-[1vw]">
                     {[item.caption, item.details].filter(Boolean).join(" ") ||
                       body}
                   </p>
@@ -243,12 +243,12 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       {/* The hinge (top-left corner of each card) sits right of centre, near the bottom. Cards are 470×310 in the
           design (32.6vw wide); they stand up as portrait cards and fan out to the right. On short screens the card
           size is limited by the section height, so the back card never runs off the top. */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 left-[52vw] z-20 hidden lg:block">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[55%] lg:inset-y-0 lg:left-[52vw] lg:h-auto">
         {list.map((item, index) => (
           <div
             key={index}
             data-stack-card
-            className="absolute top-[82%] left-[12vw] aspect-[47/31] w-[min(32.6vw,calc((100svh-var(--header-h))*0.68))] will-change-transform"
+            className="absolute top-[58%] left-[20vw] aspect-[47/31] w-[min(70vw,38svh)] will-change-transform lg:top-[82%] lg:left-[12vw] lg:w-[min(32.6vw,calc((100svh-var(--header-h))*0.68))]"
           >
             <div
               data-stack-spin
@@ -257,7 +257,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
               <MediaFrame
                 image={item.image}
                 label={item.title || `Stacked image ${index + 1}`}
-                className="h-full w-full rounded-[1.4vw] shadow-xl"
+                className="h-full w-full rounded-xl lg:rounded-[1.4vw] shadow-xl"
                 tone={
                   index % 3 === 0 ? "dark" : index % 3 === 1 ? "warm" : "light"
                 }
