@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -88,21 +88,11 @@ export function SiteHeader({ content }: Props) {
   }, [menuOpen]);
     // A menu link: close the panel first, then go to the page. The first click is stopped and the panel rolls back up;
   // when it has finished, the link is clicked again, and that click is a normal one, so the page change starts then.
-  const closeMenuThen = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!menuOpen) return; // the menu is already closed: a normal click
-    event.preventDefault();
-    const link = event.currentTarget;
-    const tl = timeline.current;
+  // The leaf tornado takes the reader to the new page and stops the click before it reaches the header, so close the
+  // panel here, when the page changes. The panel rolls back up on the new page.
+  useEffect(() => {
     setMenuOpen(false);
-    if (!tl) {
-      link.click();
-      return;
-    }
-    tl.eventCallback("onReverseComplete", () => {
-      tl.eventCallback("onReverseComplete", null);
-      link.click();
-    });
-  };
+  }, [pathname]);
   return (
     <header
       className="font-body fixed inset-x-0 top-0 z-50 bg-white"
@@ -212,7 +202,7 @@ export function SiteHeader({ content }: Props) {
                     if (element) linkRefs.current[index] = element;
                   }}
                   href={item.href}
-                  onClick={closeMenuThen}
+                  onClick={() => setMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "block px-3 py-4 text-sm tracking-[0.18em] uppercase transition-colors duration-300",
