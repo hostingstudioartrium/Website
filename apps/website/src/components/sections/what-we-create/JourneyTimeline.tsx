@@ -64,7 +64,10 @@ export function JourneyTimeline({ content }: Props) {
     { scope: sectionRef },
   );
 
-  // Phones: bring the selected card to the middle of the list, when it was selected by a click or an arrow.
+   // Phones: the list is moving on its own after an arrow tap or click. Swipe events are ignored until it has stopped
+  // (no scroll event for 150ms), so a card passing the middle on the way does not become the selected one.
+  const settleTimer = useRef<number | undefined>(undefined);
+
   useEffect(() => {
     const list = listRef.current;
     const item = itemRefs.current[active];
@@ -73,16 +76,26 @@ export function JourneyTimeline({ content }: Props) {
     if (Math.abs(target - list.scrollLeft) < 4) return; // already in the middle (it was swiped there)
     ignoreScroll.current = true;
     list.scrollTo({ left: target, behavior: "smooth" });
-    const release = window.setTimeout(() => {
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => {
       ignoreScroll.current = false;
-    }, 700);
-    return () => window.clearTimeout(release);
+    }, 150);
   }, [active]);
+
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
 
   // Phones: while swiping, the card nearest the middle of the list is the selected one.
   const onSwipe = () => {
     const list = listRef.current;
-    if (!list || ignoreScroll.current) return;
+    if (!list) return;
+    if (ignoreScroll.current) {
+      // Still moving on its own: wait until it has stopped before reading the position.
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => {
+        ignoreScroll.current = false;
+      }, 150);
+      return;
+    }
     const middle = list.scrollLeft + list.clientWidth / 2;
     let nearest = active;
     let nearestDistance = Number.POSITIVE_INFINITY;

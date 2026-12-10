@@ -15,12 +15,11 @@ type Props = {
   /** "span" (default) can sit inside a heading or paragraph; "div" can wrap a whole paragraph or block. */
   as?: "span" | "div";
   className?: string;
+  /** ScrollTrigger start for the entrance. Default "top 90%". */
+  start?: string;
 };
 
-// Text that rises out of its own line when it scrolls into view. The outer element is a mask (overflow hidden);
-// the inner one starts just below it and slides up into place. It plays each time the reader scrolls down to it,
-// never in reverse on the way up (see playOnEnter).
-export function Rise({ children, delay = 0, as = "span", className = "" }: Props) {
+export function Rise({ children, delay = 0, as = "span", className = "", start = "top 90%" }: Props) {
   const maskRef = useRef<HTMLElement | null>(null);
 
   useGSAP(
@@ -34,7 +33,7 @@ export function Rise({ children, delay = 0, as = "span", className = "" }: Props
 
       const timeline = gsap.timeline({ paused: true });
       timeline.to(inner, { yPercent: 0, duration: 1, ease: "power4.out" }, delay);
-      playOnEnter(mask, timeline, "top 90%");
+      playOnEnter(mask, timeline, start);
     },
     { scope: maskRef },
   );

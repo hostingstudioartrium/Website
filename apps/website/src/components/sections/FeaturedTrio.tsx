@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { SectionData } from "@artrium/shared";
-import { playOnEnter } from "@/components/animations/playOnEnter";
+
 import { MediaFrame } from "@/components/media/MediaFrame";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -25,10 +25,14 @@ export function FeaturedTrio({ content }: Props) {
   const uploaded = Array.isArray(content.images) ? content.images : [];
   const items = uploaded.length > 0 ? uploaded : [{ image: null }, { image: null }, { image: null }];
 
-  useEffect(() => {
+    useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const section = sectionRef.current;
     if (!section) return;
+
+    // Low-memory phones (Chrome reports 4 GB or less): skip the centre pop. It measures and sets every image each frame.
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    if (memory !== undefined && memory <= 4) return;
 
     const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-trio-card]"));
 
@@ -44,9 +48,22 @@ export function FeaturedTrio({ content }: Props) {
       }
     };
 
-    gsap.ticker.add(update);
+    // Only run the frame loop while the section is on screen.
+    let running = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !running) {
+        running = true;
+        gsap.ticker.add(update);
+      } else if (!entry.isIntersecting && running) {
+        running = false;
+        gsap.ticker.remove(update);
+      }
+    });
+    observer.observe(section);
+
     return () => {
-      gsap.ticker.remove(update);
+      observer.disconnect();
+      if (running) gsap.ticker.remove(update);
     };
   }, []);
 
@@ -64,8 +81,6 @@ export function FeaturedTrio({ content }: Props) {
       gsap.set(rises, { y: 160, scale: 1.15, clipPath: "inset(100% 0% 0% 0% round 1.1vw)" });
 
       const timeline = gsap.timeline({ paused: true });
-      playOnEnter(root, timeline);
-
       timeline.to(rises, {
         y: 0,
         scale: 1,
@@ -75,6 +90,17 @@ export function FeaturedTrio({ content }: Props) {
         stagger: 0.12,
         // Drop the mask once landed, so it does not cut off the card's shadow.
         clearProps: "clipPath",
+      });
+
+      // Play each time the reader scrolls down into the section. When they scroll back above it, reset the photos to
+      // their hidden start, so the next scroll down plays the rise again. The reset happens below the screen, so it
+      // is never seen.
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top 80%",
+        end: "bottom top",
+        onEnter: () => timeline.play(0),
+        onLeaveBack: () => timeline.pause(0),
       });
     },
     { scope: sectionRef },
@@ -86,7 +112,7 @@ export function FeaturedTrio({ content }: Props) {
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw]">
             {items.map((item, index) => (
-                <div key={index} data-trio-card className="relative aspect-[582/474] w-[70vw] shrink-0 will-change-transform lg:w-[31.5vw]">
+                                <div key={index} data-trio-card className="relative aspect-[582/474] w-[84vw] shrink-0 will-change-transform lg:w-[31.5vw]">
                 <div data-trio-rise className="h-full w-full will-change-transform">
                   <MediaFrame
                     image={item.image}

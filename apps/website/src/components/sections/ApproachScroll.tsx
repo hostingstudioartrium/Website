@@ -96,7 +96,7 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
         poster={posterSrc ?? undefined}
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover"
         style={{ opacity: 0 }}
