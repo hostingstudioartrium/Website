@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -15,12 +15,14 @@ type Props = { content: SectionData<"home.behindScenes"> };
 
 const SCROLL_PER_PHOTO = 60; // percent of the viewport height of scrolling for each photo that pops up
 
-// The photos fill the screen from the bottom edge up, all the same width, edge to edge. Their tops form a staircase:
-// the first starts near the top of the screen, and each one after it starts lower. The heading sits in the open space
-// above the right-hand photos. A blur band runs along the bottom. Each photo starts blurred and rises from the bottom,
-// coming into focus as it appears, one after another: the leftmost first.
+// Desktop: the photos fill the screen from the bottom edge up, edge to edge. Their tops form a staircase: the first
+// starts near the top of the screen, and each one after it starts lower. The heading sits in the open space above the
+// right-hand photos. Each photo starts blurred and rises from the bottom, one after another: the leftmost first.
+// Phones (below 1024px): the photos are a 2 × 2 grid of squares, each sliding in from a side. The heading is centred.
+// Tapping a photo on a phone makes it pop out over its neighbours; tapping it again puts it back.
 export function BehindTheScenes({ content }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [popped, setPopped] = useState<number | null>(null);
   const photos = Array.isArray(content.photos) && content.photos.length > 0
     ? content.photos
     : [{ label: "Photo 1", image: null }, { label: "Photo 2", image: null }, { label: "Photo 3", image: null }, { label: "Photo 4", image: null }];
@@ -44,16 +46,23 @@ export function BehindTheScenes({ content }: Props) {
       playOnScrollDown(
         section,
         (callbacks) => {
-          gsap.set(items, { yPercent: 110, autoAlpha: 0, filter: "blur(14px)" });
+          // Phones slide in from a side; desktop rises from the bottom. Decided when the animation is built.
+          const onPhone = window.matchMedia("(max-width: 1023px)").matches;
+          gsap.set(
+            items,
+            onPhone
+              ? { xPercent: (index: number) => (index % 2 === 0 ? -100 : 100), yPercent: 0, autoAlpha: 0, filter: "blur(14px)" }
+              : { xPercent: 0, yPercent: 110, autoAlpha: 0, filter: "blur(14px)" },
+          );
 
-          // While pinned, the photos rise one way only: the timeline follows the furthest point reached, so a small
-          // scroll back up leaves every photo that has already risen in place. Easing towards that point over a
+          // While pinned, the photos move one way only: the timeline follows the furthest point reached, so a small
+          // scroll back up leaves every photo that has already arrived in place. Easing towards that point over a
           // second gives the same smoothing as scrub: 1.
           const timeline = gsap.timeline({ paused: true });
           items.forEach((item, index) => {
             timeline.to(
               item,
-              { yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1, ease: "back.out(1.4)" },
+              { xPercent: 0, yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1, ease: "back.out(1.4)" },
               index,
             );
           });
@@ -87,9 +96,9 @@ export function BehindTheScenes({ content }: Props) {
 
   return (
     <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white lg:h-[min(49.4vw,calc(100svh-var(--header-h)))]">
-      {/* Heading: right-aligned in the top-right corner, 69px from the right edge and 34px from the top. */}
-      <div className="absolute inset-x-6 top-24 z-10 text-right lg:inset-x-auto lg:top-[2.36vw] lg:right-[4.8vw] lg:w-[47.3vw]">
-                <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[2.5vw]">
+      {/* Heading: centred on phones, right-aligned in the top-right corner on desktop (69px from the right edge and 34px from the top). */}
+      <div className="absolute inset-x-6 top-24 z-10 text-center lg:inset-x-auto lg:top-[2.36vw] lg:right-[4.8vw] lg:w-[47.3vw] lg:text-right">
+        <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[2.5vw]">
           <Rise>{content.heading}</Rise>
         </h2>
         <p className="font-body mt-4 text-sm tracking-[0.1em] uppercase lg:mt-[2vw] lg:text-[1.11vw]">
@@ -97,16 +106,24 @@ export function BehindTheScenes({ content }: Props) {
         </p>
       </div>
 
-      {/* Photos stand on the bottom edge with their tops in a staircase. On desktop they keep the design widths. */}
-      <div className="absolute inset-0 flex items-end gap-2 lg:gap-[0.76vw]">
+      {/* Desktop: photos stand on the bottom edge with their tops in a staircase. Phones: a 2 × 2 grid of squares. */}
+      <div className="bts-strip">
         {photos.map((photo, index) => (
           <div
             key={index}
             data-photo
-            className="relative h-(--h) min-w-0"
-            style={{ "--h": `${heightFor(index)}%`, flex: `${widthFor(index)} 1 0%` } as CSSProperties}
+            onClick={() => setPopped(popped === index ? null : index)}
+            className={`min-w-0 bts-photo${popped === index ? " is-popped" : ""}`}
+            style={
+              {
+                "--h-desktop": `${heightFor(index)}%`,
+                "--w-desktop": widthFor(index),
+              } as CSSProperties
+            }
           >
-            <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[1.1vw]" tone="warm" />
+            <div className="bts-pop">
+              <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[1.1vw]" tone="warm" />
+            </div>
           </div>
         ))}
       </div>

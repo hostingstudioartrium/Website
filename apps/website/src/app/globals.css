@@ -172,3 +172,60 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
   from { opacity: 1; }
   to { opacity: 1; }
 }
+
+/* Behind the Scenes: desktop keeps the staircase row, phones stack one photo at a time. */
+.bts-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.bts-photo {
+  flex: var(--w-desktop) 1 0%;
+  height: var(--h-desktop);
+}
+
+@media (min-width: 1024px) {
+  .bts-strip {
+    gap: 0.76vw;
+  }
+}
+
+@media (max-width: 1023px) {
+  .bts-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 0.5rem;
+    top: 34%;
+    right: 1rem;
+    bottom: 0;
+    left: 1rem;
+  }
+
+  .bts-photo {
+    position: relative;
+    flex: none;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* The tapped photo sits above its neighbours. */
+  .bts-photo.is-popped {
+    z-index: 2;
+  }
+
+  /* The picture inside each photo does the lifting, so the GSAP slide-in on the photo is not affected. */
+  .bts-pop {
+    width: 100%;
+    height: 100%;
+    transition: transform 300ms ease-out, box-shadow 300ms ease-out;
+  }
+
+  .bts-photo.is-popped .bts-pop {
+    transform: translateY(-6px) scale(1.12);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  }
+}

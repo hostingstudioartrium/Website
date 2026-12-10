@@ -243,12 +243,12 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       {/* The hinge (top-left corner of each card) sits right of centre, near the bottom. Cards are 470×310 in the
           design (32.6vw wide); they stand up as portrait cards and fan out to the right. On short screens the card
           size is limited by the section height, so the back card never runs off the top. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[55%] lg:inset-y-0 lg:left-[52vw] lg:h-auto">
+           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[45%] lg:inset-y-0 lg:left-[52vw] lg:h-auto">
         {list.map((item, index) => (
           <div
             key={index}
             data-stack-card
-            className="absolute top-[58%] left-[20vw] aspect-[47/31] w-[min(70vw,38svh)] will-change-transform lg:top-[82%] lg:left-[12vw] lg:w-[min(32.6vw,calc((100svh-var(--header-h))*0.68))]"
+                        className="absolute top-[64%] left-[20vw] aspect-[47/31] w-[min(70vw,38svh)] will-change-transform lg:top-[82%] lg:left-[12vw] lg:w-[min(32.6vw,calc((100svh-var(--header-h))*0.68))]"
           >
             <div
               data-stack-spin
