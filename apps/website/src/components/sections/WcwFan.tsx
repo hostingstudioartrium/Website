@@ -162,13 +162,16 @@ export function WcwFan({ heading, body, items }: Props) {
     { scope: sectionRef },
   );
 
+  // lg:[--u:...] is this section's own size unit. Its design is 47.2 units tall, so the unit is only limited by the
+  // screen height when 47.2 units would be taller than the screen (100 / 47.2 = 2.118). Otherwise it fills the width.
+  // On desktop the section is one screen tall, with the heading and the stack centred in it (.wcw-fan in globals.css).
   return (
     <section
       ref={sectionRef}
-            className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[calc(var(--u)*47.2)] lg:min-h-0 lg:p-0"
+      className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 wcw-fan lg:block lg:[--u:min(1vw,2.118svh)] lg:min-h-0 lg:p-0"
     >
       {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
-      <div className="lg:absolute lg:top-[calc(var(--u)*14.93)] lg:left-[calc(var(--u)*4.44)] lg:w-[calc(var(--u)*36)]">
+      <div className="wcw-fan-text lg:absolute lg:left-[calc(var(--u)*4.44)] lg:w-[calc(var(--u)*36)]">
         <h1 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[calc(var(--u)*3.63)]">
           {heading}
         </h1>
@@ -183,7 +186,7 @@ export function WcwFan({ heading, body, items }: Props) {
           <div
             key={index}
             data-fan-card
-            className="absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:top-[calc(var(--u)*9.72)] lg:left-[calc(var(--u)*44.2)] lg:h-[calc(var(--u)*31.25)] lg:w-[calc(var(--u)*25.3)]"
+            className="wcw-fan-card absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:left-[calc(var(--u)*44.2)] lg:w-[calc(var(--u)*25.3)]"
             // The stacked state from the server, so the stack looks right before the script runs.
             style={staticStyle(index)}
           >
@@ -196,7 +199,7 @@ export function WcwFan({ heading, body, items }: Props) {
           </div>
         ))}
         {/* Thin terracotta rule under the stack. */}
-        <div aria-hidden="true" className="absolute top-[calc(var(--u)*43.1)] left-[calc(var(--u)*44.2)] hidden h-px w-[calc(var(--u)*52.25)] bg-terracotta lg:block" />
+        <div aria-hidden="true" className="wcw-fan-rule absolute left-[calc(var(--u)*44.2)] hidden h-px w-[calc(var(--u)*52.25)] bg-terracotta lg:block" />
       </div>
     </section>
   );

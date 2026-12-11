@@ -66,8 +66,9 @@ export function SelectedWorks({ content }: Props) {
     { scope: trackRef, dependencies: [list.length] },
   );
 
+  // lg:[--u:1vw]: an ordinary scrolling section, so its desktop sizes follow the screen width and fill it.
   return (
-    <section className="relative grid gap-12 bg-white px-6 py-16 lg:block lg:h-[calc(var(--u)*56.94)] lg:p-0 lg:mb-[calc(var(--u)*1.8)]">
+    <section className="relative grid gap-12 bg-white px-6 py-16 lg:block lg:[--u:1vw] lg:h-[calc(var(--u)*56.94)] lg:p-0 lg:mb-[calc(var(--u)*1.8)]">
       <div className="lg:absolute lg:top-[calc(var(--u)*11.25)] lg:left-[calc(var(--u)*4.44)]">
         <h2 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-[#161615] uppercase lg:text-[calc(var(--u)*3.33)]">
           {content.heading.split("\n").map((line, index) => (

@@ -35,6 +35,27 @@
   :root {
     --header-h: calc(var(--u)*4.35);
   }
+
+  /* What We Create hero (WcwFan.tsx): one screen tall on every desktop shape. The cards grow taller when the screen
+     has room (62% of the space under the header), between their Figma height (31.25 units) and 40 units. The stack
+     with its rule and the heading are centred in the space under the header. */
+  .wcw-fan {
+    --fan-avail: calc(100svh - var(--header-h));
+    --fan-ch: clamp(calc(var(--u)*31.25), calc(var(--fan-avail)*0.62), calc(var(--u)*40));
+    --fan-top: calc(var(--header-h) + (var(--fan-avail) - var(--fan-ch) - var(--u)*2.13) / 2);
+    height: 100svh;
+  }
+  .wcw-fan-card {
+    top: var(--fan-top);
+    height: var(--fan-ch);
+  }
+  .wcw-fan-rule {
+    top: calc(var(--fan-top) + var(--fan-ch) + var(--u)*2.13);
+  }
+  .wcw-fan-text {
+    top: calc(var(--header-h) + var(--fan-avail) / 2);
+    transform: translateY(-50%);
+  }
 }
 
 body {

@@ -49,8 +49,9 @@ function HoverMedia({ image, video, label, className, tone }: {
 // Figma (1440 frame, sizes in vw = px / 14.4): image 1 is 514×458, 113px from the left, with its text 698px from the
 // left; image 2 is 474×453, 791px from the left, with its text 100px from the left. Rows are 505px apart.
 export function IdeasBecomePlaces({ content }: Props) {
+  // lg:[--u:1vw]: an ordinary scrolling section, so its desktop sizes follow the screen width and fill it.
   return (
-    <section className="relative overflow-hidden bg-white px-6 py-12 lg:px-0 lg:pt-[calc(var(--u)*3.05)] lg:pb-[calc(var(--u)*3)]">
+    <section className="relative overflow-hidden bg-white px-6 py-12 lg:px-0 lg:[--u:1vw] lg:pt-[calc(var(--u)*3.05)] lg:pb-[calc(var(--u)*3)]">
       <ArchMotif
         line="#f4e4df"
         background="#ffffff"

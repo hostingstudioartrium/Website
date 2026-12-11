@@ -114,10 +114,11 @@ export function JourneyTimeline({ content }: Props) {
   const step = (direction: number) =>
     setActive((current) => Math.min(total - 1, Math.max(0, current + direction)));
 
+  // lg:[--u:1vw]: an ordinary scrolling section, so its desktop sizes follow the screen width and fill it.
   return (
     <section
       ref={sectionRef}
-      className="overflow-hidden bg-white pt-16 pb-16 lg:pt-[calc(var(--u)*4.86)] lg:pb-[calc(var(--u)*4.24)]"
+      className="overflow-hidden bg-white pt-16 pb-16 lg:[--u:1vw] lg:pt-[calc(var(--u)*4.86)] lg:pb-[calc(var(--u)*4.24)]"
     >
       <h2 className="font-didone px-6 text-3xl leading-none tracking-[0.048em] text-black uppercase lg:pl-[calc(var(--u)*4.375)] lg:text-[calc(var(--u)*2.78)]">
         <Rise>{content.heading}</Rise>

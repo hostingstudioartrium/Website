@@ -81,10 +81,11 @@ export function TestimonialsCarousel({ content }: Props) {
 
   if (!current) return null;
 
+  // lg:[--u:1vw]: an ordinary scrolling section, so its desktop sizes follow the screen width and fill it.
   return (
     <section
       ref={sectionRef}
-      className="overflow-hidden bg-white px-6 pt-8 pb-16 lg:px-0 lg:pt-[calc(var(--u)*1)] lg:pb-[calc(var(--u)*3.2)]"
+      className="overflow-hidden bg-white px-6 pt-8 pb-16 lg:px-0 lg:[--u:1vw] lg:pt-[calc(var(--u)*1)] lg:pb-[calc(var(--u)*3.2)]"
     >
       <h2 className="font-didone text-center text-3xl leading-none tracking-[0.19em] text-black uppercase lg:text-[calc(var(--u)*3.33)]">
         <Rise>{content.heading}</Rise>
