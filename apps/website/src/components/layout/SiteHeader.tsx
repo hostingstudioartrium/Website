@@ -39,34 +39,31 @@ export function SiteHeader({ content }: Props) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
-  const archRef = useRef<SVGPathElement>(null);
   const linkRefs = useRef<HTMLAnchorElement[]>([]);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
 
   // Builds the opening animation once. It is paused: the effect below plays it forwards or backwards.
   useGSAP(
     () => {
       const panel = panelRef.current;
-      const arch = archRef.current;
-      const links = linkRefs.current;
-      if (!panel || !arch) return;
+      // The links and, last, the Let's Talk button: they rise in one after another.
+      const links = [...linkRefs.current, ctaRef.current].filter((element): element is HTMLAnchorElement => element !== null);
+      if (!panel) return;
 
       // Reduced motion: the menu appears at once, with no movement.
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const speed = reduced ? 0 : 1;
 
-      // Starting state: panel hidden and clipped flat, the arch line undrawn, the links below their lines.
+      // Starting state: panel hidden and clipped flat, the links above their lines.
       gsap.set(panel, { clipPath: CLOSED_CLIP, autoAlpha: 0 });
-      gsap.set(arch, { strokeDasharray: 1, strokeDashoffset: 1 });
       gsap.set(links, { yPercent: -120 });
 
       const tl = gsap.timeline({ paused: true });
       tl.to(panel, { autoAlpha: 1, duration: 0.01 }, 0)
         // 1. The panel drops down from the bar, unrolling like an arch.
         .to(panel, { clipPath: OPEN_CLIP, duration: 0.9 * speed, ease: "power4.out" }, 0)
-        // 2. A thin terracotta arch draws itself across the panel.
-        .to(arch, { strokeDashoffset: 0, duration: 1.1 * speed, ease: "power2.inOut" }, 0.2 * speed)
-        // 3. The links rise out of their lines, one after another.
+        // 2. The links and the button drop into place, one after another.
         .to(links, { yPercent: 0, duration: 0.7 * speed, ease: "power3.out", stagger: 0.08 * speed }, 0.35 * speed);
 
       timeline.current = tl;
@@ -177,20 +174,6 @@ export function SiteHeader({ content }: Props) {
         aria-label="Mobile"
         className="invisible absolute inset-x-0 top-full overflow-hidden bg-white px-6 pb-6 shadow-lg md:hidden"
       >
-        {/* The thin arch that draws itself across the panel. Decoration only. */}
-        <svg aria-hidden="true" viewBox="0 0 200 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-          <path
-            ref={archRef}
-            pathLength={1}
-            d="M20 100 V56 A80 80 0 0 1 180 56 V100"
-            fill="none"
-            stroke="#b5651d"
-            strokeOpacity="0.45"
-            strokeWidth="1"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-
         <ul className="relative z-10">
           {navItems.map((item, index) => {
             const active = normalise(pathname) === normalise(item.href);
@@ -215,6 +198,18 @@ export function SiteHeader({ content }: Props) {
             );
           })}
         </ul>
+
+        {/* Let's Talk, the same button as on desktop, under the links. overflow-hidden: it drops in like the links. */}
+        <div className="overflow-hidden pt-6">
+          <Link
+            ref={ctaRef}
+            href={content.ctaLink || "/contact/"}
+            onClick={() => setMenuOpen(false)}
+            className="flex h-11 w-full items-center justify-center rounded-full bg-umber text-xs font-semibold tracking-[0.2em] text-white uppercase transition-colors hover:bg-ink"
+          >
+            {content.ctaText}
+          </Link>
+        </div>
       </nav>
     </header>
   );
