@@ -10,6 +10,7 @@ import { playOnEnter } from "@/components/animations/playOnEnter";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { cn } from "@/lib/utils";
 import { Rise } from "@/components/animations/Rise";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -71,7 +72,7 @@ export function JourneyTimeline({ content }: Props) {
   useEffect(() => {
     const list = listRef.current;
     const item = itemRefs.current[active];
-    if (!list || !item || window.innerWidth >= 1024) return;
+    if (!list || !item || !isStacked()) return;
     const target = item.offsetLeft + item.offsetWidth / 2 - list.clientWidth / 2;
     if (Math.abs(target - list.scrollLeft) < 4) return; // already in the middle (it was swiped there)
     ignoreScroll.current = true;
@@ -116,16 +117,16 @@ export function JourneyTimeline({ content }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="overflow-hidden bg-white pt-16 pb-16 lg:pt-[4.86vw] lg:pb-[4.24vw]"
+      className="overflow-hidden bg-white pt-16 pb-16 lg:pt-[calc(var(--u)*4.86)] lg:pb-[calc(var(--u)*4.24)]"
     >
-      <h2 className="font-didone px-6 text-3xl leading-none tracking-[0.048em] text-black uppercase lg:pl-[4.375vw] lg:text-[2.78vw]">
+      <h2 className="font-didone px-6 text-3xl leading-none tracking-[0.048em] text-black uppercase lg:pl-[calc(var(--u)*4.375)] lg:text-[calc(var(--u)*2.78)]">
         <Rise>{content.heading}</Rise>
       </h2>
 
       <ol
         ref={listRef}
         onScroll={onSwipe}
-        className="relative mt-10 flex snap-x snap-mandatory items-end gap-5 overflow-x-auto px-[11vw] pb-6 scroll-px-[11vw] md:px-[28vw] md:scroll-px-[28vw] lg:mt-[1.53vw] lg:gap-[1.94vw] lg:overflow-visible lg:px-0 lg:pb-0 lg:pl-[7.71vw] lg:scroll-px-0 lg:snap-none"
+        className="relative mt-10 flex snap-x snap-mandatory items-end gap-5 overflow-x-auto px-[11vw] pb-6 scroll-px-[11vw] md:px-[28vw] md:scroll-px-[28vw] lg:mt-[calc(var(--u)*1.53)] lg:gap-[calc(var(--u)*1.94)] lg:overflow-visible lg:px-0 lg:pb-0 lg:pl-[calc(var(--u)*7.71)] lg:scroll-px-0 lg:snap-none"
       >
         {milestones.map((item, index) => {
           const isActive = index === active;
@@ -136,14 +137,14 @@ export function JourneyTimeline({ content }: Props) {
                 itemRefs.current[index] = element;
               }}
               className={cn(
-                "w-[78vw] shrink-0 snap-center transition-transform duration-500 md:w-[44vw] lg:w-[15.33vw]",
-                isActive && "lg:-translate-y-[0.83vw]",
+                "w-[78vw] shrink-0 snap-center transition-transform duration-500 md:w-[44vw] lg:w-[calc(var(--u)*15.33)]",
+                isActive && "lg:-translate-y-[calc(var(--u)*0.83)]",
               )}
             >
               <div data-journey-card className="flex flex-col">
                 <p
                   className={cn(
-                    "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-500 lg:text-[0.97vw]",
+                    "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-500 lg:text-[calc(var(--u)*0.97)]",
                     isActive ? "font-semibold text-[#c15b3d]" : "text-umber",
                   )}
                 >
@@ -152,10 +153,10 @@ export function JourneyTimeline({ content }: Props) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "mt-3 block w-full transition-all duration-500 lg:mt-[0.9vw]",
+                    "mt-3 block w-full transition-all duration-500 lg:mt-[calc(var(--u)*0.9)]",
                     isActive
-                      ? "h-1 bg-[#c15b3d] lg:h-[0.28vw]"
-                      : "h-0.5 bg-umber/25 lg:h-[0.14vw]",
+                      ? "h-1 bg-[#c15b3d] lg:h-[calc(var(--u)*0.28)]"
+                      : "h-0.5 bg-umber/25 lg:h-[calc(var(--u)*0.14)]",
                   )}
                 />
                 <button
@@ -164,10 +165,10 @@ export function JourneyTimeline({ content }: Props) {
                   aria-pressed={isActive}
                   aria-label={`${item.year}: ${item.title}`}
                   className={cn(
-                    "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-500 lg:mt-[1vw] lg:rounded-[0.9vw]",
+                    "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-500 lg:mt-[calc(var(--u)*1)] lg:rounded-[calc(var(--u)*0.9)]",
                     isActive
-                      ? "h-[30rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[34.72vw] lg:p-[1.74vw]"
-                      : "h-[26rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[30.56vw] lg:p-[1.46vw]",
+                      ? "h-[30rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[calc(var(--u)*34.72)] lg:p-[calc(var(--u)*1.74)]"
+                      : "h-[26rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[calc(var(--u)*30.56)] lg:p-[calc(var(--u)*1.46)]",
                   )}
                 >
                   {isActive && (
@@ -258,8 +259,8 @@ function ActiveBackdrop({
         />
       )}
       <span className="absolute inset-0 bg-gradient-to-b from-[#cf6e50]/70 via-[#c8664a]/80 to-[#c15b3d]/90" />
-      <span className="absolute top-3 left-3 size-3 border-t border-l border-white/40 lg:top-[0.83vw] lg:left-[0.83vw] lg:size-[0.9vw]" />
-      <span className="absolute top-3 right-3 size-3 border-t border-r border-white/40 lg:top-[0.83vw] lg:right-[0.83vw] lg:size-[0.9vw]" />
+      <span className="absolute top-3 left-3 size-3 border-t border-l border-white/40 lg:top-[calc(var(--u)*0.83)] lg:left-[calc(var(--u)*0.83)] lg:size-[calc(var(--u)*0.9)]" />
+      <span className="absolute top-3 right-3 size-3 border-t border-r border-white/40 lg:top-[calc(var(--u)*0.83)] lg:right-[calc(var(--u)*0.83)] lg:size-[calc(var(--u)*0.9)]" />
     </span>
   );
 }
@@ -279,10 +280,10 @@ function CardBody({
     <span className="relative flex h-full flex-col">
       <span
         className={cn(
-          "relative block w-full overflow-hidden rounded-lg transition-all duration-500 lg:rounded-[0.55vw]",
+          "relative block w-full overflow-hidden rounded-lg transition-all duration-500 lg:rounded-[calc(var(--u)*0.55)]",
           isActive
-            ? "h-48 ring-1 ring-white/20 lg:h-[13.33vw]"
-            : "h-44 lg:h-[12.22vw]",
+            ? "h-48 ring-1 ring-white/20 lg:h-[calc(var(--u)*13.33)]"
+            : "h-44 lg:h-[calc(var(--u)*12.22)]",
         )}
       >
         <MediaFrame
@@ -294,10 +295,10 @@ function CardBody({
         {tag && (
           <span
             className={cn(
-              "font-body absolute bottom-2 left-2 rounded-[3px] px-2 py-1 text-[0.6rem] leading-none tracking-[0.12em] uppercase lg:py-[0.3vw] lg:text-[0.625vw]",
+              "font-body absolute bottom-2 left-2 rounded-[3px] px-2 py-1 text-[0.6rem] leading-none tracking-[0.12em] uppercase lg:py-[calc(var(--u)*0.3)] lg:text-[calc(var(--u)*0.625)]",
               isActive
-                ? "border border-white/20 bg-black/40 text-white lg:bottom-[0.76vw] lg:left-[0.76vw] lg:px-[0.62vw]"
-                : "bg-[#f9f6f2]/90 text-[#1f1a18] lg:bottom-[0.55vw] lg:left-[0.55vw] lg:px-[0.55vw]",
+                ? "border border-white/20 bg-black/40 text-white lg:bottom-[calc(var(--u)*0.76)] lg:left-[calc(var(--u)*0.76)] lg:px-[calc(var(--u)*0.62)]"
+                : "bg-[#f9f6f2]/90 text-[#1f1a18] lg:bottom-[calc(var(--u)*0.55)] lg:left-[calc(var(--u)*0.55)] lg:px-[calc(var(--u)*0.55)]",
             )}
           >
             {tag}
@@ -310,21 +311,21 @@ function CardBody({
         <span
           className={cn(
             "flex items-end",
-            isActive ? "mt-4 lg:mt-[1.08vw]" : "mt-4 lg:mt-[1.46vw]",
+            isActive ? "mt-4 lg:mt-[calc(var(--u)*1.08)]" : "mt-4 lg:mt-[calc(var(--u)*1.46)]",
           )}
         >
           <span
             className={cn(
               "font-display leading-none font-light transition-all duration-500",
               isActive
-                ? "text-5xl text-white lg:text-[3.33vw]"
-                : "text-4xl text-[#c15b3d] lg:text-[2.5vw]",
+                ? "text-5xl text-white lg:text-[calc(var(--u)*3.33)]"
+                : "text-4xl text-[#c15b3d] lg:text-[calc(var(--u)*2.5)]",
             )}
           >
             {item.number}
           </span>
           {isActive && kicker && (
-            <span className="font-body mb-1 ml-4 text-[0.6rem] tracking-[0.14em] whitespace-nowrap text-[#f4efe6]/80 uppercase lg:mb-[0.2vw] lg:ml-[1.53vw] lg:text-[0.69vw]">
+            <span className="font-body mb-1 ml-4 text-[0.6rem] tracking-[0.14em] whitespace-nowrap text-[#f4efe6]/80 uppercase lg:mb-[calc(var(--u)*0.2)] lg:ml-[calc(var(--u)*1.53)] lg:text-[calc(var(--u)*0.69)]">
               {kicker}
             </span>
           )}
@@ -334,15 +335,15 @@ function CardBody({
           className={cn(
             "font-body block font-semibold tracking-[0.02em] whitespace-pre-line uppercase transition-all duration-500",
             isActive
-              ? "mt-4 text-xl leading-[1.25] text-white lg:mt-[1.39vw] lg:text-[1.67vw]"
-              : "mt-4 text-lg leading-[1.35] text-[#1f1a18] lg:mt-[1.34vw] lg:text-[1.39vw]",
+              ? "mt-4 text-xl leading-[1.25] text-white lg:mt-[calc(var(--u)*1.39)] lg:text-[calc(var(--u)*1.67)]"
+              : "mt-4 text-lg leading-[1.35] text-[#1f1a18] lg:mt-[calc(var(--u)*1.34)] lg:text-[calc(var(--u)*1.39)]",
           )}
         >
           {splitTitle(item.title)}
         </span>
         <span
           className={cn(
-            "font-body mt-3 block text-xs leading-[1.58] tracking-[-0.02em] lg:mt-[0.97vw] lg:text-[0.83vw]",
+            "font-body mt-3 block text-xs leading-[1.58] tracking-[-0.02em] lg:mt-[calc(var(--u)*0.97)] lg:text-[calc(var(--u)*0.83)]",
             isActive ? "text-white/90" : "text-[#362f2a]",
           )}
         >
@@ -352,16 +353,16 @@ function CardBody({
 
       <span
         className={cn(
-          "mt-auto block h-0.5 w-full lg:h-[0.14vw]",
+          "mt-auto block h-0.5 w-full lg:h-[calc(var(--u)*0.14)]",
           isActive ? "bg-white/25" : "bg-[#e2d4c3]/80",
         )}
       />
       <span
         className={cn(
-          "font-body mt-3 flex items-center justify-between text-[0.65rem] lg:mt-[1.18vw]",
+          "font-body mt-3 flex items-center justify-between text-[0.65rem] lg:mt-[calc(var(--u)*1.18)]",
           isActive
-            ? "text-white/90 lg:text-[0.76vw]"
-            : "text-[#6e645e] lg:text-[0.69vw]",
+            ? "text-white/90 lg:text-[calc(var(--u)*0.76)]"
+            : "text-[#6e645e] lg:text-[calc(var(--u)*0.69)]",
         )}
       >
         Phase {ROMAN[index] ?? index + 1}
@@ -370,8 +371,8 @@ function CardBody({
           className={cn(
             "rounded-full",
             isActive
-              ? "size-2 bg-white lg:size-[0.55vw]"
-              : "size-1.5 bg-umber/50 lg:size-[0.42vw]",
+              ? "size-2 bg-white lg:size-[calc(var(--u)*0.55)]"
+              : "size-1.5 bg-umber/50 lg:size-[calc(var(--u)*0.42)]",
           )}
         />
       </span>

@@ -131,7 +131,29 @@
   }
 }
 
-/* Phones: a smaller back-to-top pill, closer to the corner so it takes less of the screen. */
+/* Large screens (4K, 8K): the page is sized in --u and grows with the screen, so the pill grows in steps to match.
+   --u is about 2.4 times its 1440px value on a 4K screen and about 4.8 times on an 8K screen. */
+@media (min-width: 2200px) and (min-height: 1250px) {
+  .btt {
+    zoom: 1.5;
+  }
+}
+@media (min-width: 3200px) and (min-height: 1800px) {
+  .btt {
+    zoom: 2.3;
+  }
+}
+@media (min-width: 5000px) and (min-height: 2800px) {
+  .btt {
+    zoom: 3.4;
+  }
+}
+@media (min-width: 7000px) and (min-height: 3900px) {
+  .btt {
+    zoom: 4.6;
+  }
+}
+
 /* Phones: the arrow alone in a small round button, with no "Back to top" text. */
 @media (max-width: 767px) {
   .btt {

@@ -10,6 +10,7 @@ import { Lightbox } from "@/components/media/Lightbox";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { Rise } from "@/components/animations/Rise";
 import { mediaUrl } from "@/lib/media";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -43,11 +44,13 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
   const widthFor = (index: number) => [25.1, 29.9, 29.2, 29.2][index] ?? 29.2;
   const heightFor = (index: number) => [86.8, 75.8, 70.5, 56.1][index] ?? Math.max(30, 56.1 - 10 * (index - 3));
 
-  useGSAP(
+   useGSAP(
     (_context, contextSafe) => {
       const section = sectionRef.current;
       if (!section) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Phones and portrait tablets: no pinned animation. The photos are simply shown in their grid.
+      if (isStacked()) return;
 
       const items = gsap.utils.toArray<HTMLElement>("[data-photo]");
 
@@ -55,28 +58,19 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
       playOnScrollDown(
         section,
         (callbacks) => {
-          // Phones slide in from a side; desktop rises from the bottom. Decided when the animation is built.
-          const onPhone = window.matchMedia("(max-width: 1023px)").matches;
-          gsap.set(
-            items,
-            onPhone
-              ? { xPercent: (index: number) => (index % 2 === 0 ? -100 : 100), yPercent: 0, autoAlpha: 0, filter: "blur(14px)" }
-              : { xPercent: 0, yPercent: 110, autoAlpha: 0, filter: "blur(14px)" },
-          );
+          // Desktop: each photo rises from the bottom.
+          gsap.set(items, { yPercent: 110, autoAlpha: 0, filter: "blur(14px)" });
 
-          // While pinned, the photos move one way only: the timeline follows the furthest point reached, so a small
-          // scroll back up leaves every photo that has already arrived in place. Easing towards that point over a
-          // second gives the same smoothing as scrub: 1.
+          // While pinned, the photos move one way only. The timeline follows the furthest point reached.
           const timeline = gsap.timeline({ paused: true });
           items.forEach((item, index) => {
             timeline.to(
               item,
-              { xPercent: 0, yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1, ease: "back.out(1.4)" },
+              { yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1, ease: "back.out(1.4)" },
               index,
             );
           });
 
-    
           ScrollTrigger.create({
             trigger: section,
             // Pin just below the fixed header, so the heading in the top corner stays visible.
@@ -85,15 +79,15 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
             pin: true,
             invalidateOnRefresh: true,
             ...callbacks,
-              onUpdate: (self) => {
-              gsap.to(timeline, { progress: self.progress, duration: 1, ease: "power1.out", overwrite: true });
-             console.log("progress", self.progress.toFixed(2));
+            onUpdate: (self) => {
+              // Short smoothing (was 1 second): the photos stay close to the scroll, so a fast scroll cannot bunch them up.
+              gsap.to(timeline, { progress: self.progress, duration: 0.3, ease: "power1.out", overwrite: true });
             },
           });
 
+          // When the pin releases, finish the photos that are still to come over 0.6 seconds, instead of jumping.
           return () => {
-            gsap.killTweensOf(timeline);
-            timeline.progress(1);
+            gsap.to(timeline, { progress: 1, duration: 0.6, ease: "power1.out", overwrite: true });
           };
         },
         contextSafe,
@@ -101,15 +95,14 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
     },
     { scope: sectionRef },
   );
-
   return (
-    <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white lg:h-[min(49.4vw,calc(100svh-var(--header-h)))]">
+    <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white lg:h-[min(calc(var(--u)*49.4),calc(100svh-var(--header-h)))]">
       {/* Heading: centred on phones, right-aligned in the top-right corner on desktop (69px from the right edge and 34px from the top). */}
-      <div className="absolute inset-x-6 top-24 z-10 text-center lg:inset-x-auto lg:top-[2.36vw] lg:right-[4.8vw] lg:w-[47.3vw] lg:text-right">
-        <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[2.5vw]">
+      <div className="absolute inset-x-6 top-24 z-10 text-center lg:inset-x-auto lg:top-[calc(var(--u)*2.36)] lg:right-[calc(var(--u)*4.8)] lg:w-[calc(var(--u)*47.3)] lg:text-right">
+        <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[calc(var(--u)*2.5)]">
           <Rise>{content.heading}</Rise>
         </h2>
-        <p className="font-body mt-4 text-sm tracking-[0.1em] uppercase lg:mt-[2vw] lg:text-[1.11vw]">
+        <p className="font-body mt-4 text-sm tracking-[0.1em] uppercase lg:mt-[calc(var(--u)*2)] lg:text-[calc(var(--u)*1.11)]">
           <Rise delay={0.2}>{content.label}</Rise>
         </p>
       </div>
@@ -132,7 +125,7 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
               } as CSSProperties
             }
           >
-            <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[1.1vw]" tone="warm" />
+            <MediaFrame image={photo.image} label={photo.label} className="h-full w-full rounded-xl lg:rounded-[calc(var(--u)*1.1)]" tone="warm" />
           </button>
         ))}
       </div>
@@ -149,7 +142,7 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
       {/* Soft light band along the bottom edge (65px in the design). */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[9.1%] bg-gradient-to-t from-white/35 to-white/5 backdrop-blur-sm"
+        className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[9.1%] bg-gradient-to-t from-white/35 to-white/5 backdrop-blur-sm"
       />
     </section>
   );

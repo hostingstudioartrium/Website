@@ -21,16 +21,16 @@ export function Approach({ content }: Props) {
   }
 
   return (
-    <section className="relative flex min-h-[80vh] items-start justify-center overflow-hidden bg-ink px-6 text-center text-white lg:h-[64.8vw] lg:min-h-0">
+    <section className="relative flex min-h-[80vh] items-start justify-center overflow-hidden bg-ink px-6 text-center text-white lg:h-[calc(var(--u)*64.8)] lg:min-h-0">
       <div className="absolute inset-0">
         <MediaFrame image={content.backgroundImage} label="Our approach background" className="h-full w-full" tone="warm" />
       </div>
       {/* Figma: the title sits near the top (95px down), not centred. */}
-      <div className="relative z-10 pt-24 lg:pt-[6.6vw]">
-        <h2 className="font-playfair text-6xl leading-[0.8] tracking-[0.03em] uppercase whitespace-pre-line lg:text-[7vw] lg:leading-[0.73]">
+      <div className="relative z-10 pt-24 lg:pt-[calc(var(--u)*6.6)]">
+        <h2 className="font-playfair text-6xl leading-[0.8] tracking-[0.03em] uppercase whitespace-pre-line lg:text-[calc(var(--u)*7)] lg:leading-[0.73]">
           {content.title.replace(" ", "\n")}
         </h2>
-        <p className="font-didone mt-6 text-sm tracking-[0.4em] uppercase lg:mt-[3.1vw] lg:text-[1.45vw] lg:tracking-[0.47em]">{content.tagline}</p>
+        <p className="font-didone mt-6 text-sm tracking-[0.4em] uppercase lg:mt-[calc(var(--u)*3.1)] lg:text-[calc(var(--u)*1.45)] lg:tracking-[0.47em]">{content.tagline}</p>
       </div>
     </section>
   );

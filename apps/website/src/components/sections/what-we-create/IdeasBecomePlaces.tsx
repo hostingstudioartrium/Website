@@ -50,7 +50,7 @@ function HoverMedia({ image, video, label, className, tone }: {
 // left; image 2 is 474×453, 791px from the left, with its text 100px from the left. Rows are 505px apart.
 export function IdeasBecomePlaces({ content }: Props) {
   return (
-    <section className="relative overflow-hidden bg-white px-6 py-12 lg:px-0 lg:pt-[3.05vw] lg:pb-[3vw]">
+    <section className="relative overflow-hidden bg-white px-6 py-12 lg:px-0 lg:pt-[calc(var(--u)*3.05)] lg:pb-[calc(var(--u)*3)]">
       <ArchMotif
         line="#f4e4df"
         background="#ffffff"
@@ -58,33 +58,33 @@ export function IdeasBecomePlaces({ content }: Props) {
         className="pointer-events-none absolute top-[15.6vw] left-[33.4vw] hidden w-[32.6vw] lg:block"
       />
 
-      <div className="relative space-y-16 lg:space-y-[3.27vw]">
+      <div className="relative space-y-16 lg:space-y-[calc(var(--u)*3.27)]">
         {content.rows.map((row, index) => {
           const imageLeft = index % 2 === 0;
           return (
-            <div key={index} className="grid gap-8 lg:relative lg:block lg:h-[31.8vw]">
+            <div key={index} className="grid gap-8 lg:relative lg:block lg:h-[calc(var(--u)*31.8)]">
               <HoverMedia
                 image={row.image}
                 video={row.video}
                 label={row.title}
                 className={
                   imageLeft
-                    ? "aspect-[4/3] shadow-[0_0.3vw_1vw_rgba(29,27,26,0.25)] lg:absolute lg:top-0 lg:left-[7.85vw] lg:aspect-auto lg:h-[31.8vw] lg:w-[35.7vw] lg:rounded-[0.6vw]"
-                    : "aspect-[4/3] shadow-[0_0.3vw_1vw_rgba(29,27,26,0.25)] lg:absolute lg:top-0 lg:left-[54.9vw] lg:aspect-auto lg:h-[31.5vw] lg:w-[32.9vw] lg:rounded-[0.6vw]"
+                    ? "aspect-[4/3] shadow-[0_0.3vw_1vw_rgba(29,27,26,0.25)] lg:absolute lg:top-0 lg:left-[calc(var(--u)*7.85)] lg:aspect-auto lg:h-[calc(var(--u)*31.8)] lg:w-[calc(var(--u)*35.7)] lg:rounded-[calc(var(--u)*0.6)]"
+                    : "aspect-[4/3] shadow-[0_0.3vw_1vw_rgba(29,27,26,0.25)] lg:absolute lg:top-0 lg:left-[calc(var(--u)*54.9)] lg:aspect-auto lg:h-[calc(var(--u)*31.5)] lg:w-[calc(var(--u)*32.9)] lg:rounded-[calc(var(--u)*0.6)]"
                 }
                 tone={imageLeft ? "warm" : "dark"}
               />
               <div
                 className={
                   imageLeft
-                    ? "lg:absolute lg:top-[2.8vw] lg:left-[48.5vw] lg:w-[44.5vw]"
-                    : "lg:absolute lg:top-[4.4vw] lg:left-[6.94vw] lg:w-[44.5vw]"
+                    ? "lg:absolute lg:top-[calc(var(--u)*2.8)] lg:left-[calc(var(--u)*48.5)] lg:w-[calc(var(--u)*44.5)]"
+                    : "lg:absolute lg:top-[calc(var(--u)*4.4)] lg:left-[calc(var(--u)*6.94)] lg:w-[calc(var(--u)*44.5)]"
                 }
               >
-                                <h2 className="font-didone text-3xl leading-none tracking-[0.062em] text-black uppercase lg:text-[2.5vw]">
+                                <h2 className="font-didone text-3xl leading-none tracking-[0.062em] text-black uppercase lg:text-[calc(var(--u)*2.5)]">
                   <Rise>{row.title}</Rise>
                 </h2>
-                <p className="font-body mt-6 text-xs leading-[1.57] tracking-[0.076em] whitespace-pre-line text-black uppercase lg:mt-[4.2vw] lg:text-[0.97vw]">
+                <p className="font-body mt-6 text-xs leading-[1.57] tracking-[0.076em] whitespace-pre-line text-black uppercase lg:mt-[calc(var(--u)*4.2)] lg:text-[calc(var(--u)*0.97)]">
                   <Rise delay={0.2}>{row.body}</Rise>
                 </p>
               </div>

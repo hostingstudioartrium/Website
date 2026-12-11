@@ -76,20 +76,20 @@ export function StoryCards({ content }: Props) {
   return (
     // Figma (1440 frame, sizes in vw = px / 14.4): heading 46px below the hero, three images 454px tall edge to edge
     // within a 64px margin.
-    <section ref={sectionRef} className="bg-white px-6 pt-16 pb-16 lg:px-[4.44vw] lg:pt-[3.2vw] lg:pb-[4.17vw]">
+    <section ref={sectionRef} className="bg-white px-6 pt-16 pb-16 lg:px-[calc(var(--u)*4.44)] lg:pt-[calc(var(--u)*3.2)] lg:pb-[calc(var(--u)*4.17)]">
       <div className="text-center">
-        <h2 data-heading className="font-didone text-4xl leading-none tracking-[0.052em] text-black uppercase lg:text-[2.78vw]">
+        <h2 data-heading className="font-didone text-4xl leading-none tracking-[0.052em] text-black uppercase lg:text-[calc(var(--u)*2.78)]">
           <Words text={content.heading} />
         </h2>
-        <p data-subheading className="font-body mt-4 text-base leading-none tracking-[0.046em] text-black uppercase lg:mt-[1.6vw] lg:text-[1.39vw]">
+        <p data-subheading className="font-body mt-4 text-base leading-none tracking-[0.046em] text-black uppercase lg:mt-[calc(var(--u)*1.6)] lg:text-[calc(var(--u)*1.39)]">
           {content.subheading}
         </p>
-        <p data-body className="font-body mx-auto mt-6 max-w-5xl text-xs leading-[1.57] tracking-[0.15em] text-black uppercase lg:mt-[1.39vw] lg:max-w-[82vw] lg:text-[0.97vw]">
+        <p data-body className="font-body mx-auto mt-6 max-w-5xl text-xs leading-[1.57] tracking-[0.15em] text-black uppercase lg:mt-[calc(var(--u)*1.39)] lg:max-w-[calc(var(--u)*82)] lg:text-[calc(var(--u)*0.97)]">
           <Words text={content.body} />
         </p>
       </div>
 
-      <div className="mt-10 grid w-full gap-6 md:grid-cols-3 lg:mt-[2.7vw] lg:gap-[0.97vw]">
+      <div className="mt-10 grid w-full gap-6 md:grid-cols-3 lg:mt-[calc(var(--u)*2.7)] lg:gap-[calc(var(--u)*0.97)]">
           {content.cards.map((card, index) => (
           <figure key={index} data-story-card className="group transition-transform duration-500 ease-out hover:-translate-y-1">
             <div data-story-rise className="overflow-hidden transition-shadow duration-500 will-change-transform group-hover:shadow-2xl">
@@ -98,13 +98,13 @@ export function StoryCards({ content }: Props) {
                   <MediaFrame
                     image={card.image}
                     label={card.title}
-                    className="aspect-[4/3] w-full lg:aspect-auto lg:h-[31.5vw]"
+                    className="aspect-[4/3] w-full lg:aspect-auto lg:h-[calc(var(--u)*31.5)]"
                     tone={index === 0 ? "dark" : index === 1 ? "light" : "warm"}
                   />
                 </div>
               </div>
             </div>
-            <figcaption data-story-caption className="font-body mt-4 text-base leading-[1.4] tracking-[0.05em] text-black uppercase lg:mt-[1.94vw] lg:text-[1.39vw]">
+            <figcaption data-story-caption className="font-body mt-4 text-base leading-[1.4] tracking-[0.05em] text-black uppercase lg:mt-[calc(var(--u)*1.94)] lg:text-[calc(var(--u)*1.39)]">
               <p className="font-semibold transition-colors group-hover:text-terracotta">{card.title}</p>
               <p>{card.caption}</p>
             </figcaption>

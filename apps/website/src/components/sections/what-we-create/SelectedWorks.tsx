@@ -67,29 +67,29 @@ export function SelectedWorks({ content }: Props) {
   );
 
   return (
-    <section className="relative grid gap-12 bg-white px-6 py-16 lg:block lg:h-[56.94vw] lg:p-0 lg:mb-[1.8vw]">
-      <div className="lg:absolute lg:top-[11.25vw] lg:left-[4.44vw]">
-        <h2 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-[#161615] uppercase lg:text-[3.33vw]">
+    <section className="relative grid gap-12 bg-white px-6 py-16 lg:block lg:h-[calc(var(--u)*56.94)] lg:p-0 lg:mb-[calc(var(--u)*1.8)]">
+      <div className="lg:absolute lg:top-[calc(var(--u)*11.25)] lg:left-[calc(var(--u)*4.44)]">
+        <h2 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-[#161615] uppercase lg:text-[calc(var(--u)*3.33)]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={index * 0.1}>
               {line}
             </Rise>
           ))}
         </h2>
-        <p className="font-body mt-6 max-w-[16rem] text-sm leading-[1.22] tracking-[0.073em] text-black uppercase lg:mt-[2.2vw] lg:max-w-[15.5vw] lg:text-[1.25vw]">
+        <p className="font-body mt-6 max-w-[16rem] text-sm leading-[1.22] tracking-[0.073em] text-black uppercase lg:mt-[calc(var(--u)*2.2)] lg:max-w-[calc(var(--u)*15.5)] lg:text-[calc(var(--u)*1.25)]">
           <Rise delay={0.4}>{content.caption}</Rise>
         </p>
       </div>
 
-      <div className="relative mx-auto h-[110vw] w-[62vw] overflow-hidden lg:absolute lg:top-0 lg:left-[42.36vw] lg:mx-0 lg:h-full lg:w-[17.57vw]">
+      <div className="relative mx-auto h-[110vw] w-[62vw] overflow-hidden lg:absolute lg:top-0 lg:left-[calc(var(--u)*42.36)] lg:mx-0 lg:h-full lg:w-[calc(var(--u)*17.57)]">
         <div
           ref={trackRef}
-          className="flex flex-col gap-[16vw] will-change-transform lg:gap-[4.72vw]"
+          className="flex flex-col gap-[16vw] will-change-transform lg:gap-[calc(var(--u)*4.72)]"
         >
           {loop.map((item, index) => (
             <div
               key={index}
-              className="h-[82vw] shrink-0 border border-[#70593f] lg:h-[23.26vw]"
+              className="h-[82vw] shrink-0 border border-[#70593f] lg:h-[calc(var(--u)*23.26)]"
             >
               <MediaFrame
                 image={item.image}
@@ -104,7 +104,7 @@ export function SelectedWorks({ content }: Props) {
         </div>
       </div>
 
-      <div className="border border-[#70593f] lg:absolute lg:top-[6.8vw] lg:left-[62.5vw] lg:w-[33.1vw]">
+      <div className="border border-[#70593f] lg:absolute lg:top-[calc(var(--u)*6.8)] lg:left-[calc(var(--u)*62.5)] lg:w-[calc(var(--u)*33.1)]">
         <MediaFrame
           image={content.feature ?? null}
           label="Selected work"

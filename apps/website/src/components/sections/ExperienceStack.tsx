@@ -8,6 +8,7 @@ import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
 import { ArchMotif } from "@/components/media/ArchMotif";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { Rise } from "@/components/animations/Rise";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -67,7 +68,8 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       const captions = gsap.utils.toArray<HTMLElement>("[data-caption]");
       const count = deck.length;
       if (!section || count === 0) return;
-
+      // Phones and portrait tablets get the swipe row instead of the pinned animation.
+      if (isStacked()) return;
       // Pivot at the top-left corner of each card, which is the shared hinge point of the fan.
       deck.forEach((card, index) =>
         gsap.set(card, { zIndex: index + 1, transformOrigin: "0% 0%" }),
@@ -91,7 +93,8 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
 
       // Far enough right that a waiting card sits fully past the screen edge (the section clips it). A function, so
       // it is measured again when ScrollTrigger refreshes after a resize.
-            const offscreenX = () => window.innerWidth * (window.innerWidth < 1024 ? 1 : 0.6);
+      const offscreenX = () =>
+        window.innerWidth * (isStacked() ? 1 : 0.6);
       // A thrown card arcs in from a little above where it lands.
       const throwHeight = () => -window.innerHeight * 0.3;
 
@@ -200,7 +203,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       className="relative flex min-h-[calc(100svh-var(--header-h))] items-start lg:items-center overflow-hidden bg-paper lg:h-[calc(100svh-var(--header-h))]"
     >
       {/* Figma (1440 frame, sizes in vw = px / 14.4): text block 65px from the left edge. */}
-      <div className="relative z-10 w-full px-6 pt-8 pb-12 lg:w-1/2 lg:px-[4.5vw] lg:py-0">
+      <div className="relative z-10 w-full px-6 pt-8 pb-12 lg:w-1/2 lg:px-[calc(var(--u)*4.5)] lg:py-0">
         <ArchMotif
           line="#ece0d5"
           background="#f9f4f0"
@@ -209,7 +212,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
         />
 
         <div className="relative">
-          <h2 className="font-display text-3xl leading-[0.99] tracking-[0.12em] lg:tracking-[0.17em] uppercase whitespace-pre-line lg:max-w-[32vw] lg:text-[3.8vw]">
+          <h2 className="font-display text-3xl leading-[0.99] tracking-[0.12em] lg:tracking-[0.17em] uppercase whitespace-pre-line lg:max-w-[calc(var(--u)*32)] lg:text-[calc(var(--u)*3.8)]">
             {" "}
             {heading.split("\n").map((line, index) => (
               <Rise key={index} delay={index * 0.1}>
@@ -220,21 +223,50 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
 
           {/* The pill and the paragraph show the text of the card that has just landed. Every card's text is stacked
               in the same grid cell, so the block keeps the height of the longest one and nothing below it moves. */}
-          <div className="grid">
+          <div className="hidden lg:grid">
             {list.map((item, index) => (
               <div key={index} data-caption className="[grid-area:1/1]">
                 <Rise as="div" delay={0.4}>
-                  <p className="font-body mt-5 inline-flex items-center rounded-full bg-terracotta px-3 py-1.5 text-sx tracking-[0.25em] text-white uppercase lg:mt-[2vw] lg:h-[2.43vw] lg:px-[0.76vw] lg:py-0 lg:text-[1.26vw]">
+                  <p className="font-body mt-5 inline-flex items-center rounded-full bg-terracotta px-3 py-1.5 text-sx tracking-[0.25em] text-white uppercase lg:mt-[calc(var(--u)*2)] lg:h-[calc(var(--u)*2.43)] lg:px-[calc(var(--u)*0.76)] lg:py-0 lg:text-[calc(var(--u)*1.26)]">
                     {item.title || pill}
                   </p>
                 </Rise>
                 <Rise as="div" delay={0.5}>
-                  <p className="font-body mt-5 max-w-xl text-[0.6875rem] leading-[1.44] tracking-[0.12em] text-stone uppercase lg:mt-[3.2vw] lg:max-w-[41vw] lg:text-[1vw]">
+                  <p className="font-body mt-5 max-w-xl text-[0.6875rem] leading-[1.44] tracking-[0.12em] text-stone uppercase lg:mt-[calc(var(--u)*3.2)] lg:max-w-[calc(var(--u)*41)] lg:text-[calc(var(--u)*1)]">
                     {[item.caption, item.details].filter(Boolean).join(" ") ||
                       body}
                   </p>
                 </Rise>
               </div>
+            ))}
+          </div>
+          {/* Phones: a row of cards to swipe sideways. Each card carries its own text. */}
+          <div className="-mx-6 mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {list.map((item, index) => (
+              <article
+                key={index}
+                className="flex w-[70vw] shrink-0 snap-center flex-col md:w-[42vw]"
+              >
+                <MediaFrame
+                  image={item.image}
+                  label={item.title || `Stacked image ${index + 1}`}
+                  className="aspect-[3/4] w-full rounded-xl shadow-xl"
+                  tone={
+                    index % 3 === 0
+                      ? "dark"
+                      : index % 3 === 1
+                        ? "warm"
+                        : "light"
+                  }
+                />
+                <p className="font-body mt-5 inline-flex w-fit items-center rounded-full bg-terracotta px-3 py-1.5 text-xs tracking-[0.25em] text-white uppercase">
+                  {item.title || pill}
+                </p>
+                <p className="font-body mt-4 text-[0.6875rem] leading-[1.44] tracking-[0.12em] text-stone uppercase">
+                  {[item.caption, item.details].filter(Boolean).join(" ") ||
+                    body}
+                </p>
+              </article>
             ))}
           </div>
         </div>
@@ -243,12 +275,12 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       {/* The hinge (top-left corner of each card) sits right of centre, near the bottom. Cards are 470×310 in the
           design (32.6vw wide); they stand up as portrait cards and fan out to the right. On short screens the card
           size is limited by the section height, so the back card never runs off the top. */}
-           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[45%] lg:inset-y-0 lg:left-[52vw] lg:h-auto">
+      <div className="hidden pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[45%] lg:block lg:inset-y-0 lg:left-[calc(var(--u)*52)] lg:h-auto">
         {list.map((item, index) => (
           <div
             key={index}
             data-stack-card
-                        className="absolute top-[64%] left-[20vw] aspect-[47/31] w-[min(70vw,38svh)] will-change-transform lg:top-[82%] lg:left-[12vw] lg:w-[min(32.6vw,calc((100svh-var(--header-h))*0.68))]"
+            className="absolute top-[64%] left-[20vw] aspect-[47/31] w-[min(70vw,38svh)] will-change-transform lg:top-[82%] lg:left-[calc(var(--u)*12)] lg:w-[min(calc(var(--u)*32.6),calc((100svh-var(--header-h))*0.68))]"
           >
             <div
               data-stack-spin
@@ -257,7 +289,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
               <MediaFrame
                 image={item.image}
                 label={item.title || `Stacked image ${index + 1}`}
-                className="h-full w-full rounded-xl lg:rounded-[1.4vw] shadow-xl"
+                className="h-full w-full rounded-xl lg:rounded-[calc(var(--u)*1.4)] shadow-xl"
                 tone={
                   index % 3 === 0 ? "dark" : index % 3 === 1 ? "warm" : "light"
                 }

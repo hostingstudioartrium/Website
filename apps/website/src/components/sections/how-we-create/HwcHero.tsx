@@ -24,14 +24,14 @@ export function HwcHero({ content }: Props) {
   const modelSrc = mediaUrl(content.model);
 
   return (
-    <section className="relative px-6 pt-28 pb-16 lg:h-[145vw] lg:p-0">
+    <section className="relative px-6 pt-28 pb-16 lg:h-[calc(var(--u)*145)] lg:p-0">
       <span
         aria-hidden="true"
-        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[70.8vw] lg:left-[4.65vw] lg:block lg:size-[42.85vw]"
+        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--u)*70.8)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--u)*42.85)]"
       />
 
       <div
-        className="relative h-[70vh] lg:absolute lg:top-[6.04vw] lg:left-[18.89vw] lg:h-[93.33vw] lg:w-[62.22vw]"
+        className="relative h-[70vh] lg:absolute lg:top-[calc(var(--u)*6.04)] lg:left-[calc(var(--u)*18.89)] lg:h-[calc(var(--u)*93.33)] lg:w-[calc(var(--u)*62.22)]"
         style={modelSrc ? FADE_EDGES : undefined}
       >
         {modelSrc ? (
@@ -50,7 +50,7 @@ export function HwcHero({ content }: Props) {
         )}
       </div>
 
-      <ul className="font-body mt-10 space-y-2 text-sm tracking-[0.12em] uppercase lg:absolute lg:top-[17.6vw] lg:left-[4.44vw] lg:mt-0 lg:space-y-0 lg:text-[1.39vw] lg:leading-[2]">
+      <ul className="font-body mt-10 space-y-2 text-sm tracking-[0.12em] uppercase lg:absolute lg:top-[calc(var(--u)*17.6)] lg:left-[calc(var(--u)*4.44)] lg:mt-0 lg:space-y-0 lg:text-[calc(var(--u)*1.39)] lg:leading-[2]">
         {content.themes.map((theme, index) => (
           <li key={index}>
             <Rise delay={index * 0.08}>{theme.label}</Rise>
@@ -58,21 +58,21 @@ export function HwcHero({ content }: Props) {
         ))}
       </ul>
 
-      <div className="mt-10 lg:absolute lg:top-[42.6vw] lg:left-[4.65vw] lg:mt-0">
-        <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[13vw] lg:text-[2.78vw]">
+      <div className="mt-10 lg:absolute lg:top-[calc(var(--u)*42.6)] lg:left-[calc(var(--u)*4.65)] lg:mt-0">
+        <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[calc(var(--u)*13)] lg:text-[calc(var(--u)*2.78)]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={0.3 + index * 0.1}>
               {line}
             </Rise>
           ))}
         </h1>
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[1.67vw] lg:leading-[2]">
+        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*1.67)] lg:leading-[2]">
           <Rise delay={0.6}>{content.tagline}</Rise>
         </p>
       </div>
 
-      <div className="mt-10 border-l-2 border-[#aa4424] pl-6 lg:absolute lg:top-[38.9vw] lg:left-[87.36vw] lg:mt-0 lg:flex lg:h-[18.2vw] lg:items-center lg:pl-[2.08vw]">
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[1.67vw] lg:leading-[2]">
+      <div className="mt-10 border-l-2 border-[#aa4424] pl-6 lg:absolute lg:top-[calc(var(--u)*38.9)] lg:left-[calc(var(--u)*87.36)] lg:mt-0 lg:flex lg:h-[calc(var(--u)*18.2)] lg:items-center lg:pl-[calc(var(--u)*2.08)]">
+        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*1.67)] lg:leading-[2]">
           {content.tagline}
         </p>
       </div>
@@ -80,7 +80,7 @@ export function HwcHero({ content }: Props) {
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
         label="Selected spaces by Artrium Studio"
-        className="mt-16 aspect-[15/4] w-full lg:absolute lg:top-[110vw] lg:left-0 lg:mt-0"
+        className="mt-16 aspect-[15/4] w-full lg:absolute lg:top-[calc(var(--u)*110)] lg:left-0 lg:mt-0"
       />
     </section>
   );

@@ -1,10 +1,11 @@
 ﻿"use client";
 
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
+import { STACKED_QUERY } from "@/lib/layout";
 
 type Props = {
   title: string;
@@ -15,6 +16,15 @@ type Props = {
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+// The stacked layout (phones and portrait tablets) gets a still background instead of the scrubbed video.
+const PHONE_QUERY = STACKED_QUERY;
+
+function subscribeToPhone(onChange: () => void) {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 // Scroll-driven section, built with GSAP ScrollTrigger.
 // The section pins while you scroll through it. The title fades out, the video fades in, and the video's
 // playhead is scrubbed by the scroll position (scrub smooths it). When the timeline ends, the pin releases
@@ -23,6 +33,13 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // On the server (static export) and on phones this is true, so no video is rendered there.
+  const phone = useSyncExternalStore(
+    subscribeToPhone,
+    () => window.matchMedia(PHONE_QUERY).matches,
+    () => true,
+  );
 
   useGSAP(
     (_context, contextSafe) => {
@@ -66,7 +83,8 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
               trigger: section,
               // Pin just below the fixed header, so the title is never hidden behind it. The section is a full
               // screen tall, so the video always reaches the bottom edge (the extra header-height is cut off below).
-              start: () => `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
+              start: () =>
+                `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
               end: "+=300%",
               pin: true,
               scrub: 1.2,
@@ -76,40 +94,72 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
           });
 
           timeline
-            .fromTo(titleRef.current, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: "none" }, 0)
-            .fromTo(video, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, 0.15)
-            .to(playhead, { t: 1, duration: 0.8, ease: "none", onUpdate: seek }, 0.2);
+            .fromTo(
+              titleRef.current,
+              { opacity: 1 },
+              { opacity: 0, duration: 0.2, ease: "none" },
+              0,
+            )
+            .fromTo(
+              video,
+              { opacity: 0 },
+              { opacity: 1, duration: 0.15, ease: "none" },
+              0.15,
+            )
+            .to(
+              playhead,
+              { t: 1, duration: 0.8, ease: "none", onUpdate: seek },
+              0.2,
+            );
 
           return () => timeline.progress(1);
         },
         contextSafe,
       );
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [phone] },
   );
 
   return (
-    <section ref={sectionRef} className="relative flex h-lvh items-start justify-center overflow-hidden bg-black">
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        poster={posterSrc ?? undefined}
-        muted
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ opacity: 0 }}
-      />
+    <section
+      ref={sectionRef}
+      className="relative flex h-lvh items-start justify-center overflow-hidden bg-black"
+    >
+      {phone ? (
+        posterSrc && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={posterSrc}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )
+      ) : (
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          poster={posterSrc ?? undefined}
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ opacity: 0 }}
+        />
+      )}
       {/* Figma: the title sits near the top (95px down), not centred. */}
-      <div ref={titleRef} className="relative z-10 px-6 pt-24 text-center text-white lg:pt-[6.6vw]">
-        <h2 className="font-playfair text-6xl leading-[0.8] tracking-[0.03em] uppercase whitespace-pre-line lg:text-[7vw] lg:leading-[0.73]">
+      <div
+        ref={titleRef}
+        className="relative z-10 px-6 pt-24 text-center text-white lg:pt-[calc(var(--u)*6.6)]"
+      >
+        <h2 className="font-playfair text-6xl leading-[0.8] tracking-[0.03em] uppercase whitespace-pre-line lg:text-[calc(var(--u)*7)] lg:leading-[0.73]">
           {title.replace(" ", "\n")}
         </h2>
-        <p className="font-didone mt-6 text-sm tracking-[0.4em] uppercase lg:mt-[3.1vw] lg:text-[1.45vw] lg:tracking-[0.47em]">{tagline}</p>
+        <p className="font-didone mt-6 text-sm tracking-[0.4em] uppercase lg:mt-[calc(var(--u)*3.1)] lg:text-[calc(var(--u)*1.45)] lg:tracking-[0.47em]">
+          {tagline}
+        </p>
       </div>
     </section>
   );
 }
-
-

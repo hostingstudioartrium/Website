@@ -84,39 +84,39 @@ export function TestimonialsCarousel({ content }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="overflow-hidden bg-white px-6 pt-8 pb-16 lg:px-0 lg:pt-[1vw] lg:pb-[3.2vw]"
+      className="overflow-hidden bg-white px-6 pt-8 pb-16 lg:px-0 lg:pt-[calc(var(--u)*1)] lg:pb-[calc(var(--u)*3.2)]"
     >
-      <h2 className="font-didone text-center text-3xl leading-none tracking-[0.19em] text-black uppercase lg:text-[3.33vw]">
+      <h2 className="font-didone text-center text-3xl leading-none tracking-[0.19em] text-black uppercase lg:text-[calc(var(--u)*3.33)]">
         <Rise>{content.heading}</Rise>
       </h2>
 
       <div ref={swapRef}>
         <div
           data-testimonial-image
-          className="mx-auto mt-8 w-full max-w-sm lg:mt-[2.57vw] lg:w-[32.4vw] lg:max-w-none"
+          className="mx-auto mt-8 w-full max-w-sm lg:mt-[calc(var(--u)*2.57)] lg:w-[calc(var(--u)*32.4)] lg:max-w-none"
         >
           <MediaFrame
             image={current.image ?? content.featureImage}
             label={current.title || "Testimonial"}
-            className="aspect-[2/3] w-full lg:aspect-auto lg:h-[48.5vw]"
+            className="aspect-[2/3] w-full lg:aspect-auto lg:h-[calc(var(--u)*48.5)]"
             tone="light"
           />
         </div>
 
-        <div className="relative mt-[-4rem] lg:mt-[-13.75vw] lg:h-[22vw]">
+        <div className="relative mt-[-4rem] lg:mt-[calc(var(--u)*-13.75)] lg:h-[calc(var(--u)*22)]">
           <ArrowButton
             label="Previous testimonial"
             onClick={() => go(-1)}
-            className="left-0 lg:left-[4.44vw]"
+            className="left-0 lg:left-[calc(var(--u)*4.44)]"
           >
-            <ArrowLeft className="size-4 lg:size-[1.3vw]" strokeWidth={2.5} />
+            <ArrowLeft className="size-4 lg:size-[calc(var(--u)*1.3)]" strokeWidth={2.5} />
           </ArrowButton>
           <ArrowButton
             label="Next testimonial"
             onClick={() => go(1)}
-            className="right-0 lg:right-[4.44vw]"
+            className="right-0 lg:right-[calc(var(--u)*4.44)]"
           >
-            <ArrowRight className="size-4 lg:size-[1.3vw]" strokeWidth={2.5} />
+            <ArrowRight className="size-4 lg:size-[calc(var(--u)*1.3)]" strokeWidth={2.5} />
           </ArrowButton>
 
           {prev && (
@@ -124,7 +124,7 @@ export function TestimonialsCarousel({ content }: Props) {
               quote={prev.quote}
               onClick={() => go(-1)}
               label="Show previous testimonial"
-              className="lg:left-[7.22vw]"
+              className="lg:left-[calc(var(--u)*7.22)]"
             />
           )}
           {next && (
@@ -132,20 +132,20 @@ export function TestimonialsCarousel({ content }: Props) {
               quote={next.quote}
               onClick={() => go(1)}
               label="Show next testimonial"
-              className="lg:right-[7.3vw]"
+              className="lg:right-[calc(var(--u)*7.3)]"
             />
           )}
 
           <div
             data-testimonial-card
-            className="relative z-10 mx-auto w-[88%] rounded-xl bg-paper px-6 pt-8 pb-12 text-center shadow-[0_0.6vw_1.4vw_rgba(29,27,26,0.18)] lg:h-[22vw] lg:w-[35.35vw] lg:rounded-[0.7vw] lg:px-0 lg:pt-[2.36vw] lg:pb-0"
+            className="relative z-10 mx-auto w-[88%] rounded-xl bg-paper px-6 pt-8 pb-12 text-center shadow-[0_0.6vw_1.4vw_rgba(29,27,26,0.18)] lg:h-[calc(var(--u)*22)] lg:w-[calc(var(--u)*35.35)] lg:rounded-[calc(var(--u)*0.7)] lg:px-0 lg:pt-[calc(var(--u)*2.36)] lg:pb-0"
           >
             {current.title && (
-              <p className="font-body text-xl leading-none tracking-[0.075em] text-black uppercase lg:text-[2.08vw]">
+              <p className="font-body text-xl leading-none tracking-[0.075em] text-black uppercase lg:text-[calc(var(--u)*2.08)]">
                 {current.title}
               </p>
             )}
-            <p className="font-body mx-auto mt-6 max-w-xs text-sm leading-[1.29] text-black lg:mt-[2.9vw] lg:w-[17.8vw] lg:max-w-none lg:text-[0.97vw]">
+            <p className="font-body mx-auto mt-6 max-w-xs text-sm leading-[1.29] text-black lg:mt-[calc(var(--u)*2.9)] lg:w-[calc(var(--u)*17.8)] lg:max-w-none lg:text-[calc(var(--u)*0.97)]">
               {current.quote}
             </p>
           </div>
@@ -201,7 +201,7 @@ function ArrowButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "absolute top-0 z-20 flex size-9 items-center justify-center rounded-full bg-terracotta text-white transition-colors hover:bg-ink lg:size-[2.2vw]",
+        "absolute top-0 z-20 flex size-9 items-center justify-center rounded-full bg-terracotta text-white transition-colors hover:bg-ink lg:size-[calc(var(--u)*2.2)]",
         className,
       )}
     >

@@ -17,8 +17,8 @@ export function WorkHero({ content }: Props) {
 
   return (
     // Figma (1440 frame): the photo is 1313×996, 62px from each side.
-    <section className="px-4 pt-28 lg:px-[4.3vw] lg:pt-36">
-      <div className="relative h-[32rem] overflow-hidden select-none lg:h-[69.2vw]">
+    <section className="px-4 pt-28 lg:px-[calc(var(--u)*4.3)] lg:pt-36">
+      <div className="relative h-[32rem] overflow-hidden select-none lg:h-[calc(var(--u)*69.2)]">
         {/* Bottom layer: the photo in colour, full width. */}
         <div className="absolute inset-0">
           <MediaFrame image={content.image} label="Interior by Artrium Studio" className="h-full w-full" tone="warm" />

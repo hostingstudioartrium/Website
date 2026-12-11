@@ -1,5 +1,10 @@
 ﻿@import "tailwindcss";
 
+/* Desktop layout (every lg: class): screens 1024px or wider AND wider than tall. Portrait screens, such as tablets held
+   upright, get the stacked phone layout, which fits them better. Keep the same rule in lib/layout.ts and the @media
+   blocks below. */
+@custom-variant lg (@media (width >= 64rem) and (orientation: landscape));
+
 /* ARTRIUM brand tokens, taken from the Marketing_website Figma file. */
 @theme {
   --color-cream: #f7f1ec;
@@ -22,12 +27,13 @@
 
 /* Height of the fixed header. Sections under it use it to offset their content or their pinned position. */
 :root {
+  --u: min(1vw, 1.6svh); /* one design unit: 1/14.4 of the 1440px 16:10 Figma frame */
   --header-h: 3.2rem;
 }
 
-@media (width >= 64rem) {
+@media (width >= 64rem) and (orientation: landscape) {
   :root {
-    --header-h: min(4.35vw, 82px);
+    --header-h: calc(var(--u)*4.35);
   }
 }
 
@@ -187,28 +193,29 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
   height: var(--h-desktop);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (orientation: landscape) {
   .bts-strip {
-    gap: 0.76vw;
+    gap: calc(var(--u)*0.76);
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (orientation: portrait) {
+  /* Two equal rows that fill the space below the heading, so the photos fit any phone or tablet shape. */
   .bts-strip {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    align-content: start;
+    grid-template-rows: 1fr 1fr;
     gap: 0.5rem;
     top: 34%;
     right: 1rem;
-    bottom: 0;
+    bottom: 1rem;
     left: 1rem;
   }
 
+  /* height: 100% (not auto): a button does not pass a stretched height on to the photo inside it. */
   .bts-photo {
     position: relative;
     flex: none;
-    height: auto;
-    aspect-ratio: 1 / 1;
+    height: 100%;
   }
 }

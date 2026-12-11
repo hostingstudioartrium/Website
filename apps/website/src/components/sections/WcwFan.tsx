@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown, type PinCallbacks } from "@/components/animations/playOnScrollDown";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -132,7 +133,7 @@ export function WcwFan({ heading, body, items }: Props) {
             trigger: section,
             start: "top top",
                         // Phones: a shorter pin, so one swipe carries the cards out. Desktop keeps the full length.
-            end: () => `+=${count * (window.innerWidth < 1024 ? 45 : 100)}%`,
+            end: () => `+=${count * (isStacked() ? 45 : 100)}%`,
             pin: true,
             invalidateOnRefresh: true,
             onRefresh: (self) => {
@@ -164,14 +165,14 @@ export function WcwFan({ heading, body, items }: Props) {
   return (
     <section
       ref={sectionRef}
-            className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[47.2vw] lg:min-h-0 lg:p-0"
+            className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 lg:block lg:h-[calc(var(--u)*47.2)] lg:min-h-0 lg:p-0"
     >
       {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
-      <div className="lg:absolute lg:top-[14.93vw] lg:left-[4.44vw] lg:w-[36vw]">
-        <h1 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[3.63vw]">
+      <div className="lg:absolute lg:top-[calc(var(--u)*14.93)] lg:left-[calc(var(--u)*4.44)] lg:w-[calc(var(--u)*36)]">
+        <h1 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[calc(var(--u)*3.63)]">
           {heading}
         </h1>
-        <p className="font-body mt-6 max-w-md text-sm leading-[1.5] tracking-[0.084em] text-[#161615] uppercase lg:mt-[2.6vw] lg:max-w-[33vw] lg:text-[1.06vw]">
+        <p className="font-body mt-6 max-w-md text-sm leading-[1.5] tracking-[0.084em] text-[#161615] uppercase lg:mt-[calc(var(--u)*2.6)] lg:max-w-[calc(var(--u)*33)] lg:text-[calc(var(--u)*1.06)]">
           {body}
         </p>
       </div>
@@ -182,14 +183,14 @@ export function WcwFan({ heading, body, items }: Props) {
           <div
             key={index}
             data-fan-card
-            className="absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:top-[9.72vw] lg:left-[44.2vw] lg:h-[31.25vw] lg:w-[25.3vw]"
+            className="absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:top-[calc(var(--u)*9.72)] lg:left-[calc(var(--u)*44.2)] lg:h-[calc(var(--u)*31.25)] lg:w-[calc(var(--u)*25.3)]"
             // The stacked state from the server, so the stack looks right before the script runs.
             style={staticStyle(index)}
           >
             <MediaFrame
               image={item.image}
               label={item.title || `Image ${index + 1}`}
-              className="h-full w-full rounded-xl shadow-xl lg:rounded-[0.7vw]"
+              className="h-full w-full rounded-xl shadow-xl lg:rounded-[calc(var(--u)*0.7)]"
               tone={index % 3 === 0 ? "warm" : index % 3 === 1 ? "dark" : "light"}
             />
           </div>

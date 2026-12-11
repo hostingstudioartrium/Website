@@ -101,13 +101,13 @@ export function SiteHeader({ content }: Props) {
       }}
     >
       {/* Three columns: logo, centred nav, button. The equal outer columns keep the nav centred on the page. */}
-      <div className="grid h-(--header-h) grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-[4.44vw]">
+      <div className="grid h-(--header-h) grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-[calc(var(--u)*4.44)]">
         <Link href="/" aria-label="ARTRIUM Studio home" className="justify-self-start" onClick={() => setMenuOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo} alt="ARTRIUM Studio" width={151} height={61} className="h-8 w-auto lg:h-[2.72vw]" />
+          <img src={logo} alt="ARTRIUM Studio" width={151} height={61} className="h-8 w-auto lg:h-[calc(var(--u)*2.72)]" />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-[2.78vw]">
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-[calc(var(--u)*2.78)]">
           {navItems.map((item) => {
             const active = normalise(pathname) === normalise(item.href);
             return (
@@ -118,8 +118,8 @@ export function SiteHeader({ content }: Props) {
                 className={
                   active
                     ? // Active: darker, bolder, wider tracking, with a short terracotta line centred below.
-                      "relative text-xs font-semibold tracking-[0.18em] text-[#4a4540] uppercase after:absolute after:-bottom-2 after:left-1/2 after:h-0.5 after:w-[76%] after:-translate-x-1/2 after:bg-rust lg:text-[1.04vw] lg:after:-bottom-[0.55vw] lg:after:h-[0.14vw]"
-                    : "text-xs tracking-[0.08em] text-[#7d7a76] uppercase transition-colors hover:text-terracotta lg:text-[1.04vw]"
+                      "relative text-xs font-semibold tracking-[0.18em] text-[#4a4540] uppercase after:absolute after:-bottom-2 after:left-1/2 after:h-0.5 after:w-[76%] after:-translate-x-1/2 after:bg-rust lg:text-[calc(var(--u)*1.04)] lg:after:-bottom-[calc(var(--u)*0.55)] lg:after:h-[calc(var(--u)*0.14)]"
+                    : "text-xs tracking-[0.08em] text-[#7d7a76] uppercase transition-colors hover:text-terracotta lg:text-[calc(var(--u)*1.04)]"
                 }
               >
                 {item.label}
@@ -132,7 +132,7 @@ export function SiteHeader({ content }: Props) {
           <Link
             href={content.ctaLink || "/contact/"}
             onClick={() => setMenuOpen(false)}
-                        className="hidden md:flex h-9 items-center rounded-full bg-umber px-4 text-[0.65rem] font-semibold tracking-[0.2em] text-white uppercase transition-colors hover:bg-ink lg:h-[2.2vw] lg:px-[1.08vw] lg:text-[0.83vw]"
+                        className="hidden md:flex h-9 items-center rounded-full bg-umber px-4 text-[0.65rem] font-semibold tracking-[0.2em] text-white uppercase transition-colors hover:bg-ink lg:h-[calc(var(--u)*2.2)] lg:px-[calc(var(--u)*1.08)] lg:text-[calc(var(--u)*0.83)]"
           >
             {content.ctaText}
           </Link>
