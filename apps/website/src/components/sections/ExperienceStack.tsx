@@ -200,7 +200,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
     // Exactly one screen tall below the header, so the whole section fits while it is pinned.
     <section
       ref={sectionRef}
-      className="relative flex min-h-[calc(100svh-var(--header-h))] items-start lg:items-center overflow-hidden bg-paper lg:h-[calc(100svh-var(--header-h))]"
+      className="relative flex min-h-[calc(100svh-var(--header-h))] items-start lg:items-center overflow-hidden bg-paper lg:[--u:min(1vw,2.1svh)] lg:h-[calc(100svh-var(--header-h))]"
     >
       {/* Figma (1440 frame, sizes in vw = px / 14.4): text block 65px from the left edge. */}
       <div className="relative z-10 w-full px-6 pt-8 pb-12 lg:w-1/2 lg:px-[calc(var(--u)*4.5)] lg:py-0">
