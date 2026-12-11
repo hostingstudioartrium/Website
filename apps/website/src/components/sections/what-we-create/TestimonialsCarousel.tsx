@@ -173,11 +173,11 @@ function SideCard({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "absolute top-[2.5vw] hidden h-[17.1vw] flex-col items-center justify-start w-[22.15vw] rounded-[0.7vw] border border-[#ba9e7e] bg-paper pt-[4.86vw] text-center shadow-[0_0.4vw_1vw_rgba(29,27,26,0.16)] transition-transform duration-500 hover:-translate-y-1 lg:flex",
+        "absolute top-[calc(var(--u)*2.5)] hidden h-[calc(var(--u)*17.1)] flex-col items-center justify-start w-[calc(var(--u)*22.15)] rounded-[calc(var(--u)*0.7)] border border-[#ba9e7e] bg-paper pt-[calc(var(--u)*4.86)] text-center shadow-[0_calc(var(--u)*0.4)_calc(var(--u)*1)_rgba(29,27,26,0.16)] transition-transform duration-500 hover:-translate-y-1 lg:flex",
         className,
       )}
     >
-      <span className="font-body mx-auto block w-[17.8vw] text-[0.97vw] leading-[1.29] text-black">
+      <span className="font-body mx-auto block w-[calc(var(--u)*17.8)] text-[calc(var(--u)*0.97)] leading-[1.29] text-black">
         {quote}
       </span>
     </button>

@@ -55,7 +55,7 @@ export function IdeasBecomePlaces({ content }: Props) {
         line="#f4e4df"
         background="#ffffff"
         base
-        className="pointer-events-none absolute top-[15.6vw] left-[33.4vw] hidden w-[32.6vw] lg:block"
+        className="pointer-events-none absolute top-[calc(var(--u)*15.6)] left-[calc(var(--u)*33.4)] hidden w-[calc(var(--u)*32.6)] lg:block"
       />
 
       <div className="relative space-y-16 lg:space-y-[calc(var(--u)*3.27)]">

@@ -208,7 +208,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
           line="#ece0d5"
           background="#f9f4f0"
           base
-          className="pointer-events-none absolute top-[-6.75vw] left-[28.9vw] hidden w-[41vw] lg:block"
+          className="pointer-events-none absolute top-[calc(var(--u)*-6.75)] left-[calc(var(--u)*28.9)] hidden w-[calc(var(--u)*41)] lg:block"
         />
 
         <div className="relative">

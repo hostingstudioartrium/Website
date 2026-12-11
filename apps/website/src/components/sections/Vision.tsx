@@ -16,7 +16,7 @@ export function Vision({ content }: Props) {
       <ArchMotif
         line="#f4e6e2"
         background="#ffffff"
-        className="pointer-events-none absolute top-[-7.15vw] left-[51.5vw] hidden w-[42.8vw] lg:block"
+        className="pointer-events-none absolute top-[calc(var(--u)*-7.15)] left-[calc(var(--u)*51.5)] hidden w-[calc(var(--u)*42.8)] lg:block"
       />
 
       <div className="relative lg:absolute lg:top-[calc(var(--u)*6.53)] lg:left-[calc(var(--u)*6.46)]">

@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import type { SectionData } from "@artrium/shared";
 
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -30,9 +31,10 @@ export function FeaturedTrio({ content }: Props) {
     const section = sectionRef.current;
     if (!section) return;
 
-    // Low-memory phones (Chrome reports 4 GB or less): skip the centre pop. It measures and sets every image each frame.
+    // Low-memory phones and tablets (Chrome reports 4 GB or less): skip the centre pop. It measures and sets every image
+    // each frame. Desktops always keep it: some browsers (Brave) report a low figure on purpose, to stop tracking.
     const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-    if (memory !== undefined && memory <= 4) return;
+    if (isStacked() && memory !== undefined && memory <= 4) return;
 
     const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-trio-card]"));
 
@@ -110,7 +112,7 @@ export function FeaturedTrio({ content }: Props) {
         <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden pt-16 pb-4 lg:py-[calc(var(--u)*8.85)]">
       <div className="trio-marquee-track">
         {[0, 1].map((copy) => (
-          <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw]">
+          <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw] lg:gap-[calc(var(--u)*8.8)] lg:pr-[calc(var(--u)*8.8)]">
             {items.map((item, index) => (
                                 <div key={index} data-trio-card className="relative aspect-[582/474] w-[84vw] shrink-0 will-change-transform lg:w-[calc(var(--u)*31.5)]">
                 <div data-trio-rise className="h-full w-full will-change-transform">

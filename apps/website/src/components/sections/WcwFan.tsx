@@ -196,7 +196,7 @@ export function WcwFan({ heading, body, items }: Props) {
           </div>
         ))}
         {/* Thin terracotta rule under the stack. */}
-        <div aria-hidden="true" className="absolute top-[43.1vw] left-[44.2vw] hidden h-px w-[52.25vw] bg-terracotta lg:block" />
+        <div aria-hidden="true" className="absolute top-[calc(var(--u)*43.1)] left-[calc(var(--u)*44.2)] hidden h-px w-[calc(var(--u)*52.25)] bg-terracotta lg:block" />
       </div>
     </section>
   );
