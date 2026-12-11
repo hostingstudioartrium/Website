@@ -119,7 +119,7 @@ export function CollageCta({ content, cardLogo }: Props) {
           page unit (71 units = 1024px on a 1440 screen) but never gets taller than the screen under the header, so the
           pinned collage always fits, on 16:9, 16:10, square screens and 4K alike. The logo starts 22% left of the box and
           the photos end 17% right of it (139% in all), so the box is also kept to the screen width / 1.39. */}
-      <div className="relative mx-auto aspect-[4/5] w-[min(100%,calc((100svh-var(--header-h)-5rem)*4/5))] max-w-5xl lg:aspect-[4/3] lg:w-[min(calc(var(--u)*71),calc((100svh-var(--header-h)-6rem)*4/3),calc((100vw-var(--u)*6)/1.39))] lg:max-w-none">
+      <div className="relative mx-auto aspect-[2/3] w-[min(100%,calc((100svh-var(--header-h)-5rem)*2/3))] max-w-5xl lg:aspect-[4/3] lg:w-[min(calc(var(--u)*71),calc((100svh-var(--header-h)-6rem)*4/3),calc((100vw-var(--u)*6)/1.39))] lg:max-w-none">
         {/* Double arch outline, at the back. It drops in first. */}
         <svg
           data-collage-arch
@@ -135,12 +135,12 @@ export function CollageCta({ content, cardLogo }: Props) {
 
         {/* The ARTRIUM logo, in five pieces that fly in one by one (see addLogoAssembly). On desktop it starts left
             of the box and is almost as wide. */}
-        <ArtriumBrokenLogo className="absolute top-[64%] left-0 w-[85%] lg:top-[52%] lg:-left-[22%] lg:w-[95%]" />
+        <ArtriumBrokenLogo className="absolute top-[64%] left-0 w-[95%] lg:top-[52%] lg:-left-[22%] lg:w-[95%]" />
 
         {/* Fan of cards, in front. On desktop it sits up and to the right, past the box's right edge, above "IUM" and
             right of the logo's arch, so the whole logo stays visible. The box itself scales with the screen, so one width
             fits every desktop screen without running off it. */}
-        <div className="absolute top-0 left-[31%] h-[60%] w-[67%] lg:top-0 lg:left-[62%] lg:h-[78%] lg:w-[55%]">
+        <div className="absolute top-0 left-0 h-[46%] w-full lg:top-0 lg:left-[62%] lg:h-[78%] lg:w-[55%]">
           {content.images.slice(0, places.length).map((item, index) => (
             <button
               key={index}
