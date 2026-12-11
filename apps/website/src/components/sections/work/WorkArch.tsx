@@ -11,11 +11,15 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP, Draggable, InertiaPlugin);
 
-type Props = { content: SectionData<"work.arch"> };
+type Props = {
+  content: SectionData<"work.arch">;
+  /** The header logo, shown in the dome while no picture is popped out. */
+  logo: string;
+};
 
 // Distance from the wheel's centre to each card's centre, in % of the wheel's width (cqw). The wheel is as wide as
 // the stage and its centre sits on the stage's bottom edge, so the cards stand in a round half circle.
-const RADIUS = "40cqw";
+const RADIUS = "38cqw";
 // How long a popped-out picture stays before it goes back and the wheel turns on.
 const SHOW_MS = 3000;
 // Fewest places on the wheel. Each card gets one place, so more cards in the admin make the wheel denser. With fewer
@@ -35,7 +39,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 // - Click an empty part of the wheel: the picture goes back and the wheel turns on.
 // - Grab and flick the wheel: it spins with momentum and stops with a card exactly at the top.
 // - With no picture popped out, the dome shows only the logo.
-export function WorkArch({ content }: Props) {
+export function WorkArch({ content, logo }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -191,12 +195,13 @@ export function WorkArch({ content }: Props) {
     // pb-0: the orange statement band that follows sits directly under the dome.
     <section ref={sectionRef} className="overflow-hidden pt-16 pb-0">
       {/* The stage: the top half of the wheel. It clips only top and bottom, so cards run out to the screen edges.
-          max-w keeps it at most about 95% of the screen tall. */}
-      <div className="@container relative mx-auto aspect-[25/14] w-full max-w-[min(110rem,170svh)] [overflow:visible_clip]">
+          Desktop: 25:14, and never taller than the screen under the header (max-w = that height x 25/14), so the
+          dome and its text are always on screen. Phones: square, taller, for a bigger wheel and the popped picture with its tag. */}
+      <div className="@container relative mx-auto aspect-square w-full [overflow:visible_clip] lg:aspect-[25/14] lg:max-w-[min(110rem,calc((100svh-var(--header-h)-4rem)*25/14))]">
         {/* The wheel: a square as wide as the stage, its centre on the stage's bottom edge (the stage is 56cqw tall,
             the wheel's centre 50cqw below its top, so top = 6cqw). GSAP turns it; Draggable lets the visitor spin it
             by hand or click a card. */}
-        <div ref={wheelRef} className="@container absolute top-[6cqw] left-0 aspect-square w-full cursor-grab active:cursor-grabbing">
+        <div ref={wheelRef} className="@container absolute top-[25cqw] left-[-25%] aspect-square w-[150%] cursor-grab active:cursor-grabbing lg:top-[6cqw] lg:left-0 lg:w-full">
           {slots.map((card, index) => (
             <div
               key={index}
@@ -205,7 +210,7 @@ export function WorkArch({ content }: Props) {
                 cardRefs.current[index] = element;
               }}
               className={cn(
-                "absolute top-1/2 left-1/2 aspect-[3/4] w-[22cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
+                "absolute top-1/2 left-1/2 aspect-[3/4] w-[25cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
                 "transition-opacity duration-300",
                 // The popped card's slot empties, so it does not show behind the pop-out.
                 index === shown && "opacity-0",
@@ -225,7 +230,7 @@ export function WorkArch({ content }: Props) {
 
         {/* The cream dome: a half circle on the stage's bottom edge, with the same centre as the wheel, covering the
             cards' inner ends. It does not turn, and lets clicks through to the wheel. */}
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[29cqw] w-[58cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[12cqw] pt-[5cqw] text-center">
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[43.5cqw] w-[87cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[16cqw] pt-[9cqw] text-center lg:h-[29cqw] lg:w-[58cqw] lg:px-[12cqw] lg:pt-[8.5cqw]">
           {/* The section's heading and text, and a popped-out card's text, share one spot (same grid cell) and
               cross-fade: the heading while nothing is popped out, the card's text while a picture is out. */}
           <div className="grid w-full place-items-center">
@@ -233,20 +238,18 @@ export function WorkArch({ content }: Props) {
               aria-hidden={featured ? true : undefined}
               className={cn("[grid-area:1/1] transition-opacity duration-300", featured ? "opacity-0" : "opacity-100")}
             >
-              <h2 className="text-[clamp(0.7rem,2.8cqw,3rem)] leading-[1.15] font-semibold tracking-[0.06em] uppercase">
-                {content.heading}
+              {/* The ARTRIUM logo from the header. The section's heading stays as its text for screen readers. */}
+              <h2>
+                <span className="sr-only">{content.heading}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt="ARTRIUM Studio" className="mx-auto h-auto w-[40cqw] lg:w-[24cqw]" />
               </h2>
-              {content.body && (
-                <p className="mt-[2cqw] hidden text-[clamp(0.75rem,1.35cqw,1.4rem)] md:block leading-relaxed tracking-[0.1em] uppercase">
-                  {content.body}
-                </p>
-              )}
             </div>
 
             {/* aria-live: screen readers announce the card's text when it appears. */}
             <div
               aria-live="polite"
-              className={cn("[grid-area:1/1] transition-opacity duration-300", featured ? "opacity-100" : "opacity-0")}
+              className={cn("[grid-area:1/1] hidden transition-opacity duration-300 lg:block", featured ? "opacity-100" : "opacity-0")}
             >
               {featured && (
                 <>
@@ -262,17 +265,33 @@ export function WorkArch({ content }: Props) {
           </div>
         </div>
 
-        {/* The pop-out at the top centre, above the dome: upright, a little larger than the cards. Centred with
-            `left`, not a translate class, because GSAP's x/y would cancel a translate class. key={shown} rebuilds
-            it for each card. */}
+        {/* The pop-out at the top centre, above the dome: upright and bigger than the cards. Centred with `left`,
+            not a translate class, because GSAP's x/y would cancel a translate class. key={shown} rebuilds it for each
+            card. Phones: 46% of the stage wide, with a tag under the picture that carries its title and text. */}
         {featured && (
           <div
             key={shown}
             ref={popRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-[calc(50%-11.5cqw)] z-20 aspect-[3/4] w-[23cqw] overflow-hidden rounded-[0.4cqw] shadow-2xl"
+            className="pointer-events-none absolute top-0 left-[calc(50%-23cqw)] z-20 w-[46cqw] lg:left-[calc(50%-13cqw)] lg:w-[26cqw]"
           >
-            <MediaFrame image={featured.image} label="" tone="warm" className="h-full w-full rounded-none" />
+            <div className="aspect-[3/4] overflow-hidden rounded-[1.5cqw] shadow-2xl lg:rounded-[0.4cqw]">
+              <MediaFrame image={featured.image} label="" tone="warm" className="h-full w-full rounded-none" />
+            </div>
+            {/* The tag: tied to the picture by a short string, like a label on a gift. Phones only. */}
+            <div className="flex flex-col items-center lg:hidden">
+              <span aria-hidden="true" className="h-[3cqw] w-px bg-terracotta" />
+              <div className="relative w-[92%] rounded-[1.5cqw] border border-terracotta/30 bg-cream px-[3.5cqw] pt-[3.5cqw] pb-[3cqw] text-center shadow-lg">
+                {/* The tag's hole, where the string is tied. */}
+                <span aria-hidden="true" className="absolute top-[1.2cqw] left-1/2 size-[1.6cqw] -translate-x-1/2 rounded-full border border-terracotta/60" />
+                <p className="text-[3.4cqw] leading-tight font-semibold tracking-[0.06em] uppercase">{featured.title}</p>
+                {featured.description && (
+                  <p className="mt-[1.5cqw] line-clamp-3 text-[2.8cqw] leading-snug tracking-[0.04em] text-ink/75">
+                    {featured.description}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

@@ -19,12 +19,14 @@ export default async function WorkPage() {
   // Back of an opened photo: its own logo if uploaded, else the header logo, else the built-in one.
   const header = section(footer, "global.header");
   const cardLogo = mediaUrl(header.cardLogo) ?? mediaUrl(header.logo) ?? "/brand/artrium-logo.png";
+  // The logo uploaded for the header (Global → Header in the admin), shown in the arch's dome.
+  const headerLogo = mediaUrl(header.logo) ?? "/brand/artrium-logo.png";
 
   return (
     <main className="flex-1">
       <WorkHero content={section(sections, "work.hero")} />
       <WorkGallery projects={projects} cardLogo={cardLogo} />
-      <WorkArch content={section(sections, "work.arch")} />
+      <WorkArch content={section(sections, "work.arch")} logo={headerLogo} />
       <StatementBand title={statement.title} subtitle={statement.subtitle} />
       <SiteFooter content={section(footer, "global.footer")} settings={settings} />
     </main>
