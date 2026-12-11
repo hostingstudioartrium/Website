@@ -41,9 +41,9 @@ function ProjectCard({ project, index, className, duplicate, animate }: CardProp
     // The second copy in the rolling column exists only for the loop, so screen readers skip it.
     <article className={className} aria-hidden={duplicate || undefined}>
       {animate ? <RiseImage delay={lag}>{image}</RiseImage> : image}
-      <p className="mt-3 text-[0.5rem] tracking-[0.2em] text-muted uppercase">{rise(project.date, 0.4)}</p>
-      <h3 className="mt-1 text-sm font-semibold">{rise(project.title, 0.48)}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{rise(project.caption, 0.56)}</p>
+      <p className="mt-3 text-[0.5rem] tracking-[0.2em] text-muted uppercase lg:mt-[calc(var(--u)*0.83)] lg:text-[calc(var(--u)*0.56)]">{rise(project.date, 0.4)}</p>
+      <h3 className="mt-1 text-sm font-semibold lg:mt-[calc(var(--u)*0.28)] lg:text-[calc(var(--u)*0.97)]">{rise(project.title, 0.48)}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted lg:mt-[calc(var(--u)*0.28)] lg:text-[calc(var(--u)*0.97)]">{rise(project.caption, 0.56)}</p>
     </article>
   );
 }
@@ -53,16 +53,18 @@ export function Gallery({ content }: Props) {
   const rolling = content.projects.slice(FIXED_COUNT);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      <h2 className="font-display text-4xl tracking-wide lg:text-5xl">
+    // On desktop every size is in the page unit (1440px screen = the old pixel sizes), and the unit is the screen width,
+    // so the gallery grows with the screen instead of stopping at 1280px.
+    <section className="mx-auto max-w-7xl px-6 py-16 lg:max-w-[calc(var(--u)*88.9)] lg:px-[calc(var(--u)*2.78)] lg:py-[calc(var(--u)*4.44)] lg:[--u:1vw]">
+      <h2 className="font-display text-4xl tracking-wide lg:text-[calc(var(--u)*3.33)]">
         <Rise>{content.heading}</Rise>
       </h2>
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink/80">
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-ink/80 lg:mt-[calc(var(--u)*1.67)] lg:max-w-[calc(var(--u)*53.3)] lg:text-[calc(var(--u)*0.97)]">
         <Rise delay={0.2}>{content.intro}</Rise>
       </p>
 
-      <div className="mt-16 grid gap-8 lg:grid-cols-3">
-        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:col-span-2">
+      <div className="mt-16 grid gap-8 lg:mt-[calc(var(--u)*4.44)] lg:grid-cols-3 lg:gap-[calc(var(--u)*2.22)]">
+        <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:col-span-2 lg:gap-x-[calc(var(--u)*2.22)] lg:gap-y-[calc(var(--u)*3.89)]">
           {fixed.map((project, index) => (
             <ProjectCard key={index} project={project} index={index} animate />
           ))}

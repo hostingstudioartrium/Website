@@ -3,7 +3,7 @@
 /* Desktop layout (every lg: class): screens 1024px or wider AND wider than tall. Portrait screens, such as tablets held
    upright, get the stacked phone layout, which fits them better. Keep the same rule in lib/layout.ts and the @media
    blocks below. */
-@custom-variant lg (@media (width >= 64rem) and (orientation: landscape));
+@custom-variant lg (@media (width >= 64rem) and (min-aspect-ratio: 1/1));
 
 /* ARTRIUM brand tokens, taken from the Marketing_website Figma file. */
 @theme {
@@ -31,7 +31,7 @@
   --header-h: 3.2rem;
 }
 
-@media (width >= 64rem) and (orientation: landscape) {
+@media (width >= 64rem) and (min-aspect-ratio: 1/1) {
   :root {
     --header-h: calc(var(--u)*4.35);
   }
@@ -214,7 +214,7 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
   height: var(--h-desktop);
 }
 
-@media (min-width: 1024px) and (orientation: landscape) {
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
   .bts-strip {
     gap: calc(var(--u)*0.76);
   }
@@ -224,7 +224,7 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
    and thin, so they become an uneven 2 x 2 collage across the width, under a centred heading. Each photo has its own
    size and sits a little higher or lower in its cell, and the right column sits higher than the left. (Plain CSS
    outside Tailwind's layers wins over the heading's lg: classes.) */
-@media (min-width: 1024px) and (orientation: landscape) and (max-aspect-ratio: 3/2) {
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
   .bts-heading {
     left: calc(var(--u)*4.8);
     right: calc(var(--u)*4.8);
@@ -276,7 +276,7 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
   }
 }
 
-@media (max-width: 1023px), (orientation: portrait) {
+@media (max-width: 1023px), (max-aspect-ratio: 999/1000) {
   /* Two equal rows that fill the space below the heading, so the photos fit any phone or tablet shape. */
   .bts-strip {
     display: grid;

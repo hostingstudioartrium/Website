@@ -114,9 +114,12 @@ export function CollageCta({ content, cardLogo }: Props) {
   );
 
   return (
-    <section ref={sectionRef} data-ready="true" className="group/collage mx-auto max-w-7xl px-6 py-16 lg:px-10">
-      {/* One box with the Figma proportions. Everything inside is placed in % of it. */}
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-5xl">
+    <section ref={sectionRef} data-ready="true" className="group/collage mx-auto max-w-7xl px-6 py-16 lg:max-w-none lg:px-10 lg:pt-[var(--header-h)]">
+      {/* One box with the Figma proportions. Everything inside is placed in % of it. On desktop the box grows with the
+          page unit (71 units = 1024px on a 1440 screen) but never gets taller than the screen under the header, so the
+          pinned collage always fits, on 16:9, 16:10, square screens and 4K alike. The logo starts 22% left of the box and
+          the photos end 17% right of it (139% in all), so the box is also kept to the screen width / 1.39. */}
+      <div className="relative mx-auto aspect-[4/5] w-full max-w-5xl md:aspect-[4/3] lg:w-[min(calc(var(--u)*71),calc((100svh-var(--header-h)-6rem)*4/3),calc((100vw-var(--u)*6)/1.39))] lg:max-w-none">
         {/* Double arch outline, at the back. It drops in first. */}
         <svg
           data-collage-arch
@@ -132,12 +135,12 @@ export function CollageCta({ content, cardLogo }: Props) {
 
         {/* The ARTRIUM logo, in five pieces that fly in one by one (see addLogoAssembly). On desktop it starts left
             of the box and is almost as wide. */}
-        <ArtriumBrokenLogo className="absolute top-[52%] left-0 w-[85%] lg:-left-[22%] lg:w-[95%]" />
+        <ArtriumBrokenLogo className="absolute top-[62%] left-0 w-[85%] md:top-[52%] lg:-left-[22%] lg:w-[95%]" />
 
         {/* Fan of cards, in front. On desktop it sits up and to the right, past the box's right edge, above "IUM" and
-            right of the logo's arch, so the whole logo stays visible. Narrower below 1536px wide, so it never runs
-            off the screen. */}
-        <div className="absolute top-[4%] left-[31%] h-[90%] w-[67%] lg:top-0 lg:left-[62%] lg:h-[78%] lg:w-[55%] 2xl:w-[68%]">
+            right of the logo's arch, so the whole logo stays visible. The box itself scales with the screen, so one width
+            fits every desktop screen without running off it. */}
+        <div className="absolute top-[4%] left-[31%] h-[90%] w-[67%] lg:top-0 lg:left-[62%] lg:h-[78%] lg:w-[55%]">
           {content.images.slice(0, places.length).map((item, index) => (
             <button
               key={index}
