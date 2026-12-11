@@ -144,6 +144,23 @@ footer {
   .gallery-roll-track { animation: none; position: static; }
 }
 
+/* How We Create hero, phones: the strip photos drift sideways without stopping. The track holds the photos twice, so
+   moving it by half its width lands exactly where it started and the loop has no jump. */
+@keyframes hwc-strip-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.hwc-strip-track {
+  animation: hwc-strip-roll 40s linear infinite;
+}
+
+/* Reduced motion: no drifting; the row scrolls by hand instead. */
+@media (prefers-reduced-motion: reduce) {
+  .hwc-strip { overflow-x: auto; }
+  .hwc-strip-track { animation: none; }
+}
+
 @keyframes work-roll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }

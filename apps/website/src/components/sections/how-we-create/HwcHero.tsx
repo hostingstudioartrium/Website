@@ -27,14 +27,14 @@ export function HwcHero({ content }: Props) {
   const modelSrc = mediaUrl(content.model);
 
   return (
-    <section className="relative px-6 pt-28 pb-16 lg:h-[calc(var(--uy)*145)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
+    <section className="relative px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:h-[calc(var(--uy)*145)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
       <span
         aria-hidden="true"
         className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*70.8)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--uy)*42.85)]"
       />
 
       <div
-        className="relative h-[min(70vh,115vw)] lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*18.89)] lg:h-[calc(var(--uy)*93.33)] lg:w-[calc(var(--u)*62.22)]"
+        className="relative h-[min(60vh,85vw)] lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*18.89)] lg:h-[calc(var(--uy)*93.33)] lg:w-[calc(var(--u)*62.22)]"
         style={modelSrc ? FADE_EDGES : undefined}
       >
         {modelSrc ? (
@@ -53,7 +53,7 @@ export function HwcHero({ content }: Props) {
         )}
       </div>
 
-      <ul className="font-body mt-10 space-y-2 text-sm tracking-[0.12em] uppercase lg:absolute lg:top-[calc(var(--uy)*17.6)] lg:left-[calc(var(--u)*4.44)] lg:mt-0 lg:space-y-0 lg:text-[calc(var(--u)*1.39)] lg:leading-[2]">
+      <ul className="font-body mt-6 flex flex-wrap gap-x-4 gap-y-1 text-xs tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:block lg:text-ink ...">
         {content.themes.map((theme, index) => (
           <li key={index}>
             <Rise delay={index * 0.08}>{theme.label}</Rise>
@@ -69,12 +69,12 @@ export function HwcHero({ content }: Props) {
             </Rise>
           ))}
         </h1>
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*1.67)] lg:leading-[2]">
+        <p className="font-body mt-1 text-base tracking-[0.12em] uppercase lg:mt-0 lg:w-min lg:text-[calc(var(--u)*1.67)] lg:leading-[2]">
           <Rise delay={0.6}>{content.tagline}</Rise>
         </p>
       </div>
 
-      <div className="mt-10 border-l-2 border-[#aa4424] pl-6 lg:absolute lg:top-[calc(var(--uy)*38.9)] lg:left-[calc(var(--u)*87.36)] lg:mt-0 lg:flex lg:h-[calc(var(--uy)*18.2)] lg:items-center lg:pl-[calc(var(--u)*2.08)]">
+      <div className="hidden border-l-2 border-[#aa4424] pl-6 lg:absolute lg:top-[calc(var(--uy)*38.9)] lg:left-[calc(var(--u)*87.36)] lg:mt-0 lg:flex lg:h-[calc(var(--uy)*18.2)] lg:items-center lg:pl-[calc(var(--u)*2.08)]">
         <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*1.67)] lg:leading-[2]">
           {content.tagline}
         </p>
@@ -83,8 +83,24 @@ export function HwcHero({ content }: Props) {
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
         label="Selected spaces by Artrium Studio"
-        className="mt-16 aspect-[15/4] w-full lg:absolute lg:top-[calc(var(--uy)*110)] lg:left-0 lg:mt-0"
+        className="hidden aspect-[15/4] w-full lg:absolute lg:top-[calc(var(--uy)*110)] lg:left-0 lg:block"
       />
+      {/* Phones and upright tablets: big 2:3 photos that keep drifting sideways (hwc-strip in globals.css).
+          The list is drawn twice so the loop never shows a gap; screen readers skip the second copy. */}
+      <div className="hwc-strip -mx-6 mt-10 overflow-hidden lg:hidden">
+        <div className="hwc-strip-track flex w-max">
+          {[...content.strip, ...content.strip].map((item, index) => (
+            <div key={index} className="shrink-0 pr-3" aria-hidden={index >= content.strip.length || undefined}>
+              <MediaFrame
+                image={item.image}
+                label={item.label || `Selected space ${(index % content.strip.length) + 1}`}
+                className="aspect-[2/3] w-[80vw] rounded-xl md:w-[45vw]"
+                tone={index % 2 === 0 ? "warm" : "light"}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
