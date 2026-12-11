@@ -1,11 +1,11 @@
 ﻿"use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
-import { STACKED_QUERY } from "@/lib/layout";
+import { isStacked } from "@/lib/layout";
 
 type Props = {
   title: string;
@@ -16,15 +16,6 @@ type Props = {
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// The stacked layout (phones and portrait tablets) gets a still background instead of the scrubbed video.
-const PHONE_QUERY = STACKED_QUERY;
-
-function subscribeToPhone(onChange: () => void) {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 // Scroll-driven section, built with GSAP ScrollTrigger.
 // The section pins while you scroll through it. The title fades out, the video fades in, and the video's
 // playhead is scrubbed by the scroll position (scrub smooths it). When the timeline ends, the pin releases
@@ -34,18 +25,15 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
   const titleRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // On the server (static export) and on phones this is true, so no video is rendered there.
-  const phone = useSyncExternalStore(
-    subscribeToPhone,
-    () => window.matchMedia(PHONE_QUERY).matches,
-    () => true,
-  );
-
   useGSAP(
     (_context, contextSafe) => {
       const video = videoRef.current;
       const section = sectionRef.current;
       if (!video || !section) return;
+
+      // The stacked layout (phones and portrait tablets) shows the still background: the video stays hidden by CSS and,
+      // with preload="none", is never downloaded there.
+      if (isStacked()) return;
 
       // Reduced motion: no pinning or scrubbing. The poster frame and the title stay in place.
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -68,6 +56,9 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
         seek();
         ScrollTrigger.refresh();
       });
+      // Desktop only: start loading the video now (it is preload="none" in the page, so phones skip it).
+      video.preload = "metadata";
+      video.load();
 
       // Animates on the way down only (see playOnScrollDown): scrolling back up passes the section on its last frame.
       playOnScrollDown(
@@ -117,7 +108,7 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
         contextSafe,
       );
     },
-    { scope: sectionRef, dependencies: [phone] },
+    { scope: sectionRef },
   );
 
   return (
@@ -125,29 +116,29 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
       ref={sectionRef}
       className="relative flex h-lvh items-start justify-center overflow-hidden bg-black"
     >
-      {phone ? (
-        posterSrc && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={posterSrc}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )
-      ) : (
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          poster={posterSrc ?? undefined}
-          muted
-          playsInline
-          preload="metadata"
+      {/* Always in the page, so the pinned scroll is built once, in page order, when the page loads. Phones and
+          portrait tablets see the still image instead (lg:hidden / hidden lg:block). */}
+      {posterSrc && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={posterSrc}
+          alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ opacity: 0 }}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover lg:hidden"
         />
       )}
+      <video
+        ref={videoRef}
+        src={videoSrc}
+        poster={posterSrc ?? undefined}
+        muted
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        className="absolute inset-0 hidden h-full w-full object-cover lg:block"
+        style={{ opacity: 0 }}
+      />
       {/* Figma: the title sits near the top (95px down), not centred. */}
       <div
         ref={titleRef}

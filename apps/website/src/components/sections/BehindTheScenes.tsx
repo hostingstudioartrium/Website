@@ -95,10 +95,11 @@ export function BehindTheScenes({ content, cardLogo }: Props) {
     },
     { scope: sectionRef },
   );
+  // The section is exactly one screen tall below the header on every screen, so it fills the screen while pinned.
   return (
-    <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white lg:h-[min(calc(var(--u)*49.4),calc(100svh-var(--header-h)))]">
+    <section ref={sectionRef} className="relative h-[calc(100svh-var(--header-h))] overflow-hidden bg-terracotta text-white">
       {/* Heading: centred on phones, right-aligned in the top-right corner on desktop (69px from the right edge and 34px from the top). */}
-      <div className="absolute inset-x-6 top-24 z-10 text-center lg:inset-x-auto lg:top-[calc(var(--u)*2.36)] lg:right-[calc(var(--u)*4.8)] lg:w-[calc(var(--u)*47.3)] lg:text-right">
+      <div className="bts-heading absolute inset-x-6 top-24 z-10 text-center lg:inset-x-auto lg:top-[calc(var(--u)*2.36)] lg:right-[calc(var(--u)*4.8)] lg:w-[calc(var(--u)*47.3)] lg:text-right">
         <h2 className="font-didone text-3xl leading-[1.17] tracking-[0.03em] uppercase lg:text-[calc(var(--u)*2.5)]">
           <Rise>{content.heading}</Rise>
         </h2>

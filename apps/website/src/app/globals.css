@@ -199,6 +199,62 @@ html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
   }
 }
 
+/* Desktop screens no wider than 3:2 (squarer monitors, landscape tablets): the staircase would make the photos tall
+   and thin, so they become an uneven 2 x 2 collage across the width, under a centred heading. Each photo has its own
+   size and sits a little higher or lower in its cell, and the right column sits higher than the left. (Plain CSS
+   outside Tailwind's layers wins over the heading's lg: classes.) */
+@media (min-width: 1024px) and (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  .bts-heading {
+    left: calc(var(--u)*4.8);
+    right: calc(var(--u)*4.8);
+    width: auto;
+    text-align: center;
+  }
+
+  .bts-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    column-gap: calc(var(--u)*2);
+    row-gap: calc(var(--u)*2.5);
+    top: calc(var(--u)*12);
+    right: calc(var(--u)*4.8);
+    bottom: calc(9.1% + var(--u)*1.5);
+    left: calc(var(--u)*4.8);
+  }
+
+  .bts-photo {
+    flex: none;
+  }
+  /* Top left: full width, a little lower. */
+  .bts-photo:nth-child(4n + 1) {
+    width: 100%;
+    height: 90%;
+    align-self: end;
+  }
+  /* Top right: slightly narrower, the highest, full height. */
+  .bts-photo:nth-child(4n + 2) {
+    width: 94%;
+    height: 100%;
+    align-self: start;
+    justify-self: start;
+  }
+  /* Bottom left: shorter, pushed down. */
+  .bts-photo:nth-child(4n + 3) {
+    width: 97%;
+    height: 80%;
+    align-self: end;
+    justify-self: end;
+  }
+  /* Bottom right: the narrowest, higher than its neighbour. */
+  .bts-photo:nth-child(4n + 4) {
+    width: 84%;
+    height: 88%;
+    align-self: start;
+    justify-self: start;
+  }
+}
+
 @media (max-width: 1023px), (orientation: portrait) {
   /* Two equal rows that fill the space below the heading, so the photos fit any phone or tablet shape. */
   .bts-strip {

@@ -4,17 +4,18 @@ import { mediaUrl } from "@/lib/media";
 
 type Props = { content: SectionData<"home.hero"> };
 
-// Figma (1440 frame, sizes in vw = px / 14.4): the hero is 585px tall below the header. The headline starts 154px
-// from the top, and the client logos run along the bottom 82px over the image.
+// The hero fills the screen below the header on every screen (min-h, so very short screens can still fit the text).
+// The headline is centred in the space above the client logos, which run along the bottom over the image.
 export function Hero({ content }: Props) {
   return (
     <section className="pt-(--header-h)">
-      <div className="relative flex min-h-[70vh] flex-col items-center overflow-hidden bg-ink px-6 text-center text-white lg:h-[calc(var(--u)*40.6)] lg:min-h-0">
+      <div className="relative flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center overflow-hidden bg-ink px-6 text-center text-white">
         <div className="absolute inset-0 opacity-40">
           <MediaFrame image={content.backgroundImage} video={content.backgroundVideo} label="Hero background" className="h-full w-full" tone="dark" />
         </div>
 
-        <div className="relative z-10 pt-28 pb-32 lg:pt-[calc(var(--u)*10.4)] lg:pb-0">
+        {/* Bottom padding = the logo strip's height, so the headline is centred in the space above it. */}
+        <div className="relative z-10 pt-12 pb-[calc(82px+3rem)] lg:pt-[calc(var(--u)*3)] lg:pb-[calc(var(--u)*8.7)]">
           {/* max-w makes "Where imagination / finds its form" break where the design does, even without a typed line break. */}
           <h1 className="font-didone mx-auto text-5xl leading-[0.9] tracking-[0.02em] uppercase whitespace-pre-line sm:text-7xl lg:max-w-[calc(var(--u)*75)] lg:text-[calc(var(--u)*6.95)]">
             {content.headline}
