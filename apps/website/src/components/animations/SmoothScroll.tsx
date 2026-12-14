@@ -24,7 +24,7 @@ export function SmoothScroll() {
   }, [pathname]);
 
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.1, autoRaf: false });
+    const lenis = new Lenis({ lerp: 0.1, autoRaf: false, wheelMultiplier: 1.4 }); // 1.4: each wheel turn moves further
     setLenis(lenis);
 
     lenis.on("scroll", ScrollTrigger.update);

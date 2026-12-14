@@ -12,16 +12,21 @@ type MediaFrameProps = {
   /** Size and shape of the frame, e.g. "aspect-[4/3]" or "h-full w-full". */
   className?: string;
   tone?: "dark" | "light" | "warm";
+  /** On phones, show the still image instead of the video when both are set (videos can lag on weaker phones). */
+  preferImageOnPhones?: boolean;
 };
 
 /** Shows a CMS image or video, or a placeholder when none has been uploaded. */
-export function MediaFrame({ image, video, label, className, tone = "light" }: MediaFrameProps) {
+export function MediaFrame({ image, video, label, className, tone = "light", preferImageOnPhones = false }: MediaFrameProps) {
   const videoSrc = mediaUrl(video);
   const imageSrc = mediaUrl(image);
 
+  // The image is shown when there is no video, or on phones when the frame prefers the still image.
+  const showImage = Boolean(imageSrc) && (!videoSrc || preferImageOnPhones);
+
   return (
     <div className={clsx("relative overflow-hidden", className)}>
-      {videoSrc ? (
+      {videoSrc && (
         <video
           src={videoSrc}
           aria-label={label}
@@ -29,15 +34,19 @@ export function MediaFrame({ image, video, label, className, tone = "light" }: M
           muted
           loop
           playsInline
-          className="absolute inset-0 h-full w-full object-cover"
+          className={clsx("absolute inset-0 h-full w-full object-cover", preferImageOnPhones && imageSrc && "hidden lg:block")}
         />
-      ) : imageSrc ? (
+      )}
+      {showImage && imageSrc && (
         // Images come from the CMS API at build time, so the static export serves them directly.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageSrc} alt={label} className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <ImagePlaceholder label={label} aspect="h-full w-full" tone={tone} className="rounded-none" />
+        <img
+          src={imageSrc}
+          alt={label}
+          className={clsx("absolute inset-0 h-full w-full object-cover", preferImageOnPhones && videoSrc && "lg:hidden")}
+        />
       )}
+      {!videoSrc && !imageSrc && <ImagePlaceholder label={label} aspect="h-full w-full" tone={tone} className="rounded-none" />}
     </div>
   );
 }

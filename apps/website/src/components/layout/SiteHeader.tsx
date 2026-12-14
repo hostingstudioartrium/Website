@@ -92,7 +92,7 @@ export function SiteHeader({ content }: Props) {
   }, [pathname]);
   return (
     <header
-      className="font-body fixed inset-x-0 top-0 z-500 bg-white"
+      className="font-body fixed inset-x-0 top-0 z-500 bg-white" style={{ viewTransitionName: "site-header" }}
       onKeyDown={(event) => {
         if (event.key === "Escape") setMenuOpen(false);
       }}

@@ -11,7 +11,7 @@ export function Hero({ content }: Props) {
     <section className="pt-(--header-h)">
       <div className="relative flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center overflow-hidden bg-ink px-6 text-center text-white">
         <div className="absolute inset-0 opacity-40">
-          <MediaFrame image={content.backgroundImage} video={content.backgroundVideo} label="Hero background" className="h-full w-full" tone="dark" />
+          <MediaFrame image={content.backgroundImage} video={content.backgroundVideo} label="Hero background" className="h-full w-full" tone="dark" preferImageOnPhones />
         </div>
 
         {/* Bottom padding = the logo strip's height, so the headline is centred in the space above it. */}

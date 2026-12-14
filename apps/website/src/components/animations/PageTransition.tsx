@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { jumpToTop } from "./lenisStore";
 
 const MAX_WAIT_MS = 4000; // if the new page has not rendered by then, go ahead anyway
-const ENTRANCE_HOLD_MS = 1300; // time for the new page's first entrances (text and images rising) to finish
+const ENTRANCE_HOLD_MS = 200; // time for the new page's first entrances (text and images rising) to finish
 
 /** The internal page a click goes to, or null when the click should be left to the browser. */
 function internalTarget(event: MouseEvent): string | null {

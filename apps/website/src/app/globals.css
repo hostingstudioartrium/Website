@@ -335,3 +335,9 @@ html[data-page-arch]::view-transition-new(site-header) {
     height: 100%;
   }
 }
+/* The header stays still while the page changes: it has its own layer, and it does not animate. */
+html[data-page-arch]::view-transition-group(site-header),
+html[data-page-arch]::view-transition-old(site-header),
+html[data-page-arch]::view-transition-new(site-header) {
+  animation: none;
+}
