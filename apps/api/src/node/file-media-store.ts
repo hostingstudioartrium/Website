@@ -1,10 +1,10 @@
 import { createReadStream } from "node:fs";
-import { mkdir, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { Readable } from "node:stream";
 import type { MediaStore } from "../types";
 
-const CONTENT_TYPES: Record<string, string> = {
+export const CONTENT_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
@@ -14,7 +14,7 @@ const CONTENT_TYPES: Record<string, string> = {
   ".glb": "model/gltf-binary",
 };
 
-/** Media files in one folder on disk, one file per key. */
+/** Media files in one folder on disk, one file per key. Used in development. */
 export function fileMediaStore(dir: string): MediaStore {
   // Keys are checked by the routes; refusing anything that is not a plain file name keeps paths inside `dir`.
   const pathFor = (key: string) => {
@@ -54,6 +54,14 @@ export function fileMediaStore(dir: string): MediaStore {
         contentType: CONTENT_TYPES[extname(key)] ?? "application/octet-stream",
         etag: `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`,
       };
+    },
+
+    async list() {
+      return (await readdir(dir).catch(() => [] as string[])).filter((name) => !name.startsWith(".") && !name.endsWith(".tmp"));
+    },
+
+    async delete(key) {
+      await rm(pathFor(key), { force: true });
     },
   };
 }

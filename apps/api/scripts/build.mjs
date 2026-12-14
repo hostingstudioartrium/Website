@@ -7,7 +7,7 @@ await build({
   outfile: "dist/server.mjs",
   bundle: true,
   // libSQL (the Turso client) loads a native library file, which cannot be bundled: load it from node_modules instead.
-  external: ["@libsql/*", "libsql"],
+  external: ["@libsql/*", "libsql", "@aws-sdk/*"],
   platform: "node",
   format: "esm",
   target: "node22",

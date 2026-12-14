@@ -31,6 +31,9 @@ export type MediaStore = {
   get(key: string, range?: ByteRange): Promise<MediaObject | null>;
   /** Size in bytes, or null when there is no such file. */
   size(key: string): Promise<number | null>;
+  /** Names of all stored files. */
+  list(): Promise<string[]>;
+  delete(key: string): Promise<void>;
 };
 
 /** Sends the current content (database and media) to where the live website is built from. */

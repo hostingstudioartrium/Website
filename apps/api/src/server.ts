@@ -7,6 +7,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { createApp } from "./app";
+import { b2MediaStore } from "./node/b2-media-store";
 import { fileMediaStore } from "./node/file-media-store";
 import { deployHookPublisher } from "./node/deploy-hook";
 import { publishQueue } from "./node/publish-queue";
@@ -46,6 +47,17 @@ const adminPassword = process.env.ADMIN_PASSWORD || "";
 const adminProtected = adminPassword.length >= 12;
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
+// Photos and other uploads: in the Backblaze B2 bucket when B2_* is set (online), otherwise in data/media (development).
+const media =
+  process.env.B2_KEY_ID && process.env.B2_APPLICATION_KEY && process.env.B2_BUCKET && process.env.B2_ENDPOINT
+    ? b2MediaStore({
+        endpoint: process.env.B2_ENDPOINT,
+        keyId: process.env.B2_KEY_ID,
+        applicationKey: process.env.B2_APPLICATION_KEY,
+        bucket: process.env.B2_BUCKET,
+      })
+    : fileMediaStore(join(config.dataDir, "media"));
+
 // Publishing (the admin's Publish button): asks the website host to rebuild, through a deploy hook (DEPLOY_HOOK_URL,
 // a Vercel deploy hook). The content is already in the database, so nothing is committed. With PUBLISH_AUTO_DELAY
 // seconds (default 120) the rebuild also starts by itself after the last change in the admin. Empty means off.
@@ -55,12 +67,12 @@ const autoDelaySeconds = Number(process.env.PUBLISH_AUTO_DELAY || 120);
 const liveCommit = process.env.RENDER_GIT_COMMIT || null;
 let publisher: PublishControl | null = null;
 if (deployHookUrl) {
-  publisher = publishQueue("deploy", deployHookPublisher({ url: deployHookUrl, db, dataDir: config.dataDir }), autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
+  publisher = publishQueue("deploy", deployHookPublisher({ url: deployHookUrl, db, media }), autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
 }
 
 const bindings: Bindings = {
   DB: db,
-  MEDIA: fileMediaStore(join(config.dataDir, "media")),
+  MEDIA: media,
   ENVIRONMENT: config.environment,
   ADMIN_PROTECTED: adminProtected,
   PUBLISH: publisher,

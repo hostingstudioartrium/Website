@@ -1,13 +1,12 @@
 import { AppError } from "../errors";
-import type { Database, Publisher } from "../types";
+import type { Database, MediaStore, Publisher } from "../types";
 import { cleanUnusedMedia } from "./media-cleanup";
 
 type Options = {
   /** The Vercel deploy hook URL (a secret, server only). Calling it starts a new build of the website. */
   url: string;
   db: Database;
-  /** Folder holding media/ on this server. */
-  dataDir: string;
+  media: MediaStore;
 };
 
 /**
@@ -16,7 +15,7 @@ type Options = {
  */
 export function deployHookPublisher(options: Options): Publisher {
   return async () => {
-    const media = await cleanUnusedMedia(options.db, options.dataDir);
+    const media = await cleanUnusedMedia(options.db, options.media);
     const response = await fetch(options.url, { method: "POST" });
     if (!response.ok) {
       console.error(`Publish: the deploy hook answered HTTP ${response.status}`);
