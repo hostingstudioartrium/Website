@@ -341,3 +341,14 @@ html[data-page-arch]::view-transition-old(site-header),
 html[data-page-arch]::view-transition-new(site-header) {
   animation: none;
 }
+
+/* The loading screen's logo breathes gently while the page loads. Visitors who ask for less motion see it still. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-loader-logo {
+    animation: site-loader-breathe 1.6s ease-in-out infinite;
+  }
+}
+@keyframes site-loader-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}

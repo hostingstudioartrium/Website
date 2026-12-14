@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Serif_Display, Geist, Geist_Mono, Manrope, Playfair_Display } from "next/font/google";
 import { PageTransition } from "@/components/animations/PageTransition";
+import { SiteLoader } from "@/components/animations/SiteLoader";
 import { ScrollRefresh } from "@/components/animations/ScrollRefresh";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -8,7 +9,8 @@ import { BackToTop } from "@/components/ui/scroll/BackToTop";
 import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import { getPageSections, section } from "@/lib/content";
+import { PreloadImages } from "@/components/media/PreloadImages";
+import { getAllImageUrls, getPageSections, section } from "@/lib/content";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +57,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const global = await getPageSections("global");
+  const imageUrls = await getAllImageUrls();
 
   return (
     <html
@@ -62,6 +65,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${dmSerif.variable} ${playfair.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <SiteLoader />
+        <PreloadImages urls={imageUrls} />
         <SiteHeader content={section(global, "global.header")} />
         {children}
         <ScrollRefresh />
@@ -71,7 +76,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <PageTransition />
         {/* Without JavaScript nothing rises, so show the text where it is. */}
         <noscript>
-          <style>{".rise-start { visibility: visible; }"}</style>
+          <style>{".rise-start { visibility: visible; } .site-loader { display: none; }"}</style>
         </noscript>
       </body>
     </html>
