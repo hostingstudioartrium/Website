@@ -85,14 +85,14 @@ export function SiteHeader({ content }: Props) {
   }, [menuOpen]);
     // A menu link: close the panel first, then go to the page. The first click is stopped and the panel rolls back up;
   // when it has finished, the link is clicked again, and that click is a normal one, so the page change starts then.
-  // The leaf tornado takes the reader to the new page and stops the click before it reaches the header, so close the
+  // The page change (PageTransition.tsx) takes the reader to the new page and stops the click before it reaches the header, so close the
   // panel here, when the page changes. The panel rolls back up on the new page.
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
   return (
     <header
-      className="font-body fixed inset-x-0 top-0 z-50 bg-white"
+      className="font-body fixed inset-x-0 top-0 z-500 bg-white"
       onKeyDown={(event) => {
         if (event.key === "Escape") setMenuOpen(false);
       }}

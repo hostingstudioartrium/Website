@@ -34,8 +34,8 @@ export function RiseImage({ children, delay = 0, className = "" }: Props) {
 
       const timeline = gsap.timeline({ paused: true });
       timeline
-        .to(root, { y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, ease: "power4.out", clearProps: "clipPath" }, delay)
-        .to(zoom, { scale: 1, duration: 1.6, ease: "power3.out" }, delay);
+        .to(root, { y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.out", clearProps: "clipPath" }, delay)
+        .to(zoom, { scale: 1, duration: 1.0, ease: "power3.out" }, delay);
 
       // Trigger on the section-independent wrapper so each image plays when it reaches the screen.
       playOnEnter(root, timeline, "top 90%");

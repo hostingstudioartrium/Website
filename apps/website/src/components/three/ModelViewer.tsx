@@ -59,7 +59,17 @@ function Model({ url }: { url: string }) {
 type ModelViewerProps = {
   url: string;
   label: string;
+  /** Called once the model has loaded and is in the scene. */
+  onLoaded?: () => void;
 };
+
+/** Sits inside the Suspense with the model: its effect runs only once everything there has loaded. */
+function Loaded({ onLoaded }: { onLoaded?: () => void }) {
+  useEffect(() => {
+    onLoaded?.();
+  }, [onLoaded]);
+  return null;
+}
 
 // Interactive 3D model on a see-through canvas: warm sun with soft shadows, a soft studio environment for
 // reflections (built in code, no file to download), a shadow on the ground and a gentle float.
@@ -67,7 +77,7 @@ type ModelViewerProps = {
 // Without a graphics card every 3D frame is drawn on the processor and the whole page stutters, so there it is drawn
 // only when something changes: the model stands still (no float, no turning by itself) until it is dragged, the
 // ground shadow is drawn once, and there are no sun shadows or edge smoothing.
-export function ModelViewer({ url, label }: ModelViewerProps) {
+export function ModelViewer({ url, label, onLoaded }: ModelViewerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
   // This component only runs in the browser (ssr: false), so the check is safe here.
@@ -89,7 +99,7 @@ export function ModelViewer({ url, label }: ModelViewerProps) {
         shadows={!lite}
         frameloop={!onScreen ? "never" : lite ? "demand" : "always"}
         camera={{ position: [5, 3.2, 7], fov: 35 }}
-        dpr={lite ? 1 : [1, 2]}
+        dpr={lite ? 1 : [1, 1.5]}
         gl={{ alpha: true, antialias: !lite }}
         className="h-full w-full"
       >
@@ -123,7 +133,8 @@ export function ModelViewer({ url, label }: ModelViewerProps) {
               </Center>
             </Float>
           </Bounds>
-          <ContactShadows position={[0, -0.01, 0]} scale={10} blur={2.4} far={4} opacity={0.45} color="#5a3a22" resolution={512} frames={lite ? 1 : Infinity} />
+          <ContactShadows position={[0, -0.01, 0]} scale={10} blur={2.4} far={4} opacity={0.45} color="#5a3a22" resolution={512} frames={1} />
+         <Loaded onLoaded={onLoaded} />
         </Suspense>
 
         <OrbitControls

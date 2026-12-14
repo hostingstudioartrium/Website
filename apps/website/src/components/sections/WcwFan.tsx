@@ -84,19 +84,13 @@ export function WcwFan({ heading, body, items }: Props) {
         );
       let waitFrame = 0;
       const watchComeBack = contextSafe!(() => {
-        comeBack = ScrollTrigger.create({
+          comeBack = ScrollTrigger.create({
           trigger: section,
           start: "top top",
           end: "bottom top",
           onLeave: () => {
             stopComeBack();
             resetStatic(); // out of sight: put the stack back as it was
-          },
-          onUpdate: (self) => {
-            if (self.direction !== -1) return;
-            stopComeBack();
-            resetStatic();
-            slideBackIn();
           },
         });
         // Already past the hero (the page loaded further down): put the stack back at once.
@@ -168,7 +162,7 @@ export function WcwFan({ heading, body, items }: Props) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 wcw-fan lg:block lg:[--u:min(1vw,2.118svh)] lg:min-h-0 lg:p-0"
+      className="relative flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 min-h-lvh wcw-fan lg:block lg:[--u:min(1vw,2.118svh)] lg:min-h-0 lg:p-0"
     >
       {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
       <div className="wcw-fan-text lg:absolute lg:left-[calc(var(--u)*4.44)] lg:w-[calc(var(--u)*36)]">

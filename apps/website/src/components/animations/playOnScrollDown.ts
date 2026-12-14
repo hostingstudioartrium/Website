@@ -64,7 +64,6 @@ export function playOnScrollDown(
     self.kill(); // unpins the section and removes its spacer (this also resets the animation it drives)
     finish(); // so put the finished state back afterwards
     jumpScrollTo(target);
-        console.log("release", { scrollY: window.scrollY, target });
     // Sections further down moved up, so re-measure their triggers.
     ScrollTrigger.refresh();
   };

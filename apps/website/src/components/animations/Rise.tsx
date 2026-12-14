@@ -30,10 +30,9 @@ export function Rise({ children, delay = 0, as = "span", className = "", start =
       if (!mask || !(inner instanceof HTMLElement)) return;
 
       gsap.set(inner, { yPercent: 110 });
-
+      inner.classList.remove("rise-start"); // GSAP holds it below the mask now, so the CSS can let go
       const timeline = gsap.timeline({ paused: true });
-      timeline.to(inner, { yPercent: 0, duration: 1, ease: "power4.out" }, delay);
-      playOnEnter(mask, timeline, start);
+      timeline.to(inner, { yPercent: 0, duration: 0.7, ease: "power4.out" }, delay);
     },
     { scope: maskRef },
   );
@@ -45,13 +44,13 @@ export function Rise({ children, delay = 0, as = "span", className = "", start =
   if (as === "div") {
     return (
       <div ref={(node) => { maskRef.current = node; }} className={maskClass}>
-        <div className="will-change-transform">{children}</div>
+      <div className="rise-start will-change-transform">{children}</div>
       </div>
     );
   }
   return (
     <span ref={(node) => { maskRef.current = node; }} className={maskClass}>
-      <span className="block will-change-transform">{children}</span>
+      <span className="rise-start will-change-transform">{children}</span>
     </span>
   );
 }

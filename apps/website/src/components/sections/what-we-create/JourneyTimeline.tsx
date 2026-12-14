@@ -145,7 +145,7 @@ export function JourneyTimeline({ content }: Props) {
               <div data-journey-card className="flex flex-col">
                 <p
                   className={cn(
-                    "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-500 lg:text-[calc(var(--u)*0.97)]",
+                    "font-mono text-sm leading-none tracking-[0.1em] transition-colors duration-[900ms] lg:text-[calc(var(--u)*0.97)]",
                     isActive ? "font-semibold text-[#c15b3d]" : "text-umber",
                   )}
                 >
@@ -154,7 +154,7 @@ export function JourneyTimeline({ content }: Props) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "mt-3 block w-full transition-all duration-500 lg:mt-[calc(var(--u)*0.9)]",
+                  "mt-3 block w-full transition-all duration-[900ms] lg:mt-[calc(var(--u)*0.9)]",
                     isActive
                       ? "h-1 bg-[#c15b3d] lg:h-[calc(var(--u)*0.28)]"
                       : "h-0.5 bg-umber/25 lg:h-[calc(var(--u)*0.14)]",
@@ -162,14 +162,16 @@ export function JourneyTimeline({ content }: Props) {
                 />
                 <button
                   type="button"
+                  onMouseEnter={() => setActive(index)}
+                  onFocus={() => setActive(index)}
                   onClick={() => setActive(index)}
                   aria-pressed={isActive}
                   aria-label={`${item.year}: ${item.title}`}
                   className={cn(
-                    "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-500 lg:mt-[calc(var(--u)*1)] lg:rounded-[calc(var(--u)*0.9)]",
+                    "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left [transition:height_900ms_ease-out,background-color_500ms,border-color_500ms,box-shadow_500ms] lg:mt-[calc(var(--u)*1)] lg:rounded-[calc(var(--u)*0.9)]",
                     isActive
-                      ? "h-[30rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[calc(var(--u)*34.72)] lg:p-[calc(var(--u)*1.74)]"
-                      : "h-[26rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[calc(var(--u)*30.56)] lg:p-[calc(var(--u)*1.46)]",
+                      ? "h-[28rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[calc(var(--u)*34.72)] lg:p-[calc(var(--u)*1.74)]"
+                      : "h-[28rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[calc(var(--u)*30.56)] lg:p-[calc(var(--u)*1.46)]",
                   )}
                 >
                   {isActive && (

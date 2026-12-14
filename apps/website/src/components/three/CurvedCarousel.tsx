@@ -101,7 +101,7 @@ export function CurvedCarousel({ urls, label }: CurvedCarouselProps) {
         role="img"
         frameloop={onScreen ? "always" : "never"}
         camera={{ position: [0, 0, 0], fov: 40 }}
-        dpr={lite ? 1 : [1, 2]}
+        dpr={lite ? 1 : [1, 1.5]}
         gl={{ antialias: !lite }}
         className="h-full w-full"
       >

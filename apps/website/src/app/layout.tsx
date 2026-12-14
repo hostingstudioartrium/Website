@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Serif_Display, Geist, Geist_Mono, Manrope, Playfair_Display } from "next/font/google";
-import { LeafTornado } from "@/components/animations/LeafTornado";
+import { PageTransition } from "@/components/animations/PageTransition";
 import { ScrollRefresh } from "@/components/animations/ScrollRefresh";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -68,7 +68,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SmoothScroll />
         <CustomScrollbar />
         <BackToTop />
-        <LeafTornado />
+        <PageTransition />
+        {/* Without JavaScript nothing rises, so show the text where it is. */}
+        <noscript>
+          <style>{".rise-start { visibility: visible; }"}</style>
+        </noscript>
       </body>
     </html>
   );

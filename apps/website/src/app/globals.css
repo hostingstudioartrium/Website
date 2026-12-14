@@ -194,27 +194,49 @@ footer {
   .work-roll { overflow-x: auto; }
   .work-roll-track { animation: none; }
 }
-/* Leaf tornado page change (components/animations/LeafTornado.tsx). The browser keeps a picture of the old
-   page underneath and draws the new page over it; the script animates the new page's outline so it shows only
-   where the tornado has crossed. The leaves are their own live layer on top. The hold animation only sets how
-   long the change lasts. */
-html[data-leaf-tornado]::view-transition-old(root) {
-  animation: leaf-tornado-hold var(--leaf-duration, 1.9s) linear both;
+@media (prefers-reduced-motion: no-preference) {
+  .rise-start {
+    visibility: hidden;
+  }
 }
-html[data-leaf-tornado]::view-transition-new(root) {
+/* Arch page change (components/animations/PageTransition.tsx). The browser keeps a picture of the old page
+   (view-transition-old) and shows the new page live (view-transition-new). The old page sinks back and darkens on
+   a dark stage; the new page rises through an arch-shaped opening that widens to the full screen. The header has
+   its own name (SiteHeader.tsx), so it is left out of both pictures and stays still. */
+html[data-page-arch]::view-transition {
+  background: var(--color-ink);
+}
+html[data-page-arch]::view-transition-old(root) {
+  animation: page-arch-sink 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+  transform-origin: 50% 40%;
+}
+html[data-page-arch]::view-transition-new(root) {
+  animation: page-arch-rise .75s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+html[data-page-arch]::view-transition-group(site-header) {
   animation: none;
-  clip-path: inset(0 100% 0 0);
 }
-html[data-leaf-tornado]::view-transition-group(leaf-tornado),
-html[data-leaf-tornado]::view-transition-new(leaf-tornado) {
-  animation: none;
-}
-html[data-leaf-tornado]::view-transition-old(leaf-tornado) {
+html[data-page-arch]::view-transition-old(site-header) {
   display: none;
 }
-@keyframes leaf-tornado-hold {
-  from { opacity: 1; }
-  to { opacity: 1; }
+html[data-page-arch]::view-transition-new(site-header) {
+  animation: none;
+}
+@keyframes page-arch-sink {
+  to {
+    transform: scale(0.9) translateY(-2%);
+    filter: brightness(0.45);
+  }
+}
+@keyframes page-arch-rise {
+  from {
+    clip-path: inset(100% 18% 0 18% round 50% 50% 0 0);
+    transform: translateY(12%);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+    transform: none;
+  }
 }
 
 /* Behind the Scenes: desktop keeps the staircase row, phones stack one photo at a time. */

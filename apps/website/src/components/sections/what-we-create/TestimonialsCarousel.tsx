@@ -139,7 +139,7 @@ export function TestimonialsCarousel({ content }: Props) {
 
           <div
             data-testimonial-card
-            className="relative z-10 mx-auto w-[88%] rounded-xl bg-paper px-6 pt-8 pb-12 text-center shadow-[0_0.6vw_1.4vw_rgba(29,27,26,0.18)] lg:h-[calc(var(--u)*22)] lg:w-[calc(var(--u)*35.35)] lg:rounded-[calc(var(--u)*0.7)] lg:px-0 lg:pt-[calc(var(--u)*2.36)] lg:pb-0"
+            className="relative z-10 mx-auto w-[88%] rounded-xl border border-[#ba9e7e] bg-paper px-6 pt-8 pb-12 text-center shadow-[0_0.6vw_1.4vw_rgba(29,27,26,0.18)] lg:h-[calc(var(--u)*22)] lg:w-[calc(var(--u)*35.35)] lg:rounded-[calc(var(--u)*0.7)] lg:px-0 lg:pt-[calc(var(--u)*2.36)] lg:pb-0"
           >
             {current.title && (
               <p className="font-body text-xl leading-none tracking-[0.075em] text-black uppercase lg:text-[calc(var(--u)*2.08)]">
