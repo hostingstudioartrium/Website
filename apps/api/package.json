@@ -12,6 +12,7 @@
   "dependencies": {
     "@artrium/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "@libsql/client": "^0.18.0",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },

@@ -7,7 +7,7 @@ import type { PublishControl, Publisher } from "../types";
  * in the admin. Every new change restarts the wait, so a burst of edits becomes one publish (and one rebuild).
  */
 export function publishQueue(
-  mode: "github" | "git",
+  mode: "deploy",
   publisher: Publisher,
   autoDelayMs: number | null,
   /** The commit this server runs (RENDER_GIT_COMMIT on Render), so the admin can tell when a publish is live. */

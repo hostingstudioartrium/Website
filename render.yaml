@@ -18,9 +18,11 @@ services:
       # Set in the Render dashboard, never in this file. Leave empty to keep the admin closed.
       - key: ADMIN_PASSWORD
         sync: false
-      # Publish button: a fine-grained GitHub token for this repository ("Contents: read and write") and owner/name.
-      # Set in the Render dashboard, never in this file. Leave empty to turn publishing off.
-      - key: GITHUB_TOKEN
+      # The content database on Turso (libsql://…) and its token. Set in the Render dashboard, never in this file.
+      - key: TURSO_DATABASE_URL
         sync: false
-      - key: GITHUB_REPO
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      # Publish button: the Vercel deploy hook that rebuilds the website. Set in the Render dashboard, never in this file.
+      - key: DEPLOY_HOOK_URL
         sync: false

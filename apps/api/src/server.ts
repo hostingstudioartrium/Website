@@ -8,11 +8,10 @@ import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { createApp } from "./app";
 import { fileMediaStore } from "./node/file-media-store";
-import { canPublishWithGit, gitPublisher } from "./node/git-publish";
-import { githubPublisher } from "./node/github-publish";
+import { deployHookPublisher } from "./node/deploy-hook";
 import { publishQueue } from "./node/publish-queue";
 import { migrate } from "./node/migrate";
-import { openDatabase } from "./node/sqlite-database";
+import { openDatabase } from "./node/turso-database";
 import type { Bindings, PublishControl } from "./types";
 
 // One Node process serves the whole site: the API at /api, the admin at /admin and the website at /.
@@ -32,8 +31,12 @@ const config = {
 };
 
 mkdirSync(config.dataDir, { recursive: true });
-const { db, raw } = openDatabase(join(config.dataDir, "artrium.db"));
-const applied = migrate(raw, config.migrationsDir);
+// The content database: Turso when TURSO_DATABASE_URL is set (online), otherwise a local file (development).
+const { db, client } = openDatabase(
+  process.env.TURSO_DATABASE_URL || `file:${join(config.dataDir, "artrium.db")}`,
+  process.env.TURSO_AUTH_TOKEN,
+);
+const applied = await migrate(client, config.migrationsDir);
 if (applied.length > 0) console.log(`Applied migrations: ${applied.join(", ")}`);
 
 // The admin opens online only with a password from the environment (ADMIN_USER, ADMIN_PASSWORD), checked by
@@ -43,23 +46,16 @@ const adminPassword = process.env.ADMIN_PASSWORD || "";
 const adminProtected = adminPassword.length >= 12;
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
-// Publishing (the admin's Publish button): sends the content to GitHub, and the host rebuilds the website from it.
-// - Online, with GITHUB_TOKEN (fine-grained, "Contents: read and write" on this repository only) and GITHUB_REPO
-//   (owner/name): commits through the GitHub API, and also publishes by itself PUBLISH_AUTO_DELAY seconds (default
-//   120) after the last change in the admin.
-// - Local development in a git checkout: commits data/ and pushes it with your own git login, on the button only.
-// - Otherwise off: the button says publishing is not set up.
-const githubToken = process.env.GITHUB_TOKEN || "";
-const githubRepo = process.env.GITHUB_REPO || "";
+// Publishing (the admin's Publish button): asks the website host to rebuild, through a deploy hook (DEPLOY_HOOK_URL,
+// a Vercel deploy hook). The content is already in the database, so nothing is committed. With PUBLISH_AUTO_DELAY
+// seconds (default 120) the rebuild also starts by itself after the last change in the admin. Empty means off.
+const deployHookUrl = process.env.DEPLOY_HOOK_URL || "";
 const autoDelaySeconds = Number(process.env.PUBLISH_AUTO_DELAY || 120);
 // Render tells every running server which commit it was built from; the admin uses it to see a publish go live.
 const liveCommit = process.env.RENDER_GIT_COMMIT || null;
 let publisher: PublishControl | null = null;
-if (githubToken && githubRepo) {
-  const github = githubPublisher({ token: githubToken, repo: githubRepo, branch: process.env.GITHUB_BRANCH || "main", raw, dataDir: config.dataDir });
-  publisher = publishQueue("github", github, autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
-} else if (config.environment === "development" && (await canPublishWithGit(config.dataDir))) {
-  publisher = publishQueue("git", gitPublisher({ raw, dataDir: config.dataDir }), null, liveCommit);
+if (deployHookUrl) {
+  publisher = publishQueue("deploy", deployHookPublisher({ url: deployHookUrl, db, dataDir: config.dataDir }), autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
 }
 
 const bindings: Bindings = {
@@ -117,7 +113,7 @@ const server = serve({ fetch: site.fetch, port: config.port }, (info) => {
 
 const shutdown = () => {
   server.close();
-  raw.close();
+  client.close();
   process.exit(0);
 };
 process.on("SIGINT", shutdown);

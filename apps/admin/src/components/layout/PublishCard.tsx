@@ -108,11 +108,9 @@ export function PublishCard() {
     <Card className="mt-4">
       <CardTitle>Publish to the live site</CardTitle>
       <p className="mt-2 text-sm text-muted-foreground">
-        {status?.mode === "github" && status.auto
+        {status?.mode === "deploy" && status.auto
           ? `Changes are published by themselves ${clock(status.autoDelaySeconds)} after your last edit. Publish now to send them straight away.`
-          : status?.mode === "git"
-            ? "Publishing from this computer commits the content and pushes it to GitHub with your git login."
-            : "Saved changes only reach the live website after publishing."}{" "}
+          : "Saved changes only reach the live website after publishing."}{" "}
         Unused uploads are deleted when publishing.
       </p>
 

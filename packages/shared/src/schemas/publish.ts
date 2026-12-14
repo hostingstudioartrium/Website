@@ -23,12 +23,11 @@ export type PublishResponse = z.infer<typeof publishResponseSchema>;
 /**
  * GET /api/admin/publish: how publishing works on this server and what it is doing.
  *
- * mode "github": the online server commits through the GitHub API, and publishes by itself a short while after the
- * last change (auto). mode "git": a local copy of the repository commits and pushes with git, on the button only.
- * mode "off": publishing is not set up.
+ * mode "deploy": the server asks the website host to rebuild (a deploy hook), and publishes by itself a short while
+ * after the last change (auto). mode "off": publishing is not set up.
  */
 export const publishStatusSchema = z.object({
-  mode: z.enum(["github", "git", "off"]),
+  mode: z.enum(["deploy", "off"]),
   /** True when changes are published by themselves, `autoDelaySeconds` after the last one. */
   auto: z.boolean(),
   autoDelaySeconds: z.number().int().nonnegative(),
