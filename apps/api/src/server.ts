@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
-import { basicAuth } from "hono/basic-auth";
+import { getCookie, setCookie } from "hono/cookie";
 import { createApp } from "./app";
 import { b2MediaStore } from "./node/b2-media-store";
 import { fileMediaStore } from "./node/file-media-store";
+import { adminAuth } from "./node/admin-auth";
+import { ADMIN_COOKIE, isLocalRequest } from "./middleware/cloudflare-access";
 import { deployHookPublisher } from "./node/deploy-hook";
 import { publishQueue } from "./node/publish-queue";
 import { migrate } from "./node/migrate";
@@ -45,6 +47,8 @@ if (applied.length > 0) console.log(`Applied migrations: ${applied.join(", ")}`)
 const adminUser = process.env.ADMIN_USER || "admin";
 const adminPassword = process.env.ADMIN_PASSWORD || "";
 const adminProtected = adminPassword.length >= 12;
+// Sign-in for the admin: a session cookie after the user name and password are checked (see node/admin-auth.ts).
+const adminSessions = adminProtected ? adminAuth({ username: adminUser, password: adminPassword }) : null;
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
 // Photos and other uploads: in the Backblaze B2 bucket when B2_* is set (online), otherwise in data/media (development).
@@ -75,17 +79,51 @@ const bindings: Bindings = {
   MEDIA: media,
   ENVIRONMENT: config.environment,
   ADMIN_PROTECTED: adminProtected,
+  ADMIN_SIGNED_IN: (token) => adminSessions?.isSignedIn(token) ?? false,
   PUBLISH: publisher,
 };
 
 const api = createApp();
 const site = new Hono();
 
-if (adminProtected) {
-  // One realm for the admin pages and the admin API, so the browser asks once and reuses the login for both.
-  const adminGate = basicAuth({ username: adminUser, password: adminPassword, realm: "ARTRIUM Admin" });
-  for (const path of ["/admin", "/admin/*", "/api/admin", "/api/admin/*"]) site.use(path, adminGate);
-}
+
+// Admin sign-in. The cookie is HttpOnly, so page scripts cannot read it, and SameSite=Strict, so other sites cannot send it.
+site.get("/api/admin/session", (c) => {
+  const local = isLocalRequest(c.req.url, config.environment);
+  return c.json({ signedIn: local || (adminSessions?.isSignedIn(getCookie(c, ADMIN_COOKIE)) ?? false), protected: adminProtected });
+});
+
+site.post("/api/admin/login", async (c) => {
+  if (!adminSessions) return c.json({ error: { code: "ADMIN_NOT_CONFIGURED", message: "The admin is closed: set ADMIN_PASSWORD on the server." } }, 503);
+  const body = (await c.req.json().catch(() => null)) as { username?: unknown; password?: unknown } | null;
+  const username = typeof body?.username === "string" ? body.username.slice(0, 200) : "";
+  const password = typeof body?.password === "string" ? body.password.slice(0, 200) : "";
+  // Render adds the visitor's address as the last entry of X-Forwarded-For, so the last one is the one to count.
+  const ip = c.req.header("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+
+  const result = adminSessions.login(ip, username, password);
+  if (result.ok) {
+    setCookie(c, ADMIN_COOKIE, result.token, {
+      httpOnly: true,
+      sameSite: "Strict",
+      path: "/",
+      maxAge: 8 * 60 * 60,
+      secure: config.environment === "production",
+    });
+    return c.json({ signedIn: true });
+  }
+  if (result.reason === "locked") {
+    c.header("Retry-After", String(result.retryAfterSeconds));
+    return c.json({ error: { code: "TOO_MANY_ATTEMPTS", message: "Too many wrong passwords. Wait a few minutes and try again." } }, 429);
+  }
+  return c.json({ error: { code: "INVALID_LOGIN", message: "Wrong user name or password." } }, 401);
+});
+
+site.post("/api/admin/logout", (c) => {
+  adminSessions?.logout(getCookie(c, ADMIN_COOKIE));
+  setCookie(c, ADMIN_COOKIE, "", { httpOnly: true, sameSite: "Strict", path: "/", maxAge: 0, secure: config.environment === "production" });
+  return c.json({ signedIn: false });
+});
 
 site.all("/api/*", (c) => api.fetch(c.req.raw, bindings));
 

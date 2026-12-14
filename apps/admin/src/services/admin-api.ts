@@ -26,6 +26,8 @@ async function request(path: string, init: RequestInit = {}): Promise<unknown> {
     headers: isForm ? init.headers : { "Content-Type": "application/json", ...init.headers },
   });
 
+  // The server answers 401 when the sign-in has ended: tell the App to show the sign-in screen.
+  if (response.status === 401) window.dispatchEvent(new Event("admin-signed-out"));
   if (response.status === 204) return null;
 
   const body: unknown = await response.json().catch(() => null);
@@ -85,4 +87,15 @@ export async function publishContent(): Promise<PublishResponse> {
 /** Public URL for a stored file, used for previews. */
 export function mediaPreviewUrl(key: string): string {
   return `${baseUrl}/api/media/${key}`;
+}
+
+/** Whether the admin is signed in (or open on localhost), and whether it needs a password at all. */
+export async function getSession(): Promise<{ signedIn: boolean; protected: boolean }> {
+  const response = await fetch(`${baseUrl}/api/admin/session`);
+  return (await response.json()) as { signedIn: boolean; protected: boolean };
+}
+
+/** Signs in with the user name and password. Throws with the server's message when it is refused. */
+export async function signIn(username: string, password: string): Promise<void> {
+  await request("/api/admin/login", { method: "POST", body: JSON.stringify({ username, password }) });
 }

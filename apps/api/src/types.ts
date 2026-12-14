@@ -53,6 +53,8 @@ export type Bindings = {
   ENVIRONMENT: string;
   /** True when the server asks for the admin password before any admin request reaches the API. */
   ADMIN_PROTECTED: boolean;
+  /** Whether a sign-in cookie belongs to a signed-in admin. */
+  ADMIN_SIGNED_IN: (token: string | undefined) => boolean;
   /** Null when publishing is not set up on this server. */
   PUBLISH: PublishControl | null;
 };
