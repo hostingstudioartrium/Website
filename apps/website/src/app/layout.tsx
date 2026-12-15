@@ -9,8 +9,7 @@ import { BackToTop } from "@/components/ui/scroll/BackToTop";
 import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import { PreloadImages } from "@/components/media/PreloadImages";
-import { getAllImageUrls, getPageSections, section } from "@/lib/content";
+import { getPageSections, section } from "@/lib/content";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -57,7 +56,6 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const global = await getPageSections("global");
-  const imageUrls = await getAllImageUrls();
 
   return (
     <html
@@ -66,7 +64,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <SiteLoader />
-        <PreloadImages urls={imageUrls} />
         <SiteHeader content={section(global, "global.header")} />
         {children}
         <ScrollRefresh />

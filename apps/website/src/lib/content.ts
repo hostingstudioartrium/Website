@@ -1,7 +1,6 @@
 ﻿import {
   contentListSchema,
   defaultSectionData,
-  pageIds,
   projectDataSchema,
   sectionKeysForPage,
   sectionPageResponseSchema,
@@ -11,7 +10,6 @@
   type SectionKey,
   type SettingsData,
 } from "@artrium/shared";
-import { mediaUrl } from "@/lib/media";
 
 /*
  * Content comes from the API at build time. The site is a static export, so pages are
@@ -99,15 +97,3 @@ export async function getPublishedProjects(): Promise<Project[]> {
 }
 
 
-/** Every image key that appears in the content (IDs like "1b2c….jpg"). */
-const IMAGE_KEY = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpg|png|webp|gif)/g;
-
-/** The address of every image the site uses, found in the content, so the browser can load them in the background. */
-export async function getAllImageUrls(): Promise<string[]> {
-  const texts: string[] = [];
-  for (const page of pageIds) texts.push(JSON.stringify(await fetchJson(`/api/content/sections/${page}`)));
-  texts.push(JSON.stringify(await fetchJson("/api/content/projects")));
-
-  const keys = new Set(texts.join("\n").match(IMAGE_KEY) ?? []);
-  return [...keys].map((key) => mediaUrl(key)).filter((url): url is string => url !== null);
-}
