@@ -16,7 +16,7 @@ type Props = {
 };
 
 // Our Approach with a still image: the section starts black, the title fades out and the image fades in as you
-// scroll. The scroll distance is longer than the video version (+=400%), so the reveal is slow.
+// scroll. One scroll step plays the whole reveal, then the next scroll moves on to the next section.
 export function ApproachImage({ title, tagline, imageSrc }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -54,9 +54,9 @@ export function ApproachImage({ title, tagline, imageSrc }: Props) {
               trigger: section,
               // Pin just below the fixed header, so the title is never hidden behind it.
               start: () => `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
-              end: "+=400%",
+              end: "+=50%",
               pin: true,
-              scrub: 1.2,
+              scrub: 0.5,
               invalidateOnRefresh: true,
               ...callbacks,
             },
