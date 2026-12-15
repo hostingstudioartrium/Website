@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { createApp } from "./app";
 import { b2MediaStore } from "./node/b2-media-store";
+import { cloudinaryMediaStore } from "./node/cloudinary-media-store";
 import { fileMediaStore } from "./node/file-media-store";
 import { adminAuth } from "./node/admin-auth";
 import { ADMIN_COOKIE, isLocalRequest } from "./middleware/cloudflare-access";
@@ -52,8 +53,24 @@ const adminSessions = adminProtected ? adminAuth({ username: adminUser, password
 if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter than 12 characters, so the admin stays closed.");
 
 // Photos and other uploads: in the Backblaze B2 bucket when B2_* is set (online), otherwise in data/media (development).
+// Cloudinary when CLOUDINARY_* is set (the chosen host), else Cloudflare R2 when R2_* is set, else Backblaze B2 when
+// B2_* is set, else the disk (development).
 const media =
-  process.env.B2_KEY_ID && process.env.B2_APPLICATION_KEY && process.env.B2_BUCKET && process.env.B2_ENDPOINT
+  process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
+    ? cloudinaryMediaStore({
+        cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+        apiKey: process.env.CLOUDINARY_API_KEY,
+        apiSecret: process.env.CLOUDINARY_API_SECRET,
+      })
+    : process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET
+    ? b2MediaStore({
+        endpoint: `${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+        region: "auto",
+        keyId: process.env.R2_ACCESS_KEY_ID,
+        applicationKey: process.env.R2_SECRET_ACCESS_KEY,
+        bucket: process.env.R2_BUCKET,
+      })
+    : process.env.B2_KEY_ID && process.env.B2_APPLICATION_KEY && process.env.B2_BUCKET && process.env.B2_ENDPOINT
     ? b2MediaStore({
         endpoint: process.env.B2_ENDPOINT,
         keyId: process.env.B2_KEY_ID,

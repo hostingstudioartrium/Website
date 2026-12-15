@@ -16,6 +16,8 @@ type Options = {
   keyId: string;
   applicationKey: string;
   bucket: string;
+  /** Set for S3 services other than B2 (Cloudflare R2 uses "auto"). When missing, the region comes from a B2 endpoint. */
+  region?: string;
 };
 
 /**
@@ -26,7 +28,7 @@ export function b2MediaStore(options: Options): MediaStore {
   // Accept the endpoint with or without "https://" and a trailing slash.
   options = { ...options, endpoint: options.endpoint.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "") };
   // B2's region is the part of the endpoint between "s3." and ".backblazeb2.com", for example us-west-004.
-  const region = /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/.exec(options.endpoint)?.[1];
+  const region = options.region ?? /^s3\.([a-z0-9-]+)\.backblazeb2\.com$/.exec(options.endpoint)?.[1];
   if (!region) throw new Error("B2_ENDPOINT must look like s3.us-west-004.backblazeb2.com");
 
   const client = new S3Client({

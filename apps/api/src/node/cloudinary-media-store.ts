@@ -1,0 +1,127 @@
+import { createHash } from "node:crypto";
+import { extname } from "node:path";
+import type { ByteRange, MediaObject, MediaStore } from "../types";
+import { CONTENT_TYPES } from "./file-media-store";
+
+type Options = {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+};
+
+type Kind = "image" | "video" | "raw";
+
+// Cloudinary keeps each file in one of three kinds. Images and videos drop their extension from the public id
+// (Cloudinary adds it back when delivering); 3D models are stored as raw files with the extension kept in the id.
+const KIND_BY_EXTENSION: Record<string, Kind> = {
+  ".jpg": "image",
+  ".png": "image",
+  ".webp": "image",
+  ".gif": "image",
+  ".mp4": "video",
+  ".webm": "video",
+  ".glb": "raw",
+};
+
+function kindOf(key: string): Kind {
+  return KIND_BY_EXTENSION[extname(key).toLowerCase()] ?? "raw";
+}
+
+/** The public id Cloudinary uses for a key: without the extension for images and videos, the whole key for raw files. */
+function publicIdOf(key: string): string {
+  return kindOf(key) === "raw" ? key : key.slice(0, -extname(key).length);
+}
+
+/** Cloudinary's signature: SHA-1 of the sorted parameters followed by the API secret. */
+function sign(params: Record<string, string>, secret: string): string {
+  const text = Object.keys(params)
+    .sort()
+    .map((name) => `${name}=${params[name]}`)
+    .join("&");
+  return createHash("sha1").update(text + secret).digest("hex");
+}
+
+/**
+ * Media files in Cloudinary (free plan). The server keeps the same keys as before (UUID plus extension), so the
+ * website's links do not change. Files are downloaded through the API, as with the other stores.
+ */
+export function cloudinaryMediaStore(options: Options): MediaStore {
+  const base = `https://api.cloudinary.com/v1_1/${options.cloudName}`;
+  const auth = `Basic ${Buffer.from(`${options.apiKey}:${options.apiSecret}`).toString("base64")}`;
+
+  const deliveryUrl = (key: string) => {
+    const kind = kindOf(key);
+    const id = kind === "raw" ? key : publicIdOf(key) + extname(key).toLowerCase();
+    return `https://res.cloudinary.com/${options.cloudName}/${kind}/upload/${id}`;
+  };
+
+  return {
+    async put(key, data) {
+      const kind = kindOf(key);
+      const publicId = publicIdOf(key);
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const params = { public_id: publicId, timestamp };
+      const form = new FormData();
+      form.append("file", new Blob([data], { type: CONTENT_TYPES[extname(key).toLowerCase()] ?? "application/octet-stream" }), key);
+      form.append("public_id", publicId);
+      form.append("timestamp", timestamp);
+      form.append("api_key", options.apiKey);
+      form.append("signature", sign(params, options.apiSecret));
+      const response = await fetch(`${base}/${kind}/upload`, { method: "POST", body: form });
+      if (!response.ok) throw new Error(`Cloudinary upload failed for ${key}: HTTP ${response.status}`);
+    },
+
+    async size(key) {
+      const response = await fetch(deliveryUrl(key), { method: "HEAD" });
+      if (!response.ok) return null;
+      const length = Number(response.headers.get("content-length"));
+      return Number.isFinite(length) ? length : null;
+    },
+
+    async get(key, range?: ByteRange): Promise<MediaObject | null> {
+      const response = await fetch(deliveryUrl(key), {
+        headers: range ? { Range: `bytes=${range.start}-${range.end}` } : undefined,
+      });
+      if (!response.ok || !response.body) return null;
+      const total = range
+        ? Number(/\/(\d+)$/.exec(response.headers.get("content-range") ?? "")?.[1])
+        : Number(response.headers.get("content-length"));
+      return {
+        body: response.body,
+        size: Number.isFinite(total) ? total : 0,
+        contentType: response.headers.get("content-type") ?? CONTENT_TYPES[extname(key).toLowerCase()] ?? "application/octet-stream",
+        etag: response.headers.get("etag") ?? `"${key}"`,
+      };
+    },
+
+    async list() {
+      const names: string[] = [];
+      for (const kind of ["image", "video", "raw"] as const) {
+        let cursor = "";
+        do {
+          const url = `${base}/resources/${kind}/upload?max_results=500${cursor ? `&next_cursor=${cursor}` : ""}`;
+          const response = await fetch(url, { headers: { Authorization: auth } });
+          if (!response.ok) throw new Error(`Cloudinary list failed: HTTP ${response.status}`);
+          const json = (await response.json()) as { resources: { public_id: string; format?: string }[]; next_cursor?: string };
+          for (const item of json.resources) {
+            names.push(kind === "raw" ? item.public_id : `${item.public_id}.${item.format ?? ""}`);
+          }
+          cursor = json.next_cursor ?? "";
+        } while (cursor);
+      }
+      return names;
+    },
+
+    async delete(key) {
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const publicId = publicIdOf(key);
+      const params = { public_id: publicId, timestamp };
+      const form = new FormData();
+      form.append("public_id", publicId);
+      form.append("timestamp", timestamp);
+      form.append("api_key", options.apiKey);
+      form.append("signature", sign(params, options.apiSecret));
+      await fetch(`${base}/${kindOf(key)}/destroy`, { method: "POST", body: form });
+    },
+  };
+}
