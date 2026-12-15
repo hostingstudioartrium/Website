@@ -1,5 +1,6 @@
 ﻿import type { SectionData } from "@artrium/shared";
 import { ApproachScroll } from "@/components/sections/ApproachScroll";
+import { ApproachImage } from "@/components/sections/ApproachImage";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { mediaUrl } from "@/lib/media";
 
@@ -18,6 +19,12 @@ export function Approach({ content }: Props) {
         posterSrc={mediaUrl(content.backgroundImage)}
       />
     );
+  }
+
+  // With only an image, the section is scroll-driven too: it fades in from black as you scroll.
+  const imageSrc = mediaUrl(content.backgroundImage);
+  if (imageSrc) {
+    return <ApproachImage title={content.title} tagline={content.tagline} imageSrc={imageSrc} />;
   }
 
   return (
