@@ -38,7 +38,7 @@ mediaRoutes.get("/:key", async (c) => {
 
   const headers = new Headers({
     "Content-Type": object.contentType,
-    "Cache-Control": "public, max-age=3600",
+    "Cache-Control": "public, max-age=31536000, immutable",
     ETag: object.etag,
     "Accept-Ranges": "bytes",
     // The website and admin run on other origins in development, and the 3D viewer fetches models with CORS.
