@@ -19,12 +19,12 @@ type Props = {
 
 // Distance from the wheel's centre to each card's centre, in % of the wheel's width (cqw). The wheel is as wide as
 // the stage and its centre sits on the stage's bottom edge, so the cards stand in a round half circle.
-const RADIUS = "38cqw";
+const RADIUS = "44cqw";
 // How long a popped-out picture stays before it goes back and the wheel turns on.
 const SHOW_MS = 3000;
 // Fewest places on the wheel. Each card gets one place, so more cards in the admin make the wheel denser. With fewer
 // cards than this, they repeat in whole rounds only, so a card and its copy stay on opposite sides of the wheel.
-const MIN_SLOTS = 14;
+const MIN_SLOTS = 11;
 // Seconds for one full turn while the wheel turns by itself.
 const SPIN_SECONDS = 60;
 
@@ -193,11 +193,11 @@ export function WorkArch({ content, logo }: Props) {
 
   return (
     // pb-0: the orange statement band that follows sits directly under the dome.
-    <section ref={sectionRef} className="overflow-hidden pt-16 pb-0">
+    <section ref={sectionRef} className="overflow-x-clip pt-16 pb-0">
       {/* The stage: the top half of the wheel. It clips only top and bottom, so cards run out to the screen edges.
           Desktop: 25:14, and never taller than the screen under the header (max-w = that height x 25/14), so the
           dome and its text are always on screen. Phones: square, taller, for a bigger wheel and the popped picture with its tag. */}
-      <div className="@container relative mx-auto aspect-square w-full [overflow:visible_clip] lg:aspect-[25/14] lg:max-w-[min(110rem,calc((100svh-var(--header-h)-4rem)*25/14))]">
+      <div className="@container relative mx-auto aspect-square w-full [clip-path:inset(-60%_-20%_0_-20%)] lg:aspect-[25/14] lg:max-w-[min(110rem,calc((100svh-var(--header-h)-4rem)*25/14))]">
         {/* The wheel: a square as wide as the stage, its centre on the stage's bottom edge (the stage is 56cqw tall,
             the wheel's centre 50cqw below its top, so top = 6cqw). GSAP turns it; Draggable lets the visitor spin it
             by hand or click a card. */}
@@ -230,7 +230,7 @@ export function WorkArch({ content, logo }: Props) {
 
         {/* The cream dome: a half circle on the stage's bottom edge, with the same centre as the wheel, covering the
             cards' inner ends. It does not turn, and lets clicks through to the wheel. */}
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[43.5cqw] w-[87cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[16cqw] pt-[9cqw] text-center lg:h-[29cqw] lg:w-[58cqw] lg:px-[12cqw] lg:pt-[8.5cqw]">
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[43.5cqw] w-[87cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[16cqw] pt-[9cqw] text-center lg:h-[33.5cqw] lg:w-[67cqw] lg:px-[11cqw] lg:pt-[12.5cqw]">
           {/* The section's heading and text, and a popped-out card's text, share one spot (same grid cell) and
               cross-fade: the heading while nothing is popped out, the card's text while a picture is out. */}
           <div className="grid w-full place-items-center">
@@ -253,10 +253,10 @@ export function WorkArch({ content, logo }: Props) {
             >
               {featured && (
                 <>
-                  <h3 className="text-[clamp(0.7rem,2.8cqw,3rem)] leading-[1.15] font-semibold tracking-[0.06em] uppercase">
+                  <h3 className="text-[clamp(0.7rem,3.2cqw,3.6rem)] leading-[1.15] font-semibold tracking-[0.06em] uppercase">
                     {featured.title}
                   </h3>
-                  <p className="mt-[2cqw] hidden text-[clamp(0.75rem,1.35cqw,1.4rem)] md:block leading-relaxed tracking-[0.1em] uppercase">
+                  <p className="mt-[2.5cqw] hidden text-[clamp(0.75rem,1.9cqw,1.8rem)] md:block leading-relaxed tracking-[0.1em] uppercase">
                     {featured.description}
                   </p>
                 </>
@@ -273,7 +273,7 @@ export function WorkArch({ content, logo }: Props) {
             key={shown}
             ref={popRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-[calc(50%-23cqw)] z-20 w-[46cqw] lg:left-[calc(50%-13cqw)] lg:w-[26cqw]"
+            className="pointer-events-none absolute top-0 left-[calc(50%-23cqw)] z-20 w-[46cqw] lg:top-[-5.5cqw] lg:left-[calc(50%-14.5cqw)] lg:w-[29cqw]"
           >
             <div className="aspect-[3/4] overflow-hidden rounded-[1.5cqw] shadow-2xl lg:rounded-[0.4cqw]">
               <MediaFrame image={featured.image} label="" tone="warm" className="h-full w-full rounded-none" />
