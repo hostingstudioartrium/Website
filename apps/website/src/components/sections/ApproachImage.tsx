@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { playOnScrollDown } from "@/components/animations/playOnScrollDown";
+import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -28,8 +29,22 @@ export function ApproachImage({ title, tagline, imageSrc }: Props) {
       const titleEl = titleRef.current;
       if (!section || !image || !titleEl) return;
 
-      // Reduced motion: no pinning. The image and the title stay in place.
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Reduced motion: no animation. Show the image straight away.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(image, { opacity: 1 });
+        return;
+      }
+
+      // Phones and portrait tablets: no pinning. The image fades in once, when the section reaches the screen,
+      // and the page then scrolls on as normal.
+      if (isStacked()) {
+        gsap.fromTo(
+          image,
+          { opacity: 0 },
+          { opacity: 1, duration: 1.2, ease: "power1.out", scrollTrigger: { trigger: section, start: "top 85%", once: true } },
+        );
+        return;
+      }
 
       playOnScrollDown(
         section,
