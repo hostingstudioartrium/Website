@@ -76,7 +76,7 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
               // screen tall, so the video always reaches the bottom edge (the extra header-height is cut off below).
               start: () =>
                 `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
-              end: "+=300%",
+              end: "+=120%",
               pin: true,
               scrub: 1.2,
               invalidateOnRefresh: true,

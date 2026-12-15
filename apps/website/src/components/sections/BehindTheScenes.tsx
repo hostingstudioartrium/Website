@@ -20,7 +20,7 @@ type Props = {
   cardLogo?: string | null;
 };
 
-const SCROLL_PER_PHOTO = 60; // percent of the viewport height of scrolling for each photo that pops up
+const SCROLL_PER_PHOTO = 30; // percent of the viewport height of scrolling for each photo that pops up
 
 // Desktop: the photos fill the screen from the bottom edge up, edge to edge. Their tops form a staircase: the first
 // starts near the top of the screen, and each one after it starts lower. The heading sits in the open space above the

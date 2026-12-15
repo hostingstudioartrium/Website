@@ -33,7 +33,7 @@ const tones = ["light", "warm", "dark", "warm"] as const;
 const HOLD = 0.8;
 // How long the section stays pinned. Longer = more scrolling for the whole sequence.
 // The arch drop, the logo's pieces and the R filling with colour come before the four photos, so the pin is long.
-const PIN_LENGTH = "+=900%";
+const PIN_LENGTH = "+=250%";
 
 // Closing collage before the footer. While the section is pinned, the scroll brings the
 // ARTRIUM logo together piece by piece, then drops each photo with a pause after it. Once all have landed, a photo pops on

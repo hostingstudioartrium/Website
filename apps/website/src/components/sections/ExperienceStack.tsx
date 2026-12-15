@@ -34,7 +34,7 @@ const HOLD = 0.7; // length of the pause after each card lands, in steps, so the
 const END_HOLD = 0.6; // length of the pause after the last card lands, before the page moves on
 const THROW_SPIN = 90; // degrees: how far a thrown card spins around its own centre before it lands
 const THROW_SCALE = 1.15; // a thrown card starts a little larger, as if lifted off the table, and shrinks as it lands
-const SCROLL_PER_UNIT = 100; // percent of the viewport height of scrolling per unit of the timeline
+const SCROLL_PER_UNIT = 40; // percent of the viewport height of scrolling per unit of the timeline
 
 // The angle is measured from the flat baseline: 90 is upright, lower is flatter.
 // Cards hinge from one shared point (their top-left corner, which ends up at the bottom when they stand up), so

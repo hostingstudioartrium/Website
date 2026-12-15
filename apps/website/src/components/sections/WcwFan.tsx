@@ -127,7 +127,7 @@ export function WcwFan({ heading, body, items }: Props) {
             trigger: section,
             start: "top top",
                         // Phones: a shorter pin, so one swipe carries the cards out. Desktop keeps the full length.
-            end: () => `+=${count * (isStacked() ? 45 : 100)}%`,
+            end: () => `+=${count * (isStacked() ? 25 : 40)}%`,
             pin: true,
             invalidateOnRefresh: true,
             onRefresh: (self) => {
