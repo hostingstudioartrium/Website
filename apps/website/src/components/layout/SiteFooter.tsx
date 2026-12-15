@@ -55,6 +55,9 @@ export function SiteFooter({ content, settings }: Props) {
 
   return (
     <footer className="font-body relative bg-linen px-6 pt-10 pb-6 text-[#211c18] lg:h-[calc(var(--u)*43.5)] lg:p-0">
+      {/* Desktop: the design is 100 units wide (1 unit = --u). Centre that box in the window, so the footer is in the
+          middle whatever the window size or shape. Its blocks are placed inside this box. */}
+      <div className="lg:relative lg:mx-auto lg:h-full lg:w-[calc(var(--u)*100)]">
       {/* Heading: "Let's Create" in ink, the second line in italic rust, with a thin line underneath. */}
       <div className="lg:absolute lg:top-[calc(var(--u)*1.74)] lg:left-[calc(var(--u)*9)]">
         <h2 className="font-display inline-block border-b border-ink/20 pb-3 text-5xl leading-none capitalize lg:pb-[calc(var(--u)*0.9)] lg:text-[calc(var(--u)*5)]">
@@ -142,6 +145,7 @@ export function SiteFooter({ content, settings }: Props) {
           Privacy Policy{" "}
           <span className="mx-2 text-ink/30 lg:mx-[calc(var(--u)*0.8)]">/</span> Terms
         </span>
+      </div>
       </div>
     </footer>
   );
