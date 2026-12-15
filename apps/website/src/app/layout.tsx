@@ -9,7 +9,9 @@ import { BackToTop } from "@/components/ui/scroll/BackToTop";
 import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import { getPageSections, section } from "@/lib/content";
+import { PreloadImages } from "@/components/media/PreloadImages";
+import { getAllImageKeys, getPageSections, section } from "@/lib/content";
+import { mediaUrl } from "@/lib/media";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -56,6 +58,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const global = await getPageSections("global");
+  const photoUrls = (await getAllImageKeys()).map((key) => mediaUrl(key) ?? "");
 
   return (
     <html
@@ -71,6 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <CustomScrollbar />
         <BackToTop />
         <PageTransition />
+        <PreloadImages urls={photoUrls.filter(Boolean)} />
         {/* Without JavaScript nothing rises, so show the text where it is. */}
         <noscript>
           <style>{".rise-start { visibility: visible; } .site-loader { display: none; }"}</style>

@@ -1,5 +1,6 @@
 ﻿import {
   contentListSchema,
+  pageIds,
   defaultSectionData,
   projectDataSchema,
   sectionKeysForPage,
@@ -61,6 +62,18 @@ export async function getPageSections(page: PageId): Promise<PageSections> {
 /** Typed access to one section of a page. */
 export function section<K extends SectionKey>(sections: PageSections, key: K): SectionData<K> {
   return sections[key] as unknown as SectionData<K>;
+}
+
+/** Every photo key used by any page, found by searching all the section data. Used to preload photos. */
+export async function getAllImageKeys(): Promise<string[]> {
+  const keys = new Set<string>();
+  for (const page of pageIds) {
+    const sections = await getPageSections(page);
+    for (const match of JSON.stringify(sections).matchAll(/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)/g)) {
+      keys.add(match[0]);
+    }
+  }
+  return [...keys];
 }
 
 const defaultSettings: SettingsData = {
