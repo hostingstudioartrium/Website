@@ -63,6 +63,8 @@
 
 .flat {
   object-fit: contain;
+  /* A soft shadow that follows each picture's own outline, so every shape gets the same shadow. */
+  filter: drop-shadow(0 14px 16px rgba(92, 52, 32, 0.22));
 }
 
 .strip {

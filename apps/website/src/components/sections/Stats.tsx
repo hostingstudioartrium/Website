@@ -40,9 +40,6 @@ export function Stats({ content }: Props) {
             <dd className="font-body text-3xl leading-none font-light text-terracotta tabular-nums lg:text-[calc(var(--u)*2.1)]">
               <Rise delay={0.3 + index * 0.12}>{stat.value}</Rise>
             </dd>
-            <dd className="font-body text-3xl leading-none font-light text-terracotta tabular-nums lg:text-[calc(var(--u)*2.1)]">
-              {stat.value}
-            </dd>
           </div>
         ))}
       </dl>

@@ -15,6 +15,11 @@ type Props = { content: SectionData<"hwc.hero"> };
 export function HwcHero({ content }: Props) {
   return (
     <section className="relative flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*120)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
+      {/* A soft peach haze behind the gallery, like the target: light from the right and the centre, fading out. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_55%_45%,rgba(246,206,172,0.6),transparent_70%),radial-gradient(ellipse_35%_50%_at_95%_55%,rgba(242,190,156,0.5),transparent_70%)]"
+      />
       <span
         aria-hidden="true"
         className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*56)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--uy)*42.85)]"
