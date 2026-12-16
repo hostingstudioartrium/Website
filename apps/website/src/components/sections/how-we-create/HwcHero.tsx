@@ -14,7 +14,7 @@ type Props = { content: SectionData<"hwc.hero"> };
 // on the first screen there too. On a 16:10 or squarer screen --uy and --u are the same.
 export function HwcHero({ content }: Props) {
   return (
-    <section className="relative flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*120)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
+    <section className="relative flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
       {/* A soft peach haze behind the gallery, like the target: light from the right and the centre, fading out. */}
       <div
         aria-hidden="true"
@@ -22,7 +22,7 @@ export function HwcHero({ content }: Props) {
       />
       <span
         aria-hidden="true"
-        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*56)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--uy)*42.85)]"
+        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*46)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--uy)*42.85)]"
       />
 
       {/* The depth gallery: one flat picture that shifts with the cursor. Its width follows the screen height, so the
@@ -63,12 +63,12 @@ export function HwcHero({ content }: Props) {
       {/* A soft warm light behind the carousel, so the row sits in a lit space instead of an empty one. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute hidden lg:block lg:top-[calc(var(--uy)*74)] lg:left-0 lg:h-[calc(var(--uy)*40)] lg:w-full lg:bg-[radial-gradient(ellipse_45%_60%_at_50%_50%,rgba(255,150,80,0.6),transparent_70%),radial-gradient(ellipse_75%_70%_at_50%_55%,rgba(250,212,188,0.9),transparent_75%)]"
+        className="pointer-events-none absolute hidden lg:block lg:top-[calc(var(--uy)*60)] lg:left-0 lg:h-[calc(var(--uy)*50)] lg:w-full lg:bg-[radial-gradient(ellipse_45%_60%_at_50%_50%,rgba(255,150,80,0.6),transparent_70%),radial-gradient(ellipse_75%_70%_at_50%_55%,rgba(250,212,188,0.9),transparent_75%),radial-gradient(ellipse_30%_45%_at_18%_70%,rgba(244,168,190,0.55),transparent_70%),radial-gradient(ellipse_30%_45%_at_82%_35%,rgba(160,200,235,0.45),transparent_70%)]"
       />
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
         label="Selected spaces by Artrium Studio"
-        className="hidden aspect-[15/5] w-full lg:absolute lg:top-[calc(var(--uy)*80)] lg:left-0 lg:block"
+        className="hidden aspect-[15/5] w-full lg:absolute lg:top-[calc(var(--uy)*66)] lg:left-0 lg:block"
       />
       {/* Phones and upright tablets: big 2:3 photos that keep drifting sideways (hwc-strip in globals.css).
           The list is drawn twice so the loop never shows a gap; screen readers skip the second copy. */}
