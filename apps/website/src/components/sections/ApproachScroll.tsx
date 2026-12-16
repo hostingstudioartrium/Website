@@ -78,7 +78,8 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
                 `top ${document.querySelector("header")?.offsetHeight ?? 0}px`,
               end: "+=120%",
               pin: true,
-              scrub: 1.2,
+              // No smoothing: the video is on its last frame exactly when the pin releases.
+              scrub: true,
               invalidateOnRefresh: true,
               ...callbacks,
             },

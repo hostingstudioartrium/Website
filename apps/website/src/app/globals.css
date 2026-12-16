@@ -352,3 +352,12 @@ html[data-page-arch]::view-transition-new(site-header) {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
+
+/* How We Create hero gallery: on near-square desktop screens (the caption and the thumbnails would meet), start it a
+   little further right and make it narrower, so the thumbnails clear the caption and stop short of "More than a look". */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) and (max-aspect-ratio: 12/10) {
+  .hwc-gallery {
+    left: calc(var(--u) * 26);
+    width: min(calc(var(--u) * 58), calc((100vh - 235px) * 1.6));
+  }
+}
