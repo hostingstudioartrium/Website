@@ -33,7 +33,7 @@ export function HwcHero({ content }: Props) {
         <FlatGallery className="w-full" />
       </div>
 
-      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*4.65)] lg:block lg:text-[calc(var(--u)*1.25)] lg:text-ink">
+      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*4.65)] lg:block lg:text-[calc(var(--u)*1.6)] lg:text-ink">
         {content.themes.map((theme, index) => (
           <li key={index}>
             <Rise delay={index * 0.08}>{theme.label}</Rise>
@@ -42,7 +42,7 @@ export function HwcHero({ content }: Props) {
       </ul>
 
       <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--uy)*42.6)] lg:left-[calc(var(--u)*4.65)] lg:mt-0">
-        <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[calc(var(--u)*13)] lg:text-[calc(var(--u)*2.78)]">
+        <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[calc(var(--u)*21)] lg:text-[calc(var(--u)*3.9)]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={0.3 + index * 0.1}>
               {line}
@@ -55,7 +55,7 @@ export function HwcHero({ content }: Props) {
       </div>
 
       <div className="order-4 mt-10 flex pl-6 lg:absolute lg:top-[calc(var(--uy)*38.9)] lg:left-[calc(var(--u)*87.36)] lg:mt-0 lg:flex lg:h-[calc(var(--uy)*18.2)] lg:items-center lg:pl-[calc(var(--u)*2.08)]">
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*1.9)] lg:leading-[2]">
+        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*2.6)] lg:leading-[2]">
           {content.tagline}
         </p>
       </div>
@@ -68,7 +68,7 @@ export function HwcHero({ content }: Props) {
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
         label="Selected spaces by Artrium Studio"
-        className="hidden aspect-[15/4] w-full lg:absolute lg:top-[calc(var(--uy)*80)] lg:left-0 lg:block"
+        className="hidden aspect-[15/5] w-full lg:absolute lg:top-[calc(var(--uy)*80)] lg:left-0 lg:block"
       />
       {/* Phones and upright tablets: big 2:3 photos that keep drifting sideways (hwc-strip in globals.css).
           The list is drawn twice so the loop never shows a gap; screen readers skip the second copy. */}

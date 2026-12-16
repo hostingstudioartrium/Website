@@ -9,7 +9,7 @@ import { isSoftwareRendering } from "@/lib/softwareRendering";
 // The images sit on the inside of a ring. The camera is at the centre, so edge panels
 // are closer and look taller than the middle ones: that is the curved look.
 const RADIUS = 5;
-const PANEL_HEIGHT = 2.4;
+const PANEL_HEIGHT = 2.2;
 const SLOTS = 12; // panels around the ring; images repeat to fill them
 const SLOT_ANGLE = (Math.PI * 2) / SLOTS;
 const GAP = 0.02; // gap between panels, in radians
