@@ -41,7 +41,7 @@ export function HwcHero({ content }: Props) {
         ))}
       </ul>
 
-      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--uy)*42.6)] lg:left-[calc(var(--u)*4.65)] lg:mt-0">
+      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--uy)*38)] lg:left-[calc(var(--u)*4.65)] lg:mt-0">
         <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[calc(var(--u)*21)] lg:text-[calc(var(--u)*3.9)]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={0.3 + index * 0.1}>
@@ -68,7 +68,7 @@ export function HwcHero({ content }: Props) {
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
         label="Selected spaces by Artrium Studio"
-        className="hidden aspect-[15/5] w-full lg:absolute lg:top-[calc(var(--uy)*66)] lg:left-0 lg:block"
+        className="hidden aspect-[15/5] w-full lg:absolute lg:top-[calc(var(--uy)*68)] lg:left-0 lg:block"
       />
       {/* Phones and upright tablets: big 2:3 photos that keep drifting sideways (hwc-strip in globals.css).
           The list is drawn twice so the loop never shows a gap; screen readers skip the second copy. */}
