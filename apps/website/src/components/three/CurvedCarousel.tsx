@@ -9,7 +9,7 @@ import { isSoftwareRendering } from "@/lib/softwareRendering";
 // The images sit on the inside of a ring. The camera is at the centre, so edge panels
 // are closer and look taller than the middle ones: that is the curved look.
 const RADIUS = 5;
-const PANEL_HEIGHT = 2;
+const PANEL_HEIGHT = 2.4;
 const SLOTS = 12; // panels around the ring; images repeat to fill them
 const SLOT_ANGLE = (Math.PI * 2) / SLOTS;
 const GAP = 0.02; // gap between panels, in radians
@@ -100,7 +100,7 @@ export function CurvedCarousel({ urls, label }: CurvedCarouselProps) {
         aria-label={label}
         role="img"
         frameloop={onScreen ? "always" : "never"}
-        camera={{ position: [0, 0, 0], fov: 40 }}
+        camera={{ position: [0, 0, 0], fov: 36 }}
         dpr={lite ? 1 : [1, 1.5]}
         gl={{ antialias: !lite }}
         className="h-full w-full"

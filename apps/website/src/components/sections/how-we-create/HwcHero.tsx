@@ -63,7 +63,7 @@ export function HwcHero({ content }: Props) {
       {/* A soft warm light behind the carousel, so the row sits in a lit space instead of an empty one. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute hidden lg:block lg:top-[calc(var(--uy)*80)] lg:left-[10%] lg:h-[calc(var(--uy)*30)] lg:w-[80%] lg:bg-[radial-gradient(ellipse_at_center,rgba(255,190,110,0.45),transparent_70%)]"
+        className="pointer-events-none absolute hidden lg:block lg:top-[calc(var(--uy)*74)] lg:left-0 lg:h-[calc(var(--uy)*40)] lg:w-full lg:bg-[radial-gradient(ellipse_45%_60%_at_50%_50%,rgba(255,150,80,0.6),transparent_70%),radial-gradient(ellipse_75%_70%_at_50%_55%,rgba(250,212,188,0.9),transparent_75%)]"
       />
       <CurvedCarouselFrame
         urls={content.strip.map((item) => mediaUrl(item.image))}
