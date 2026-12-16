@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StatementBand } from "@/components/sections/StatementBand";
 import { WorkArch } from "@/components/sections/work/WorkArch";
@@ -7,6 +8,12 @@ import { getPageSections, getPublishedProjects, getSettings, section } from "@/l
 import { mediaUrl } from "@/lib/media";
 
 // Our work (/work/). Sections come from the CMS; the project gallery comes from the Projects collection.
+export const metadata = pageMetadata({
+  title: "Our Work",
+  description: "Selected projects by ARTRIUM, from exhibition stands and public spaces to immersive experiences.",
+  path: "/work/",
+});
+
 export default async function WorkPage() {
   const [sections, footer, settings, projects] = await Promise.all([
     getPageSections("work"),

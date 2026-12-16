@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CollageCta } from "@/components/sections/how-we-create/CollageCta";
 import { Gallery } from "@/components/sections/how-we-create/Gallery";
@@ -6,6 +7,12 @@ import { getPageSections, getSettings, section } from "@/lib/content";
 import { mediaUrl } from "@/lib/media";
 
 // How we create (/how-we-create/). Every section's copy and media comes from the CMS.
+export const metadata = pageMetadata({
+  title: "How We Create",
+  description: "How ARTRIUM works: a gallery of selected spaces and our creative process from first idea to build.",
+  path: "/how-we-create/",
+});
+
 export default async function HowWeCreatePage() {
   const [sections, footer, settings] = await Promise.all([
     getPageSections("how-we-create"),

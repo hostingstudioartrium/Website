@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { StatementBand } from "@/components/sections/StatementBand";
 import { ContactBanner } from "@/components/sections/contact/ContactBanner";
@@ -7,6 +8,12 @@ import { StudioVisit } from "@/components/sections/contact/StudioVisit";
 import { getPageSections, getSettings, section } from "@/lib/content";
 
 // Contact (/contact/). Sections come from the CMS; contact details come from Settings.
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Contact ARTRIUM to discuss an architecture, spatial design or experiential project.",
+  path: "/contact/",
+});
+
 export default async function ContactPage() {
   const [sections, footer, settings] = await Promise.all([
     getPageSections("contact"),

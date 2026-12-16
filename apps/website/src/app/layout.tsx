@@ -11,6 +11,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import { PreloadImages } from "@/components/media/PreloadImages";
 import { getAllImageKeys, getPageSections, section } from "@/lib/content";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
 
 const geistSans = Geist({
@@ -52,7 +53,23 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "ARTRIUM — Architecture & Experiential Design",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "ARTRIUM — Architecture & Experiential Design", template: "%s | ARTRIUM" },
+  description: "ARTRIUM is an architecture and experiential design studio creating spaces, places and experiences.",
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+};
+
+// Organisation details for search engines (schema.org). Add the address and phone when they are confirmed.
+const organisationData = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: SITE_URL + "/brand/artrium-logo.png",
   description: "ARTRIUM is an architecture and experiential design studio.",
 };
 
@@ -66,6 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${dmSerif.variable} ${playfair.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationData) }} />
         <SiteLoader />
         <SiteHeader content={section(global, "global.header")} />
         {children}
