@@ -1,6 +1,6 @@
 ﻿import type { SectionData } from "@artrium/shared";
 import { MediaFrame } from "@/components/media/MediaFrame";
-import DepthGallery from "@/components/media/DepthGallery";
+import FlatGallery from "@/components/media/FlatGallery";
 import { mediaUrl } from "@/lib/media";
 import { CurvedCarouselFrame } from "@/components/three/CurvedCarouselFrame";
 import { Rise } from "@/components/animations/Rise";
@@ -25,7 +25,7 @@ export function HwcHero({ content }: Props) {
       <div
         className="hwc-gallery order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*18.89)] lg:mx-0 lg:mt-0 lg:w-[min(calc(var(--u)*66),calc((100vh-235px)*1.6))]"
       >
-        <DepthGallery className="w-full" />
+        <FlatGallery className="w-full" />
       </div>
 
       <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*4.65)] lg:block lg:text-[calc(var(--u)*1.25)] lg:text-ink">
