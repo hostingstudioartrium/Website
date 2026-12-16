@@ -92,7 +92,7 @@ export function WorkArch({ content, logo }: Props) {
     alignRef.current = gsap.to(wheelRef.current, {
       rotation: rotation + offset,
       // Longer turns take a little longer, so every turn feels the same speed.
-      duration: reducedMotion() ? 0 : 0.35 + (Math.abs(offset) / 180) * 0.8,
+      duration: reducedMotion() ? 0 : 0.2 + (Math.abs(offset) / 180) * 0.4,
       ease: "power3.inOut",
       onComplete: () => setShown(index),
     });
@@ -185,7 +185,7 @@ export function WorkArch({ content, logo }: Props) {
           rotation: normalise(shown * step + currentRotation()),
           scale: card.offsetWidth / pop.offsetWidth,
         },
-        { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.45, ease: "power3.out" },
+        { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.3, ease: "power3.out" },
       );
     },
     { scope: sectionRef, dependencies: [shown] },
@@ -210,7 +210,7 @@ export function WorkArch({ content, logo }: Props) {
                 cardRefs.current[index] = element;
               }}
               className={cn(
-                "absolute top-1/2 left-1/2 aspect-[3/4] w-[25cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
+                "absolute top-1/2 left-1/2 aspect-[3/4] w-[25cqw] lg:w-[29cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
                 "transition-opacity duration-300",
                 // The popped card's slot empties, so it does not show behind the pop-out.
                 index === shown && "opacity-0",
