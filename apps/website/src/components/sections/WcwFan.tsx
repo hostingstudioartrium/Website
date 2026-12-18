@@ -33,6 +33,7 @@ const staticStyle = (index: number) =>
 // Offsets are percentages of the card's own width, so they stay right when the window is resized.
 // Cards scale from their right edge, so each one's right edge lands exactly on its offset.
 const stateFor = (position: number) => {
+  if (position < 0) return { xPercent: 240, opacity: 0, scale: 1, zIndex: 200 }; // waiting off to the right
   if (position > VISIBLE - 1) {
     return { xPercent: OFFSETS[VISIBLE - 1]! * 100, opacity: 0, scale: SCALES[VISIBLE - 1]! * 0.9, zIndex: 0 };
   }
@@ -41,7 +42,7 @@ const stateFor = (position: number) => {
 
 // The hero: the heading on the left, a stack of images on the right.
 // The section is a normal part of the page: no pinning and no spacer, so nothing can snap or jump while scrolling.
-// When the section comes into view, the cards slide in once, the back of the stack first, then the front.
+// As you scroll past the section, the cards leave the stack one at a time. Scrolling back reverses it.
 // Reduced motion: the stack is shown straight away.
 export function WcwFan({ heading, body, items }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -60,26 +61,18 @@ export function WcwFan({ heading, body, items }: Props) {
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      // The intro: each card starts a little to the right and transparent, then settles into its place.
-      // The back card (highest index) starts first, so the stack builds from the back to the front.
-      const intro = gsap.timeline({ paused: true });
-      cards.forEach((card, index) => {
-        const to = stateFor(index);
-        intro.fromTo(
-          card,
-          { xPercent: to.xPercent + 18, opacity: 0, scale: to.scale },
-          { xPercent: to.xPercent, opacity: to.opacity, scale: to.scale, duration: 0.9, ease: "power3.out", immediateRender: false },
-          (count - 1 - index) * 0.12,
-        );
+      // The exit, tied to the scroll: one step per card. It runs as the section moves up the screen, so it plays while
+      // you scroll past it and reverses when you scroll back. Nothing is pinned, so nothing can snap.
+      const exit = gsap.timeline({
+        defaults: { duration: 1, ease: "power1.inOut" },
+        scrollTrigger: { trigger: section, start: "top top", end: "bottom top", scrub: true },
       });
-
-      // Play once, when the top of the section reaches three-quarters of the way down the screen.
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top 75%",
-        once: true,
-        onEnter: () => intro.play(0),
-      });
+      for (let step = 0; step < count; step++) {
+        cards.forEach((card, index) => {
+          // A card that has already left stays where it is.
+          if (index >= step) exit.to(card, stateFor(index - step - 1), step);
+        });
+      }
     },
     { scope: sectionRef },
   );
