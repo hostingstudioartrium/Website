@@ -25,7 +25,9 @@ export function Hero({ content }: Props) {
 
       {/* Client logos: a white strip under the image, so it is seen only after scrolling. White, because most logos are
           drawn for white paper; the black and dark blue ones could not be seen on the dark image. */}
-      <div className="flex h-[110px] items-center bg-white lg:h-[calc(var(--u)*8)]">
+      {/* The space above the logos is one logo height (2.5rem; desktop 3.3u). The same space below them is the top
+          padding of the next section (FeaturedTrio). */}
+      <div className="bg-white pt-10 lg:pt-[calc(var(--u)*3.3)]">
         <div className="logo-marquee w-full">
           <ClientLogos clients={content.clients} />
         </div>

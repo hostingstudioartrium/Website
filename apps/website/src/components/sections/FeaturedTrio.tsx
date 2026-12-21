@@ -103,8 +103,10 @@ export function FeaturedTrio({ content }: Props) {
     { scope: sectionRef },
   );
 
+  // Top padding = the part of the centre photo that pops out above the row (9.75vw; desktop 3.65u) + one logo height
+  // (2.5rem; desktop 3.3u), so the client logos above stand exactly in the middle between the hero and this photo.
   return (
-        <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden pt-16 pb-4 lg:py-[calc(var(--u)*8.85)]">
+        <section ref={sectionRef} className="trio-marquee relative z-10 overflow-hidden pt-[calc(2.5rem+9.75vw)] pb-4 lg:pt-[calc(var(--u)*6.95)] lg:pb-[calc(var(--u)*8.85)]">
       <div className="trio-marquee-track">
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-[8.8vw] pr-[8.8vw] lg:gap-[calc(var(--u)*8.8)] lg:pr-[calc(var(--u)*8.8)]">
