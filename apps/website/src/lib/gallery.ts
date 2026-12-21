@@ -15,7 +15,7 @@ type GalleryItem = SectionData<"hwc.hero">["gallery"][number];
 const isStarter = (key: string | null) => key !== null && starterPhotoKeys.has(key);
 
 /** Starter photos are part of the website itself (public/gallery-photos); uploaded ones come from the media store. */
-const photoUrl = (key: string | null) => (isStarter(key) ? `/gallery-photos/${key}` : mediaUrl(key));
+export const photoUrl = (key: string | null) => (isStarter(key) ? `/gallery-photos/${key}` : mediaUrl(key));
 
 function toPhoto({ name, image, phoneImage }: GalleryItem): GalleryPhoto | null {
   const wide = photoUrl(image);

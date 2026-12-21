@@ -1,33 +1,24 @@
 type Props = {
   className?: string;
-  /** Colour of the outline. */
+  /** Colour of the lines. */
   line: string;
-  /** Background colour behind the arch: it hollows out each band so it reads as a double line, as in the design. */
-  background: string;
-  /** Close the arch with a base line (the "A different way" section) or let the legs run off the bottom (Vision). */
-  base?: boolean;
 };
 
-// The brand arch from the logo, drawn as faint line art: three nested arches and a vertical line, each band an
-// outlined double line. Scales to its box width.
-export function ArchMotif({ className, line, background, base = false }: Props) {
-  const bottom = base ? 410 : 460;
-  const paths = [
-    `M12 ${bottom} V200 A188 188 0 0 1 388 200 V${bottom}`,
-    `M80 ${bottom} V205 A120 120 0 0 1 320 205 V${bottom}`,
-    `M140 ${bottom} V210 A60 60 0 0 1 260 210 V${bottom}`,
-    `M226 12 V${bottom}`,
-    ...(base ? [`M6 ${bottom} H394`] : []),
-  ];
-
+// The arch of the ARTRIUM logo (public/brand/artrium-logo.png), traced from the file: a half outer arch that stops at a
+// vertical line, which drops through the middle arches and ends in a small hook, all standing on one ground line.
+// Used as large, faint line art behind sections, with thinner lines than the small logo. Scales to its box width.
+export function ArchMotif({ className, line }: Props) {
   return (
-    <svg viewBox={`0 0 400 ${base ? 422 : 460}`} fill="none" aria-hidden="true" className={className} preserveAspectRatio="xMidYMin meet">
-      {paths.map((d) => (
-        <path key={`o${d}`} d={d} stroke={line} strokeWidth={12} strokeLinejoin="round" />
-      ))}
-      {paths.map((d) => (
-        <path key={`i${d}`} d={d} stroke={background} strokeWidth={8} strokeLinejoin="round" />
-      ))}
+    <svg viewBox="0 0 304 329" fill="none" stroke={line} strokeWidth={3.5} aria-hidden="true" className={className} preserveAspectRatio="xMidYMin meet">
+      {/* One path, so lines that cross do not add up to a darker spot when the colour is see-through. */}
+      <path
+        d={[
+          "M7.5 325 V179 A173.5 172 0 0 1 181 7.5 V151 H177 A20 20 0 0 0 157 171 V325", // half outer arch, line and hook
+          "M53.5 325 V177.5 A127.5 123.5 0 0 1 181 54 A119 123.5 0 0 1 300 177.5 V325", // middle arch
+          "M106 325 V172.5 A75 69.5 0 0 1 181 103 A65 69.5 0 0 1 246 172.5 V325", // inner arch
+          "M4 325 H303.5", // ground
+        ].join(" ")}
+      />
     </svg>
   );
 }

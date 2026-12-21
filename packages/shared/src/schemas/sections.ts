@@ -99,8 +99,14 @@ const starterGallery = [
   { name: "Restofair India", image: "241af132-f36a-4cf1-940b-a1c84d37c9ce.webp", phoneImage: "b18e352d-5a4b-4fa0-aef9-3d8e6876ed53.webp" },
 ];
 
+/** The first photo behind the home page's statistics; it ships with the code in the same way. */
+const starterStatsPhoto = "89851444-f9aa-4899-b068-594fd2292db6.webp";
+
 /** Photo keys that ship with the code instead of being uploaded. */
-export const starterPhotoKeys: ReadonlySet<string> = new Set(starterGallery.flatMap((item) => [item.image, item.phoneImage]));
+export const starterPhotoKeys: ReadonlySet<string> = new Set([
+  ...starterGallery.flatMap((item) => [item.image, item.phoneImage]),
+  starterStatsPhoto,
+]);
 
 export const sectionDefinitions = {
   // Global, shown in the footer on every page
@@ -196,8 +202,9 @@ export const sectionDefinitions = {
       "Whether shaping an architectural residence, conceiving a bespoke spatial monograph, or curating a private collection, our partners engage in direct, tactile dialogues from inception to realization.",
       500,
     ),
+    backgroundImage: image("Background photo (wide, 2400 px or more; it is darkened so the text stays readable; empty: white background)", starterStatsPhoto),
     stats: list(
-      "Statistics",
+      "Statistics (one square each, up to 4)",
       "Statistic",
       { value: text("Value (the number counts up; +, % and M stay)", "250+", 12), label: text("Label", "Projects delivered", 70) },
       [

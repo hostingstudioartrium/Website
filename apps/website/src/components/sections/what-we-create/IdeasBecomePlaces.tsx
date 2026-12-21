@@ -54,9 +54,7 @@ export function IdeasBecomePlaces({ content }: Props) {
     <section className="relative overflow-hidden bg-white px-6 py-12 lg:px-0 lg:[--u:1vw] lg:pt-[calc(var(--u)*3.05)] lg:pb-[calc(var(--u)*3)]">
       <ArchMotif
         line="#f4e4df"
-        background="#ffffff"
-        base
-        className="pointer-events-none absolute top-[calc(var(--u)*15.6)] left-[calc(var(--u)*33.4)] hidden w-[calc(var(--u)*32.6)] lg:block"
+        className="pointer-events-none absolute top-[calc(var(--u)*15.6)] left-1/2 hidden w-[calc(var(--u)*32.6)] -translate-x-1/2 lg:block"
       />
 
       <div className="relative space-y-16 lg:space-y-[calc(var(--u)*3.27)]">

@@ -206,9 +206,7 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
       <div className="relative z-10 w-full px-6 pt-8 pb-12 lg:w-1/2 lg:px-[calc(var(--u)*4.5)] lg:py-0">
         <ArchMotif
           line="#ece0d5"
-          background="#f9f4f0"
-          base
-          className="pointer-events-none absolute top-[calc(var(--u)*-6.75)] left-[calc(var(--u)*28.9)] hidden w-[calc(var(--u)*41)] lg:block"
+          className="pointer-events-none absolute top-[calc(var(--u)*-6.75)] left-full hidden w-[calc(var(--u)*37.5)] -translate-x-1/2 lg:block"
         />
 
         <div className="relative">
