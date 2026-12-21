@@ -79,7 +79,7 @@ body {
   display: flex;
   width: max-content;
   align-items: center;
-  animation: logo-marquee 40s linear infinite;
+  animation: logo-marquee var(--marquee-time, 40s) linear infinite; /* the time is set by ClientLogos.tsx */
 }
 
 @media (prefers-reduced-motion: reduce) {

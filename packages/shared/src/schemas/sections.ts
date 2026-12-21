@@ -141,7 +141,7 @@ export const sectionDefinitions = {
     subline: text("Subline", "Spaces shaped with purpose. Experiences created with imagination.", 200),
     backgroundImage: image("Background image"),
     backgroundVideo: video("Background video (plays instead of the image when set)"),
-    clients: list("Client logos", "Client", { name: text("Name (shown if no logo)", "Client", 60), logo: image("Logo image (white or transparent PNG works best)") }, clientNames, 12),
+    clients: list("Client logos (only clients with a logo are shown; names are shown while no logo is uploaded at all)", "Client", { name: text("Name", "Client", 60), logo: image("Logo image (white or transparent PNG works best)") }, clientNames, 12),
   }),
   "home.trio": defineSection("home", "Featured Images (scrolling)", {
     images: list("Images", "Image", { image: image("Image") }, [{ image: null }, { image: null }, { image: null }], 12),

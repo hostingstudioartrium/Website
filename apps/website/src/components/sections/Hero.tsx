@@ -1,6 +1,6 @@
 ﻿import type { SectionData } from "@artrium/shared";
+import { ClientLogos } from "@/components/sections/ClientLogos";
 import { MediaFrame } from "@/components/media/MediaFrame";
-import { mediaUrl } from "@/lib/media";
 
 type Props = { content: SectionData<"home.hero"> };
 
@@ -27,25 +27,7 @@ export function Hero({ content }: Props) {
 
         {/* Client logos: on top of the image, along its bottom 82px. */}
         <div className="logo-marquee absolute inset-x-0 bottom-0 z-10 flex h-[82px] items-center lg:h-[calc(var(--u)*5.7)]">
-          <div className="logo-marquee-track">
-            {/* The list is rendered twice so the track can loop seamlessly. The second copy is hidden from screen readers. */}
-            {[0, 1].map((copy) => (
-              <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-14 pr-14 lg:gap-[calc(var(--u)*3.9)] lg:pr-[calc(var(--u)*3.9)]">
-                {content.clients.map((client, index) => {
-                  // Older saved content has no logo field, so treat a missing logo like an empty one.
-                  const logo = mediaUrl(client.logo);
-                  return logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img key={index} src={logo} alt={copy === 0 ? client.name : ""} className="h-10 w-auto shrink-0 object-contain lg:h-[calc(var(--u)*3.3)]" />
-                  ) : (
-                    <span key={index} className="font-body shrink-0 text-sm tracking-[0.25em] whitespace-nowrap text-white/60 uppercase lg:text-[calc(var(--u)*1)]">
-                      {client.name}
-                    </span>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
+          <ClientLogos clients={content.clients} />
         </div>
       </div>
     </section>
