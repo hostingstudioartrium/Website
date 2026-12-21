@@ -53,6 +53,7 @@ const social = ["Instagram", "LinkedIn", "YouTube", "Email"];
 // Phones: one screen tall. Heading, then the line animation, then Explore and Connect side by side, then Get in touch.
 export function SiteFooter({ content, settings }: Props) {
   const [firstLine, ...restLines] = content.heading.split("\n");
+  const video = mediaUrl(content.animationVideo);
 
   return (
     <footer className="font-body relative bg-linen px-6 pt-10 pb-6 text-[#211c18] lg:h-[calc(var(--u)*43.5)] lg:p-0">
@@ -87,9 +88,16 @@ export function SiteFooter({ content, settings }: Props) {
         className="hidden border-l border-ink/15 lg:absolute lg:top-[calc(var(--u)*2)] lg:left-[calc(var(--u)*36.9)] lg:block lg:h-[calc(var(--u)*17.6)]"
       />
 
-      {/* The animation: uploaded in the admin, or the built-in line drawing. On phones it is a short band between the button and the columns. */}
-      <div className="mt-6 h-20 w-full lg:absolute lg:top-[calc(var(--u)*2.9)] lg:left-[calc(var(--u)*46)] lg:mt-0 lg:h-[calc(var(--u)*14.9)] lg:w-[calc(var(--u)*39.2)]">
-        <FooterAnimation video={mediaUrl(content.animationVideo)} image={mediaUrl(content.animationImage)} />
+      {/* The animation: uploaded in the admin, or the built-in line drawing. On phones it is a short band between the button and the columns.
+          A video gets a taller box, because videos are less wide than the drawing. */}
+      <div
+        className={`mt-6 w-full lg:absolute lg:left-[calc(var(--u)*46)] lg:mt-0 lg:w-[calc(var(--u)*39.2)] ${
+          video
+            ? "h-40 lg:top-[calc(var(--u)*1.6)] lg:h-[calc(var(--u)*20.6)]"
+            : "h-20 lg:top-[calc(var(--u)*2.9)] lg:h-[calc(var(--u)*14.9)]"
+        }`}
+      >
+        <FooterAnimation video={video} image={mediaUrl(content.animationImage)} />
       </div>
 
       {/* Divider lines, desktop only. */}

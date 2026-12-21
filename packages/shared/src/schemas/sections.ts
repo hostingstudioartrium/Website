@@ -129,7 +129,7 @@ export const sectionDefinitions = {
     heading: textarea("Heading", "Let's create\nwhat's next.", 120),
     cta: text("Button text", "Start a conversation", 60),
     copyright: text("Copyright line", "© 2026 ARTRIUM Studio. All rights reserved.", 120),
-    animationVideo: video("Animation: video (MP4 or WebM, wide, about 2.6:1, white background; plays without sound and repeats)"),
+    animationVideo: video("Animation: video (MP4 or WebM, wide, 16:9 or wider; plays without sound and repeats)"),
     animationImage: image("Animation: GIF or image (used when there is no video; when both are empty, the line drawing is shown)"),
   }),
 

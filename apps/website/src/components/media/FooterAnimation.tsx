@@ -10,14 +10,14 @@ type Props = {
   image: string | null;
 };
 
-// multiply: a white background disappears into the footer's colour, so a drawing on white shows no box around it.
-const mediaClass = "h-full w-full object-contain mix-blend-multiply";
-
 /** The footer's animation: the one uploaded in the admin (Global, Footer), or else the built-in line drawing. */
 export function FooterAnimation({ video, image }: Props) {
   if (video) return <FooterVideo src={video} />;
-  // eslint-disable-next-line @next/next/no-img-element
-  if (image) return <img src={image} alt="" loading="lazy" className={mediaClass} />;
+  if (image) {
+    // multiply: a white background disappears into the footer's colour, so a drawing on white shows no box around it.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={image} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />;
+  }
   return <LineSketch />;
 }
 
@@ -38,5 +38,6 @@ function FooterVideo({ src }: { src: string }) {
     return () => observer.disconnect();
   }, [src]);
 
-  return <video ref={ref} src={src} muted loop playsInline preload="none" aria-hidden="true" className={mediaClass} />;
+  // No blending here: videos keep their true colours.
+  return <video ref={ref} src={src} muted loop playsInline preload="none" aria-hidden="true" className="h-full w-full object-contain" />;
 }
