@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { SectionData } from "@artrium/shared";
 
+import { playOnEnter } from "@/components/animations/playOnEnter";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { isStacked } from "@/lib/layout";
 
@@ -70,8 +71,9 @@ export function FeaturedTrio({ content }: Props) {
   }, []);
 
     // Entrance, when the section comes into view: each image rises from below, unmasking from its bottom edge and
-  // settling from a slight zoom, one after another. It plays each time the reader scrolls down to it, never in
-  // reverse (see playOnEnter). It moves an inner wrapper, because the centre pop above sets the card's scale every frame.
+  // settling from a slight zoom, one after another. It plays once on the way down, and
+  // again after a return to the top of the page (see playOnEnter). It moves an inner wrapper, because the centre pop
+  // above sets the card's scale every frame.
   useGSAP(
     () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -94,16 +96,9 @@ export function FeaturedTrio({ content }: Props) {
         clearProps: "clipPath",
       });
 
-      // Play each time the reader scrolls down into the section. When they scroll back above it, reset the photos to
-      // their hidden start, so the next scroll down plays the rise again. The reset happens below the screen, so it
-      // is never seen.
-      ScrollTrigger.create({
-        trigger: root,
-        start: "top 80%",
-        end: "bottom top",
-        onEnter: () => timeline.play(0),
-        onLeaveBack: () => timeline.pause(0),
-      });
+      // Play once on the way down, then keep the photos. They hide again only when the reader is back at the very top
+      // of the page and the row is below the screen, so they never vanish while they can be seen.
+      playOnEnter(root, timeline);
     },
     { scope: sectionRef },
   );
