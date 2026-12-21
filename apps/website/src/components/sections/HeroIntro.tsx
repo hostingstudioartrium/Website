@@ -14,10 +14,10 @@ type Props = {
 };
 
 // The opening, in seconds. Change these to make it slower or faster.
-const BLACK = 1.2; // only the text, on black
-const APPEAR = 2; // the image comes up, dim, behind the text
-const TOGETHER = 1; // text and image together
-const CLEAR = 1.8; // the image brightens fully while the text fades away
+const BLACK = 0.5; // only the text, on black
+const APPEAR = 1; // the image comes up, dim, behind the text
+const TOGETHER = 0.5; // text and image together
+const CLEAR = 1; // the image brightens fully while the text fades away
 const DIM = 0.4; // how bright the image is while the text is on it
 
 const event = (target: EventTarget, name: string) =>

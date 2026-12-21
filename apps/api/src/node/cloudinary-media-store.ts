@@ -32,6 +32,13 @@ function publicIdOf(key: string): string {
   return kindOf(key) === "raw" ? key : key.slice(0, -extname(key).length);
 }
 
+// Cloudinary delivers videos re-encoded: a .webm came back as an H.264 MP4, which cannot be transparent. Raw files are
+// delivered exactly as uploaded, so .webm files go there. The free plan takes raw files up to 10 MB; a bigger .webm is
+// stored as a normal video (it plays, without transparency).
+const RAW_MAX_BYTES = 10 * 1024 * 1024;
+
+const isWebm = (key: string) => extname(key).toLowerCase() === ".webm";
+
 /** Cloudinary's signature: SHA-1 of the sorted parameters followed by the API secret. */
 function sign(params: Record<string, string>, secret: string): string {
   const text = Object.keys(params)
@@ -49,16 +56,36 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
   const base = `https://api.cloudinary.com/v1_1/${options.cloudName}`;
   const auth = `Basic ${Buffer.from(`${options.apiKey}:${options.apiSecret}`).toString("base64")}`;
 
-  const deliveryUrl = (key: string) => {
-    const kind = kindOf(key);
+  const deliveryUrl = (key: string, kind = kindOf(key)) => {
     const id = kind === "raw" ? key : publicIdOf(key) + extname(key).toLowerCase();
     return `https://res.cloudinary.com/${options.cloudName}/${kind}/upload/${id}`;
   };
 
+  /** Fetches a file. A .webm is looked for among the raw files first, then among the videos (older or big uploads). */
+  const deliver = async (key: string, init: RequestInit): Promise<{ response: Response; raw: boolean }> => {
+    if (isWebm(key)) {
+      const response = await fetch(deliveryUrl(key, "raw"), init);
+      if (response.ok) return { response, raw: true };
+      await response.body?.cancel();
+    }
+    return { response: await fetch(deliveryUrl(key), init), raw: kindOf(key) === "raw" };
+  };
+
+  const destroy = async (kind: Kind, publicId: string) => {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const params = { public_id: publicId, timestamp };
+    const form = new FormData();
+    form.append("public_id", publicId);
+    form.append("timestamp", timestamp);
+    form.append("api_key", options.apiKey);
+    form.append("signature", sign(params, options.apiSecret));
+    await fetch(`${base}/${kind}/destroy`, { method: "POST", body: form });
+  };
+
   return {
     async put(key, data) {
-      const kind = kindOf(key);
-      const publicId = publicIdOf(key);
+      const kind = isWebm(key) && data.byteLength <= RAW_MAX_BYTES ? "raw" : kindOf(key);
+      const publicId = kind === "raw" ? key : publicIdOf(key);
       const timestamp = String(Math.floor(Date.now() / 1000));
       const params = { public_id: publicId, timestamp };
       const form = new FormData();
@@ -72,14 +99,14 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
     },
 
     async size(key) {
-      const response = await fetch(deliveryUrl(key), { method: "HEAD" });
+      const { response } = await deliver(key, { method: "HEAD" });
       if (!response.ok) return null;
       const length = Number(response.headers.get("content-length"));
       return Number.isFinite(length) ? length : null;
     },
 
     async get(key, range?: ByteRange): Promise<MediaObject | null> {
-      const response = await fetch(deliveryUrl(key), {
+      const { response, raw } = await deliver(key, {
         headers: range ? { Range: `bytes=${range.start}-${range.end}` } : undefined,
       });
       if (!response.ok || !response.body) return null;
@@ -89,7 +116,8 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
       return {
         body: response.body,
         size: Number.isFinite(total) ? total : 0,
-        contentType: response.headers.get("content-type") ?? CONTENT_TYPES[extname(key).toLowerCase()] ?? "application/octet-stream",
+        // Raw files come without a useful type, so theirs is taken from the file name.
+        contentType: (raw ? null : response.headers.get("content-type")) ?? CONTENT_TYPES[extname(key).toLowerCase()] ?? "application/octet-stream",
         etag: response.headers.get("etag") ?? `"${key}"`,
       };
     },
@@ -113,15 +141,8 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
     },
 
     async delete(key) {
-      const timestamp = String(Math.floor(Date.now() / 1000));
-      const publicId = publicIdOf(key);
-      const params = { public_id: publicId, timestamp };
-      const form = new FormData();
-      form.append("public_id", publicId);
-      form.append("timestamp", timestamp);
-      form.append("api_key", options.apiKey);
-      form.append("signature", sign(params, options.apiSecret));
-      await fetch(`${base}/${kindOf(key)}/destroy`, { method: "POST", body: form });
+      if (isWebm(key)) await destroy("raw", key);
+      await destroy(kindOf(key), publicIdOf(key));
     },
   };
 }

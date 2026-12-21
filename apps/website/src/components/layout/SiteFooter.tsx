@@ -97,7 +97,7 @@ export function SiteFooter({ content, settings }: Props) {
             : "h-20 lg:top-[calc(var(--u)*2.9)] lg:h-[calc(var(--u)*14.9)]"
         }`}
       >
-        <FooterAnimation video={video} image={mediaUrl(content.animationImage)} />
+        <FooterAnimation video={video} safariVideo={mediaUrl(content.animationVideoSafari)} image={mediaUrl(content.animationImage)} />
       </div>
 
       {/* Divider lines, desktop only. */}
