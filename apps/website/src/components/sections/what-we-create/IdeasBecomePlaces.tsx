@@ -1,15 +1,23 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { SectionData } from "@artrium/shared";
 import { ArchMotif } from "@/components/media/ArchMotif";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { STACKED_QUERY } from "@/lib/layout";
 import { mediaUrl } from "@/lib/media";
 import { Rise } from "@/components/animations/Rise";
 
 type Props = { content: SectionData<"wcw.ideas"> };
 
-// Shows the row's video, paused, and plays it while the pointer is over it. Without a video, shows the image.
+const AUTOPLAY_DELAY = 500; // milliseconds a video has to be in view on a phone before it starts
+
+// Phones and touch screens have no hover, so there the videos start by themselves.
+const AUTOPLAY_QUERY = `${STACKED_QUERY}, (hover: none), (pointer: coarse)`;
+
+// Shows the row's video, paused. With a mouse it plays while the pointer is over it. On phones and touch screens it
+// starts by itself, AUTOPLAY_DELAY after at least half of it is in view, and pauses when it leaves the screen.
+// Without a video, shows the image.
 function HoverMedia({ image, video, label, className, tone }: {
   image: string | null;
   video: string | null;
@@ -18,7 +26,34 @@ function HoverMedia({ image, video, label, className, tone }: {
   tone: "warm" | "dark";
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const autoplays = useRef(false);
   const src = mediaUrl(video);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !window.matchMedia(AUTOPLAY_QUERY).matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // plays on touch only
+
+    autoplays.current = true;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (!entry?.isIntersecting) return element.pause();
+        timer = window.setTimeout(() => {
+          element.muted = true; // phones only let silent videos start by themselves
+          element.play().catch(() => undefined); // refused (for example in battery saver): a touch still starts it
+        }, AUTOPLAY_DELAY);
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(element);
+    return () => {
+      autoplays.current = false;
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [src]);
 
     const popOut = "rounded-2xl transition-[transform,box-shadow] duration-[800ms] ease-in-out will-change-transform hover:z-10 lg:hover:scale-[1.22] hover:shadow-[0_35px_60px_-15px_rgba(29,27,26,0.45)]";
 
@@ -28,7 +63,10 @@ function HoverMedia({ image, video, label, className, tone }: {
     <div
       className={`relative overflow-hidden ${className} ${popOut}`}
       onMouseEnter={() => void ref.current?.play().catch(() => undefined)}
-      onMouseLeave={() => ref.current?.pause()}
+      onMouseLeave={() => {
+        // A touch elsewhere also counts as "mouse leave" on phones: it must not stop a video that plays by itself.
+        if (!autoplays.current) ref.current?.pause();
+      }}
     >
       <video
         ref={ref}
