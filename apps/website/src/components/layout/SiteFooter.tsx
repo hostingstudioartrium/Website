@@ -2,8 +2,9 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import type { SectionData, SettingsData } from "@artrium/shared";
-import { LineSketch } from "@/components/media/LineSketch";
+import { FooterAnimation } from "@/components/media/FooterAnimation";
 import { Rise } from "@/components/animations/Rise";
+import { mediaUrl } from "@/lib/media";
 
 type Props = {
   content: SectionData<"global.footer">;
@@ -86,9 +87,9 @@ export function SiteFooter({ content, settings }: Props) {
         className="hidden border-l border-ink/15 lg:absolute lg:top-[calc(var(--u)*2)] lg:left-[calc(var(--u)*36.9)] lg:block lg:h-[calc(var(--u)*17.6)]"
       />
 
-      {/* The line animation. On phones it is a short band between the button and the columns. */}
+      {/* The animation: uploaded in the admin, or the built-in line drawing. On phones it is a short band between the button and the columns. */}
       <div className="mt-6 h-20 w-full lg:absolute lg:top-[calc(var(--u)*2.9)] lg:left-[calc(var(--u)*46)] lg:mt-0 lg:h-[calc(var(--u)*14.9)] lg:w-[calc(var(--u)*39.2)]">
-        <LineSketch />
+        <FooterAnimation video={mediaUrl(content.animationVideo)} image={mediaUrl(content.animationImage)} />
       </div>
 
       {/* Divider lines, desktop only. */}
