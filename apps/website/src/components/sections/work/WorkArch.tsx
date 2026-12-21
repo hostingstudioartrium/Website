@@ -193,7 +193,9 @@ export function WorkArch({ content, logo }: Props) {
 
   return (
     // pb-0: the orange statement band that follows sits directly under the dome.
-    <section ref={sectionRef} className="overflow-x-clip pt-16 pb-0 lg:pt-[calc(var(--u)*10)]">
+    // overflow-clip: the lower half of the wheel is hidden by the clip-path below, but a clip-path keeps its space.
+    // Without this, that hidden half makes the page longer and leaves an empty band under the footer.
+    <section ref={sectionRef} className="overflow-clip pt-16 pb-0 lg:pt-[calc(var(--u)*10)]">
       {/* The stage: the top half of the wheel. It clips only top and bottom, so cards run out to the screen edges.
           Desktop: 25:14, and never taller than the screen under the header (max-w = that height x 25/14), so the
           dome and its text are always on screen. Phones: square, taller, for a bigger wheel and the popped picture with its tag. */}
