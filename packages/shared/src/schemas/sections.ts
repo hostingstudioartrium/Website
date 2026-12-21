@@ -299,9 +299,6 @@ export const sectionDefinitions = {
     heading: text("Heading", "Our Gallery", 60),
     caption: text("Caption", "A collection of our selected works", 120),
     tagline: text("Tagline", "More than a look", 60),
-    subtagline: text("Subtagline", "Spaces shaped with purpose", 80),
-    heroImage: image("Hero image"),
-    model: model("3D model (replaces the hero image when set; drag to rotate, scroll to zoom)"),
     themes: list("Themes", "Theme", { label: text("Label", "Spaces", 30) }, [
       { label: "Spaces" },
       { label: "Places" },
