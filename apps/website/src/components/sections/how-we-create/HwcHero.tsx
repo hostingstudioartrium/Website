@@ -4,30 +4,30 @@ import FlatGallery from "@/components/media/FlatGallery";
 import { galleryPhotos } from "@/lib/gallery";
 import { mediaUrl } from "@/lib/media";
 import { CurvedCarouselFrame } from "@/components/three/CurvedCarouselFrame";
+import { FrameWaves, HeroWaves } from "@/components/sections/how-we-create/HeroWaves";
 import { Rise } from "@/components/animations/Rise";
 
 type Props = { content: SectionData<"hwc.hero"> };
 
-// Figma (1440 frame, sizes in vw = px / 14.4): model 896×1344 at x 272, y 87; circle 617 at x 67, y 1020;
-// themes at x 64, y 259; heading at y 620; right text at x 1289, y 591 with its line at x 1258; strip from y 1630.
-// On desktop, widths and text use the screen width (--u: 1vw), so the hero always fills the width. Heights and top
-// positions use --uy, which also shrinks on wide, short screens (16:9 and wider), so the model and the heading are
-// on the first screen there too. On a 16:10 or squarer screen --uy and --u are the same.
+// The thin orange line beside the themes and the tagline. It is as tall as the text next to it.
+const LINE = "absolute inset-y-0 w-[3px] rounded-full bg-gradient-to-b from-[#e08a5e] via-[#cf5f34] to-[#e08a5e]";
+
+// First screen, from the design: soft waves behind everything, the themes and the heading on the left, the gallery in a
+// white frame in the middle, the tagline on the right, with a thin orange line beside the themes and the tagline.
+// Its unit is --g (1/100 of the width; smaller on flat screens, so it always fits one screen). Left and right places
+// use --u (the width). Below it, the carousel keeps its own place, measured in --uy.
 export function HwcHero({ content }: Props) {
   return (
-    <section className="relative flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
-      <span
-        aria-hidden="true"
-        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*51.8)] lg:left-[calc(var(--u)*13.9-var(--uy)*16)] lg:block lg:size-[calc(var(--uy)*32)]"
-      />
+    <section className="relative isolate flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0 lg:[--g:min(1vw,2.05svh)] lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
+      {/* The waves cover the first screen and fade out before the carousel. */}
+      <HeroWaves className="pointer-events-none absolute top-0 left-0 -z-10 h-svh w-[260vw] max-w-none [mask-image:linear-gradient(to_bottom,black_82%,transparent)] lg:h-[min(100svh,calc(var(--uy)*64))] lg:w-full" />
 
-      {/* The gallery: centred on the screen, 52 units wide like the design. On a flat screen it gets narrower, so the
-          photo, the name (84px with its gaps) and the thumbnails still fit on the first screen. */}
-      <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-1/2 lg:mx-0 lg:mt-0 lg:w-[min(calc(var(--u)*52),calc((100svh-var(--uy)*6.04-84px)*1.297))] lg:-translate-x-1/2">
-        <FlatGallery photos={galleryPhotos(content.gallery)} className="w-full" />
+      <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*1.7)] lg:left-1/2 lg:mx-0 lg:mt-0 lg:w-[calc(var(--g)*52.6)] lg:-translate-x-1/2">
+        <FlatGallery photos={galleryPhotos(content.gallery)} backdrop={<FrameWaves className="h-full w-full" />} className="w-full" />
       </div>
 
-      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*4.65)] lg:block lg:text-[calc(var(--u)*1.6)] lg:text-ink">
+      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--header-h)+var(--g)*3.9)] lg:left-[calc(var(--u)*4)] lg:block lg:pl-[calc(var(--g)*1.25)] lg:text-[calc(var(--g)*1.36)] lg:leading-[1.65] lg:text-ink">
+        <li aria-hidden="true" className={`${LINE} hidden lg:left-0 lg:block`} />
         {content.themes.map((theme, index) => (
           <li key={index}>
             <Rise delay={index * 0.08}>{theme.label}</Rise>
@@ -35,21 +35,22 @@ export function HwcHero({ content }: Props) {
         ))}
       </ul>
 
-      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--uy)*38)] lg:left-[calc(var(--u)*4.65)] lg:mt-0">
-        <h1 className="font-body text-4xl leading-[1.4] tracking-[0.08em] uppercase lg:w-[calc(var(--u)*21)] lg:text-[calc(var(--u)*3.9)]">
+      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*20.6)] lg:left-[calc(var(--u)*4.3)] lg:mt-0">
+        <h1 className="font-display text-5xl leading-none font-medium uppercase lg:w-min lg:text-[calc(var(--g)*4.1)] lg:leading-[0.95]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={0.3 + index * 0.1}>
               {line}
             </Rise>
           ))}
         </h1>
-        <p className="font-body mt-1 text-sm tracking-[0.12em] uppercase lg:mt-[calc(var(--u)*0.6)] lg:w-[calc(var(--u)*20)] lg:text-[calc(var(--u)*1.2)] lg:leading-[2]">
+        <p className="font-body mt-3 text-sm tracking-[0.14em] uppercase lg:mt-[calc(var(--g)*1.5)] lg:w-[calc(var(--g)*17)] lg:text-[calc(var(--g)*1.05)] lg:leading-[1.7]">
           <Rise delay={0.6}>{content.caption}</Rise>
         </p>
       </div>
 
-      <div className="order-4 mt-10 flex pl-6 lg:absolute lg:top-[calc(var(--uy)*38.9)] lg:left-[calc(var(--u)*87.36)] lg:mt-0 lg:flex lg:h-[calc(var(--uy)*18.2)] lg:items-center lg:pl-[calc(var(--u)*2.08)]">
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--u)*2.6)] lg:leading-[2]">
+      <div className="relative order-4 mt-10 self-start pr-5 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*15.6)] lg:right-[calc(var(--u)*2.6)] lg:mt-0 lg:pr-[calc(var(--g)*1.7)]">
+        <span aria-hidden="true" className={`${LINE} right-0`} />
+        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--g)*2.6)] lg:leading-[1.55]">
           {content.tagline}
         </p>
       </div>

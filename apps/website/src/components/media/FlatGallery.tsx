@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { GalleryPhoto } from "@/lib/gallery";
 import styles from "./FlatGallery.module.css";
 
@@ -9,10 +9,12 @@ const DESKTOP = "(min-width: 1024px) and (min-aspect-ratio: 1/1)";
 
 type Props = {
   photos: GalleryPhoto[];
+  /** Drawn behind the stand, inside the frame. */
+  backdrop?: ReactNode;
   className?: string;
 };
 
-export default function FlatGallery({ photos, className = "" }: Props) {
+export default function FlatGallery({ photos, backdrop, className = "" }: Props) {
   const [index, setIndex] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const photo = photos[index];
@@ -45,16 +47,19 @@ export default function FlatGallery({ photos, className = "" }: Props) {
 
   return (
     <section className={`${styles.gallery} ${className}`} aria-label="Project gallery" onKeyDown={onKey}>
-      <picture>
-        <source media={DESKTOP} srcSet={photo.wide} />
-        <img
-          className={styles.photo}
-          data-upright={photo.phone !== null}
-          src={photo.phone ?? photo.wide}
-          alt={photo.name}
-          draggable={false}
-        />
-      </picture>
+      <div className={styles.frame} data-upright={photo.phone !== null}>
+        {photo.cutout && <div className={styles.waves}>{backdrop}</div>}
+        <picture>
+          <source media={DESKTOP} srcSet={photo.wide} />
+          <img
+            className={styles.photo}
+            data-cutout={photo.cutout}
+            src={photo.phone ?? photo.wide}
+            alt={photo.name}
+            draggable={false}
+          />
+        </picture>
+      </div>
 
       <div className={styles.bar}>
         <button type="button" onClick={() => choose(index - 1)} aria-label="Previous project">
@@ -69,7 +74,9 @@ export default function FlatGallery({ photos, className = "" }: Props) {
       <div className={styles.strip} ref={strip}>
         {photos.map((p, i) => (
           <button key={i} type="button" onClick={() => choose(i)} aria-label={p.name} aria-current={i === index} title={p.name}>
-            <img src={p.thumb} alt="" draggable={false} />
+            <span className={styles.thumb}>
+              <img src={p.thumb} data-cutout={p.cutout} alt="" draggable={false} />
+            </span>
           </button>
         ))}
       </div>
@@ -79,6 +86,6 @@ export default function FlatGallery({ photos, className = "" }: Props) {
 
 const Arrow = ({ flip = false }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style={flip ? { transform: "scaleX(-1)" } : undefined}>
-    <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3" />
   </svg>
 );
