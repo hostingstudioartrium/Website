@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { jumpToTop } from "@/components/animations/lenisStore";
 import { isStacked } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -44,9 +45,9 @@ const stateFor = (position: number) => {
 // The hero: the heading on the left, a stack of images on the right.
 // The section is sticky (CSS), with a spacer after it inside the same wrapper. While the spacer scrolls by, the
 // browser holds the section still and the cards leave the stack one at a time. When the last card has left, the
-// sticky hold ends by itself and the page scrolls on. No script ever moves the scroll position, so nothing can snap.
-// The last card stays in front. Scrolling back up shows the full stack standing still. Back at the top of the page,
-// scrolling down plays it again.
+// sticky hold ends by itself and the page scrolls on. The last card stays in front.
+// Scrolling back up shows the full stack standing still and skips the hold, straight to the top of the page. That is
+// the only time the script moves the scroll position. From the top, scrolling down plays it again.
 // Sticky needs every element around it to be free of overflow hidden/auto/scroll (overflow-x: clip is fine).
 export function WcwFan({ heading, body, items }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -101,10 +102,22 @@ export function WcwFan({ heading, body, items }: Props) {
         start: "top top",
         end: "bottom bottom",
         onUpdate: (self) => {
-          if (self.progress === 0) still = false; // back at the top: ready to play again
-          if (still) return;
-          if (self.direction < 0) showStill();
-          else exit.progress(self.progress);
+          if (self.progress === 0) {
+            // Back at the top: the full stack, ready to play on the next scroll down. Stop here: the reader arrived by
+            // scrolling up, so the check below would switch "still" on again and the cards would never move.
+            still = false;
+            exit.progress(0);
+            return;
+          }
+          if (self.direction < 0) {
+            if (!still) showStill();
+            // Going up, nothing plays during the hold, so there is nothing to scroll through: go to the top at once.
+            // While the section is held, the screen looks the same at every position, so the jump cannot be seen.
+            const held = self.scroll() - self.start <= spacer.offsetHeight;
+            if (held) requestAnimationFrame(jumpToTop); // after this scroll update has finished
+            return;
+          }
+          if (!still) exit.progress(self.progress);
         },
       });
 
