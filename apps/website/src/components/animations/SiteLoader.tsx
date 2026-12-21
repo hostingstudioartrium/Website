@@ -19,6 +19,7 @@ export function SiteLoader() {
       if (finished) return;
       finished = true;
       setHiding(true);
+      window.dispatchEvent(new Event("site-loader-end")); // the hero's opening waits for this (HeroIntro)
       window.setTimeout(() => setGone(true), 600); // after the fade
     };
 
