@@ -87,6 +87,21 @@ const clientNames = Array.from({ length: 7 }, (_, index) => ({
   logo: null as string | null,
 }));
 
+// The gallery's first photos. They ship with the code (apps/website/public/gallery-photos, named by these keys), and the
+// API serves them like uploaded ones, so the admin shows them and they can be replaced or removed.
+const starterGallery = [
+  { name: "World Food Programme", image: "8a0d4318-33c9-40dc-98d0-f08ca5c741b9.webp", phoneImage: "6b25bc24-93c5-42ce-9911-8b243ef8bdf8.webp" },
+  { name: "Punjab, Bharat Tex 2026", image: "e261dd52-c215-40b1-9cc3-309c0432be90.webp", phoneImage: "94839329-cd4d-4226-8b16-b396f2cc9f3c.webp" },
+  { name: "Himachal Pradesh", image: "5cfd1303-76af-402d-9f82-6488589bda15.webp", phoneImage: "80ebee4b-7602-4304-b23e-73b532dd3bfc.webp" },
+  { name: "Ladakh", image: "ef1cfd77-449a-4605-891e-cc99ab86666c.webp", phoneImage: "868b582d-9fa3-471c-9175-91054c7454f9.webp" },
+  { name: "Viksit Punjab", image: "a5da2e81-a904-4670-b1e1-83dc61988ce7.webp", phoneImage: "4c2a47f5-c2a2-42d4-a308-d26ead3e201b.webp" },
+  { name: "Rajasthan", image: "550a5743-b24b-408b-9fa0-ddc66acda56a.webp", phoneImage: "dd9991c6-e97a-466a-9b6f-5551fabd4af8.webp" },
+  { name: "Restofair India", image: "241af132-f36a-4cf1-940b-a1c84d37c9ce.webp", phoneImage: "b18e352d-5a4b-4fa0-aef9-3d8e6876ed53.webp" },
+];
+
+/** Photo keys that ship with the code instead of being uploaded. */
+export const starterPhotoKeys: ReadonlySet<string> = new Set(starterGallery.flatMap((item) => [item.image, item.phoneImage]));
+
 export const sectionDefinitions = {
   // Global, shown in the footer on every page
     "global.header": defineSection("global", "Header", {
@@ -294,6 +309,17 @@ export const sectionDefinitions = {
       { label: "Culture" },
       { label: "Experiences" },
     ], 8),
+    gallery: list(
+      "Gallery (the first one is shown when the page opens)",
+      "Stand",
+      {
+        name: text("Name", "", 60),
+        image: image("Photo (wide, 16:9; a stand without a photo is not shown)"),
+        phoneImage: image("Phone photo (upright, 2:3; optional, change it together with the photo above; when empty, phones show the wide one)"),
+      },
+      starterGallery,
+      12,
+    ),
     strip: list("Strip images", "Image", { label: text("Label", "Image", 60), image: image("Image") }, [
       { label: "Pavilion arches", image: null },
       { label: "Carved lattice", image: null },

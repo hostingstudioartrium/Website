@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BackSide, RepeatWrapping, SRGBColorSpace, type Group } from "three";
 import { isSoftwareRendering } from "@/lib/softwareRendering";
 
@@ -53,6 +53,19 @@ function PlaceholderPanel({ index }: { index: number }) {
   );
 }
 
+// A photo that cannot be loaded shows a plain panel. Without this, one missing photo takes the whole page down.
+class PhotoBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 function Ring({ urls, spin }: { urls: (string | null)[]; spin: boolean }) {
   const ring = useRef<Group>(null);
 
@@ -64,7 +77,18 @@ function Ring({ urls, spin }: { urls: (string | null)[]; spin: boolean }) {
     <group ref={ring}>
       {Array.from({ length: SLOTS }, (_, index) => {
         const url = urls[index % urls.length] ?? null;
-        return url ? <ImagePanel key={index} index={index} url={url} /> : <PlaceholderPanel key={index} index={index} />;
+        const plain = <PlaceholderPanel index={index} />;
+        return (
+          <PhotoBoundary key={`${index}-${url}`} fallback={plain}>
+            {url ? (
+              <Suspense fallback={plain}>
+                <ImagePanel index={index} url={url} />
+              </Suspense>
+            ) : (
+              plain
+            )}
+          </PhotoBoundary>
+        );
       })}
     </group>
   );
@@ -105,9 +129,7 @@ export function CurvedCarousel({ urls, label }: CurvedCarouselProps) {
         gl={{ antialias: !lite }}
         className="h-full w-full"
       >
-        <Suspense fallback={null}>
-          <Ring urls={urls} spin={spin} />
-        </Suspense>
+        <Ring urls={urls} spin={spin} />
       </Canvas>
     </div>
   );

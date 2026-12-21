@@ -9,32 +9,12 @@
   touch-action: pan-y; /* sideways drags move the picture, vertical ones scroll the page */
 }
 
-/* A studio set behind the picture: a soft spotlight from above, a warm floor, and a shadow where the model stands.
-   It sits behind the picture (the canvas paints on top), so the cut-out edges stay clean. */
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 40% 9% at 50% 88%, rgba(255, 176, 72, 0.55), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 50% 28%, rgba(255, 244, 220, 0.9), transparent 72%);
-}
-
-/* Haze over the edges and corners in the page colour, so the lit stage fades into the page with no visible box. */
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none; /* the haze never blocks the cursor */
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 58%, rgba(247, 241, 236, 0.92) 90%, rgba(247, 241, 236, 0) 100%);
-}
-
-/* Desktop only: 30% bigger. The picture grows from the middle, the haze hides the cut-off edges. */
+/* Desktop: the picture gets exactly the height that is left on the screen after the header (6.04 units) and the
+   name and thumbnails (148px), so it is never cut off, however flat the screen is. */
 @media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
   .stage {
-    transform: scale(1.3);
-    transform-origin: 50% 45%;
+    aspect-ratio: auto;
+    height: min(calc(100svh - var(--uy) * 6.04 - 148px), calc(var(--u) * 44));
   }
 }
 
@@ -67,14 +47,8 @@
   filter: drop-shadow(0 14px 16px rgba(92, 52, 32, 0.22));
 }
 
-.strip {
-  position: relative; /* above the haze, so the thumbnails keep their colour */
-  z-index: 1;
-}
-
 .bar {
   position: relative;
-  z-index: 1; /* the name and arrows sit above the enlarged picture */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -148,6 +122,20 @@
 .strip button:focus-visible {
   outline: 2px solid #b5482f;
   outline-offset: -2px;
+}
+
+/* Desktop: a tighter name row, and thumbnails that shrink on narrower screens so they clear the caption. */
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
+  .bar {
+    margin-top: 0.25rem;
+  }
+  .strip {
+    margin-top: 0.5rem;
+    gap: min(1.25rem, calc(var(--u) * 1.4));
+  }
+  .strip button {
+    width: min(5.5rem, calc(var(--u) * 6.2));
+  }
 }
 
 @media (max-width: 760px) {

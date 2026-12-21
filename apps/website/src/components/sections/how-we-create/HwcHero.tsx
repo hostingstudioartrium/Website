@@ -1,6 +1,7 @@
 ﻿import type { SectionData } from "@artrium/shared";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import FlatGallery from "@/components/media/FlatGallery";
+import { galleryPhotos } from "@/lib/gallery";
 import { mediaUrl } from "@/lib/media";
 import { CurvedCarouselFrame } from "@/components/three/CurvedCarouselFrame";
 import { Rise } from "@/components/animations/Rise";
@@ -15,22 +16,15 @@ type Props = { content: SectionData<"hwc.hero"> };
 export function HwcHero({ content }: Props) {
   return (
     <section className="relative flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0 lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
-      {/* A soft peach haze behind the gallery, like the target: light from the right and the centre, fading out. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_55%_45%,rgba(246,206,172,0.6),transparent_70%),radial-gradient(ellipse_35%_50%_at_95%_55%,rgba(242,190,156,0.5),transparent_70%)]"
-      />
       <span
         aria-hidden="true"
-        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*46)] lg:left-[calc(var(--u)*4.65)] lg:block lg:size-[calc(var(--uy)*42.85)]"
+        className="absolute hidden rounded-full bg-gradient-to-r from-terracotta via-terracotta/40 to-transparent lg:top-[calc(var(--uy)*51.8)] lg:left-[calc(var(--u)*13.9-var(--uy)*16)] lg:block lg:size-[calc(var(--uy)*32)]"
       />
 
-      {/* The depth gallery: one flat picture that shifts with the cursor. Its width follows the screen height, so the
-          picture, the name and the thumbnails fit on the first screen (the 235px is the room the name and strip need). */}
-      <div
-        className="hwc-gallery order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*18.89)] lg:mx-0 lg:mt-0 lg:w-[min(calc(var(--u)*66),calc((100vh-235px)*1.6))]"
-      >
-        <FlatGallery className="w-full" />
+      {/* The gallery: centred on the screen, 52 units wide like the design. On a flat screen it gets narrower, so the
+          photo, the name (84px with its gaps) and the thumbnails still fit on the first screen. */}
+      <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-1/2 lg:mx-0 lg:mt-0 lg:w-[min(calc(var(--u)*52),calc((100svh-var(--uy)*6.04-84px)*1.297))] lg:-translate-x-1/2">
+        <FlatGallery photos={galleryPhotos(content.gallery)} className="w-full" />
       </div>
 
       <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--uy)*6.04)] lg:left-[calc(var(--u)*4.65)] lg:block lg:text-[calc(var(--u)*1.6)] lg:text-ink">

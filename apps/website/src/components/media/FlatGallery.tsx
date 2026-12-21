@@ -1,69 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { depthProjects as projects } from "./depthProjects";
-import styles from "./DepthGallery.module.css";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { GalleryPhoto } from "@/lib/gallery";
+import styles from "./FlatGallery.module.css";
+
+// The same rule as Tailwind's lg: a wide enough screen that is not upright.
+const DESKTOP = "(min-width: 1024px) and (min-aspect-ratio: 1/1)";
 
 type Props = {
-  /** Folder inside /public that holds the images */
-  basePath?: string;
-  /** How far the picture moves. 1 is the default. */
-  strength?: number;
+  photos: GalleryPhoto[];
   className?: string;
 };
 
-// How far the picture can move, as a share of its own size. Moving the whole flat picture never bends it,
-// so people in the picture keep their shape.
-const SHIFT_X = 3;
-const SHIFT_Y = 2;
-
-export default function FlatGallery({ basePath = "/gallery-depth", strength = 1, className = "" }: Props) {
+export default function FlatGallery({ photos, className = "" }: Props) {
   const [index, setIndex] = useState(0);
-  const picture = useRef<HTMLImageElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  const pointer = useRef<{ x: number; y: number } | null>(null);
-  const eased = useRef({ x: 0, y: 0 });
-  const project = projects[index];
+  const photo = photos[index];
 
-  // Animation loop: ease the picture towards the pointer, or sway gently when there isn't one.
+  // Load the photos on both sides ahead of time, so the arrows show them at once.
   useEffect(() => {
-    const el = picture.current;
-    if (!el) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let last = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(now - last, 50);
-      last = now;
-      const sway = still.matches ? { x: 0, y: 0 } : { x: Math.sin(now / 1900) * 0.55, y: Math.cos(now / 2600) * 0.3 };
-      const target = pointer.current ?? sway;
-      const k = 1 - Math.exp(-dt / 140);
-      const e = eased.current;
-      e.x += (target.x - e.x) * k;
-      e.y += (target.y - e.y) * k;
-      el.style.transform = `translate3d(${(e.x * SHIFT_X * strength).toFixed(3)}%, ${(e.y * SHIFT_Y * strength).toFixed(3)}%, 0)`;
-      frame = requestAnimationFrame(tick);
-    };
-
-    // Only run while the gallery is on screen.
-    const observer = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    });
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [strength]);
+    const desktop = window.matchMedia(DESKTOP).matches;
+    for (const step of [1, -1]) {
+      const next = photos[(index + step + photos.length) % photos.length];
+      if (next) new Image().src = desktop ? next.wide : (next.phone ?? next.wide);
+    }
+  }, [index, photos]);
 
   const choose = (next: number) => {
-    const i = (next + projects.length) % projects.length;
+    const i = (next + photos.length) % photos.length;
     setIndex(i);
     const row = strip.current;
     const thumb = row?.children[i] as HTMLElement | undefined;
@@ -72,49 +36,40 @@ export default function FlatGallery({ basePath = "/gallery-depth", strength = 1,
     }
   };
 
-  const track = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const clamp = (n: number) => Math.max(-1, Math.min(1, n));
-    pointer.current = {
-      x: clamp(((e.clientX - box.left) / box.width) * 2 - 1),
-      y: clamp(((e.clientY - box.top) / box.height) * 2 - 1),
-    };
-  };
-  const release = () => {
-    pointer.current = null;
-  };
-
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") choose(index + 1);
     if (e.key === "ArrowLeft") choose(index - 1);
   };
 
+  if (!photo) return null;
+
   return (
     <section className={`${styles.gallery} ${className}`} aria-label="Project gallery" onKeyDown={onKey}>
-      <div className={styles.stage} onPointerMove={track} onPointerLeave={release} onPointerCancel={release}>
+      <picture>
+        <source media={DESKTOP} srcSet={photo.wide} />
         <img
-          ref={picture}
-          className={styles.flat}
-          src={`${basePath}/${project.id}.webp`}
-          alt={project.name}
+          className={styles.photo}
+          data-upright={photo.phone !== null}
+          src={photo.phone ?? photo.wide}
+          alt={photo.name}
           draggable={false}
         />
-      </div>
+      </picture>
 
       <div className={styles.bar}>
         <button type="button" onClick={() => choose(index - 1)} aria-label="Previous project">
           <Arrow flip />
         </button>
-        <p aria-live="polite">{project.name}</p>
+        <p aria-live="polite">{photo.name}</p>
         <button type="button" onClick={() => choose(index + 1)} aria-label="Next project">
           <Arrow />
         </button>
       </div>
 
       <div className={styles.strip} ref={strip}>
-        {projects.map((p, i) => (
-          <button key={p.id} type="button" onClick={() => choose(i)} aria-label={p.name} aria-current={i === index} title={p.name}>
-            <img src={`${basePath}/${p.id}-thumb.webp`} alt="" draggable={false} />
+        {photos.map((p, i) => (
+          <button key={i} type="button" onClick={() => choose(i)} aria-label={p.name} aria-current={i === index} title={p.name}>
+            <img src={p.thumb} alt="" draggable={false} />
           </button>
         ))}
       </div>

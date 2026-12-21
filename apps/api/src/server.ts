@@ -10,6 +10,7 @@ import { createApp } from "./app";
 import { b2MediaStore } from "./node/b2-media-store";
 import { cloudinaryMediaStore } from "./node/cloudinary-media-store";
 import { fileMediaStore } from "./node/file-media-store";
+import { withStarterMedia } from "./node/starter-media";
 import { adminAuth } from "./node/admin-auth";
 import { ADMIN_COOKIE, isLocalRequest } from "./middleware/cloudflare-access";
 import { deployHookPublisher } from "./node/deploy-hook";
@@ -55,7 +56,7 @@ if (adminPassword && !adminProtected) console.warn("ADMIN_PASSWORD is shorter th
 // Photos and other uploads: in the Backblaze B2 bucket when B2_* is set (online), otherwise in data/media (development).
 // Cloudinary when CLOUDINARY_* is set (the chosen host), else Cloudflare R2 when R2_* is set, else Backblaze B2 when
 // B2_* is set, else the disk (development).
-const media =
+const uploads =
   process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
     ? cloudinaryMediaStore({
         cloudName: process.env.CLOUDINARY_CLOUD_NAME,
@@ -78,6 +79,8 @@ const media =
         bucket: process.env.B2_BUCKET,
       })
     : fileMediaStore(join(config.dataDir, "media"));
+// The gallery's first photos ship with the website's code.
+const media = withStarterMedia(uploads, fileMediaStore(join(repoRoot, "apps/website/public/gallery-photos")));
 
 // Publishing (the admin's Publish button): asks the website host to rebuild, through a deploy hook (DEPLOY_HOOK_URL,
 // a Vercel deploy hook). The content is already in the database, so nothing is committed. With PUBLISH_AUTO_DELAY

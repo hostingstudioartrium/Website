@@ -6,6 +6,7 @@
   sectionKeysForPage,
   sectionPageResponseSchema,
   settingsDataSchema,
+  starterPhotoKeys,
   type PageId,
   type SectionData,
   type SectionKey,
@@ -70,7 +71,7 @@ export async function getAllImageKeys(): Promise<string[]> {
   for (const page of pageIds) {
     const sections = await getPageSections(page);
     for (const match of JSON.stringify(sections).matchAll(/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)/g)) {
-      keys.add(match[0]);
+      if (!starterPhotoKeys.has(match[0])) keys.add(match[0]); // starter photos are not in the media store
     }
   }
   return [...keys];

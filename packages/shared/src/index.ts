@@ -35,6 +35,7 @@ export {
   isSectionKey,
   pageIds,
   sectionDefinitions,
+  starterPhotoKeys,
   sectionKeysForPage,
   sectionPageResponseSchema,
   sectionSchema,
