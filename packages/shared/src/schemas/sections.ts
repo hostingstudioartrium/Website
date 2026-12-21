@@ -199,11 +199,12 @@ export const sectionDefinitions = {
     stats: list(
       "Statistics",
       "Statistic",
-      { value: text("Value", "100%", 12), label: text("Label", "Partner led", 40) },
+      { value: text("Value (the number counts up; +, % and M stay)", "250+", 12), label: text("Label", "Projects delivered", 70) },
       [
-        { value: "100%", label: "Partner led" },
-        { value: "XX", label: "Continents" },
-        { value: "24h", label: "Response" },
+        { value: "7+", label: "Years of creative excellence" },
+        { value: "250+", label: "Projects delivered successfully" },
+        { value: "4M", label: "SQM exhibition and interior spaces designed & executed" },
+        { value: "10+", label: "Countries with active project presence" },
       ],
       4,
     ),
