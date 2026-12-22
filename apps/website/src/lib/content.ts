@@ -66,13 +66,13 @@ export function section<K extends SectionKey>(sections: PageSections, key: K): S
 }
 
 /** Every photo key used by any page, found by searching all the section data. Used to preload photos. */
-export async function getAllImageKeys(): Promise<string[]> {
+export async function getFirstImageKeys(perPage: number): Promise<string[]> {
   const keys = new Set<string>();
   for (const page of pageIds) {
     const sections = await getPageSections(page);
-    for (const match of JSON.stringify(sections).matchAll(/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)/g)) {
-      if (!starterPhotoKeys.has(match[0])) keys.add(match[0]); // starter photos are not in the media store
-    }
+    const found = [...JSON.stringify(sections).matchAll(/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)/g)].map((match) => match[0]);
+    // Starter photos are not in the media store.
+    for (const key of found.filter((name) => !starterPhotoKeys.has(name)).slice(0, perPage)) keys.add(key);
   }
   return [...keys];
 }
@@ -81,7 +81,6 @@ const defaultSettings: SettingsData = {
   studioEmail: "hello@artrium.studio",
   studioPhone: "+91 98765 43210",
   studioAddress: "The Creative Block, Studio 04, Lavelle Road, Bengaluru, India",
-  footerNote: "",
 };
 
 export async function getSettings(): Promise<SettingsData> {

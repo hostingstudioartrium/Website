@@ -228,7 +228,7 @@ export const sectionDefinitions = {
       "We bring ideas to life through thoughtful design, spatial storytelling and environments that connect people with places.",
       300,
     ),
-    images: list("Images (stacked on the right; each one leaves the stack as you scroll)", "Image", { image: image("Image"), title: text("Image description (for screen readers)", "Heading", 80), text: textarea("Notes (not shown on the page)", "A short line about this image.", 300) }, [{ image: null, title: "Random heading 1", text: "Random text for image 1, to be replaced." }, { image: null, title: "Random heading 2", text: "Random text for image 2, to be replaced." }, { image: null, title: "Random heading 3", text: "Random text for image 3, to be replaced." }, { image: null, title: "Random heading 4", text: "Random text for image 4, to be replaced." }], 8),
+    images: list("Images (stacked on the right; each one leaves the stack as you scroll)", "Image", { image: image("Image"), title: text("Image description (for screen readers)", "Heading", 80) }, [{ image: null, title: "Random heading 1" }, { image: null, title: "Random heading 2" }, { image: null, title: "Random heading 3" }, { image: null, title: "Random heading 4" }], 8),
   }),
   "wcw.story": defineSection("what-we-create", "Our Story", {
     heading: text("Heading", "Our Story", 60),
@@ -362,7 +362,6 @@ export const sectionDefinitions = {
     ),
   }),
   "hwc.collage": defineSection("how-we-create", "Closing Collage", {
-    artImage: image("ART sculpture image (bottom left)"),
     images: list("Collage images", "Image", { image: image("Image") }, [
       { image: null }, { image: null }, { image: null }, { image: null },
     ], 4),
@@ -377,11 +376,6 @@ export const sectionDefinitions = {
   }),
     "work.arch": defineSection("work", "Featured Arch", {
     heading: text("Heading", "Where culture finds a new expression", 120),
-    body: textarea(
-      "Body",
-      "A contemporary interpretation of cultural identity, brought to life through sculptural forms, intricate patterns and immersive spaces.",
-      400,
-    ),
         logo: image("Centre logo (optional; the ARTRIUM wordmark is shown when empty)"),
     // Cards on the turning wheel (14 to start, up to 28: each card added makes the wheel denser, with no picture
     // repeated). Title and description replace the heading while a card is popped out.

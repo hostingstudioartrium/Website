@@ -8,9 +8,11 @@ const LANES = 2;
 /** Wait this long after the first page is ready, so the visible page always comes first. */
 const START_DELAY_MS = 3000;
 
-/** Downloads each photo once in the background, so the next pages show their photos at once. */
+/** Downloads the given photos once in the background, so the top of the next pages shows at once. Not with data saver on. */
 export function PreloadImages({ urls }: { urls: string[] }) {
   useEffect(() => {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData) return;
     let cancelled = false;
     const queue = [...urls];
 

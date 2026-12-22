@@ -10,7 +10,7 @@ import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { PreloadImages } from "@/components/media/PreloadImages";
-import { getAllImageKeys, getPageSections, section } from "@/lib/content";
+import { getFirstImageKeys, getPageSections, section } from "@/lib/content";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
 
@@ -73,9 +73,13 @@ const organisationData = {
   description: "ARTRIUM is an architecture and experiential design studio.",
 };
 
+// Photos of each page that are downloaded ahead. Every photo here costs bandwidth on every first visit (Cloudinary's free
+// plan has about 25 GB per 30 days), so only the top of each page; the rest load when the visitor scrolls near them.
+const PRELOAD_PER_PAGE = 3;
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const global = await getPageSections("global");
-  const photoUrls = (await getAllImageKeys()).map((key) => mediaUrl(key) ?? "");
+  const photoUrls = (await getFirstImageKeys(PRELOAD_PER_PAGE)).map((key) => mediaUrl(key) ?? "");
 
   return (
     <html

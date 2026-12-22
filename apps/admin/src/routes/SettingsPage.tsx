@@ -8,7 +8,6 @@ const empty: SettingsData = {
   studioEmail: "",
   studioPhone: "",
   studioAddress: "",
-  footerNote: "",
 };
 
 export function SettingsPage() {
@@ -93,16 +92,6 @@ export function SettingsPage() {
             maxLength={300}
             value={form.studioAddress}
             onChange={(event) => update("studioAddress", event.target.value)}
-          />
-        </Field>
-
-        <Field label="Footer note" htmlFor="footerNote">
-          <input
-            id="footerNote"
-            className={inputClass}
-            maxLength={300}
-            value={form.footerNote}
-            onChange={(event) => update("footerNote", event.target.value)}
           />
         </Field>
 

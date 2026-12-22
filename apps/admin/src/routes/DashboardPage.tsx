@@ -23,7 +23,7 @@ export function DashboardPage() {
         </Card>
         <Card>
           <CardTitle>Studio settings</CardTitle>
-          <p className="mt-2 text-sm text-muted-foreground">Email, phone, address and footer note.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Email, phone and address.</p>
           <Link to="/settings" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4")}>
             Edit settings
           </Link>
