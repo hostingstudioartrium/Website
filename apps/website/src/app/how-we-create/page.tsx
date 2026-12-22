@@ -31,7 +31,7 @@ export default async function HowWeCreatePage() {
       <HwcHero content={section(sections, "hwc.hero")} />
       <Gallery content={section(sections, "hwc.gallery")} />
       <CollageCta content={section(sections, "hwc.collage")} cardLogo={cardLogo} />
-      <SiteFooter content={section(footer, "global.footer")} settings={settings} />
+      <SiteFooter content={section(footer, "global.footer")} settings={settings} nav={section(footer, "global.header").nav} />
     </main>
   );
 }

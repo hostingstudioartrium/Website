@@ -35,7 +35,7 @@ export default async function WorkPage() {
       <WorkGallery projects={projects} cardLogo={cardLogo} />
       <WorkArch content={section(sections, "work.arch")} logo={headerLogo} />
       <StatementBand title={statement.title} subtitle={statement.subtitle} />
-      <SiteFooter content={section(footer, "global.footer")} settings={settings} />
+      <SiteFooter content={section(footer, "global.footer")} settings={settings} nav={section(footer, "global.header").nav} />
     </main>
   );
 }

@@ -30,7 +30,7 @@ export default async function WhatWeCreatePage() {
       <JourneyTimeline content={section(sections, "wcw.journey")} />
       <TestimonialsCarousel content={section(sections, "wcw.testimonials")} />
       <SelectedWorks content={section(sections, "wcw.selectedWorks")} />
-      <SiteFooter content={section(footer, "global.footer")} settings={settings} />
+      <SiteFooter content={section(footer, "global.footer")} settings={settings} nav={section(footer, "global.header").nav} />
     </main>
   );
 }

@@ -30,7 +30,7 @@ export default async function ContactPage() {
       <ContactInfoCards content={section(sections, "contact.cards")} settings={settings} />
       <StudioVisit content={section(sections, "contact.visit")} settings={settings} />
       <StatementBand title={statement.title} subtitle={statement.subtitle} />
-      <SiteFooter content={section(footer, "global.footer")} settings={settings} />
+      <SiteFooter content={section(footer, "global.footer")} settings={settings} nav={section(footer, "global.header").nav} />
     </main>
   );
 }

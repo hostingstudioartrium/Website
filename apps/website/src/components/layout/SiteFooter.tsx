@@ -9,14 +9,9 @@ import { mediaUrl } from "@/lib/media";
 type Props = {
   content: SectionData<"global.footer">;
   settings: SettingsData;
+  /** The header's menu links (admin: Global, Header). Explore shows the same pages, so the two always match. */
+  nav: SectionData<"global.header">["nav"];
 };
-
-const explore = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/" },
-  { label: "Work", href: "/work/" },
-  { label: "Journal", href: "/journal/" },
-];
 
 // Line icons for the social links (lucide-react no longer ships brand icons).
 const iconProps = {
@@ -51,7 +46,8 @@ const social = ["Instagram", "LinkedIn", "YouTube", "Email"];
 
 // Figma (1440 frame, 626px tall; sizes in vw = px / 14.4). Desktop places every block where the design has it.
 // Phones: one screen tall. Heading, then the line animation, then Explore and Connect side by side, then Get in touch.
-export function SiteFooter({ content, settings }: Props) {
+export function SiteFooter({ content, settings, nav }: Props) {
+  const explore = Array.isArray(nav) ? nav.filter((item) => item.label.trim()) : [];
   const [firstLine, ...restLines] = content.heading.split("\n");
   const video = mediaUrl(content.animationVideo);
 
@@ -113,9 +109,10 @@ export function SiteFooter({ content, settings }: Props) {
       {/* Phones: the three columns sit in a 2-column grid (Get in touch spans both). Desktop: lg:contents removes this
           wrapper, so each column is positioned on the page as before. */}
       <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 lg:contents">
-        <FooterColumn title="Explore" className="lg:left-[calc(var(--u)*12.6)]" gap="lg:gap-[calc(var(--u)*1.67)]">
+        {/* Same row spacing as Connect, so the rows of the two columns line up. */}
+        <FooterColumn title="Explore" className="lg:left-[calc(var(--u)*12.6)]" gap="lg:gap-[calc(var(--u)*2)]">
           {explore.map((item) => (
-            <Link key={item.label} href={item.href} className="leading-none hover:text-terracotta">
+            <Link key={`${item.href}-${item.label}`} href={item.href} className="leading-none hover:text-terracotta">
               {item.label}
             </Link>
           ))}

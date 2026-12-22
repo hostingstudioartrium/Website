@@ -30,7 +30,7 @@ export default async function Home() {
       <ExperienceSpace content={section(sections, "home.experience")} />
       <BehindTheScenes content={section(sections, "home.behindScenes")} cardLogo={cardLogo} />
       <Stats content={section(sections, "home.stats")} />
-      <SiteFooter content={section(footer, "global.footer")} settings={settings} />
+      <SiteFooter content={section(footer, "global.footer")} settings={settings} nav={section(footer, "global.header").nav} />
     </main>
   );
 }
