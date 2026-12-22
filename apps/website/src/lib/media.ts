@@ -17,6 +17,9 @@ const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE?.replace(/\/+$/, "") || `$
  */
 const CLOUDINARY = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 
+/** Videos the build copied into the website itself (scripts/copy-videos.mjs), so they do not use Cloudinary's allowance. */
+const COPIED_VIDEOS = new Set((process.env.NEXT_PUBLIC_COPIED_VIDEOS ?? "").split(",").filter(Boolean));
+
 /**
  * Photos are uploaded at camera size (up to 6000 px). Cloudinary sends them at most this wide, in the smallest format
  * the browser can show (AVIF or WebP), at a quality the eye cannot tell apart. The widest place on the site (the
@@ -50,6 +53,7 @@ function cloudinaryUrl(cloud: string, key: string): string | null {
 /** Public URL of a stored image or video, or null when no file is set. */
 export function mediaUrl(key: string | null | undefined): string | null {
   if (!key) return null;
+  if (CLOUDINARY && COPIED_VIDEOS.has(key)) return `/media/${key}`;
   // The starter photos ship with the code, not in Cloudinary: the API serves them.
   const direct = CLOUDINARY && !starterPhotoKeys.has(key) ? cloudinaryUrl(CLOUDINARY, key) : null;
   return direct ?? `${MEDIA_BASE}/${key}`;

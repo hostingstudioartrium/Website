@@ -20,6 +20,9 @@
 # production
 /build
 
+# videos copied in by scripts/copy-videos.mjs during a build
+/public/media/
+
 # misc
 .DS_Store
 *.pem
