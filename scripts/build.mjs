@@ -3,6 +3,9 @@
 //   2. the website, as static files, with its content read from that server (apps/website/out)
 //   3. the admin, as static files (apps/admin/dist)
 // The website and admin are built for the same origin as the server, so their API and media URLs are relative.
+//
+// With WEBSITE_URL set (Render: the admin panel only), the website lives on another host (Vercel), so step 2 is skipped
+// and the admin's "view page" links point there. The server then sends page visits to WEBSITE_URL.
 import { spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -21,6 +24,13 @@ function run(command, args, env = {}) {
 }
 
 await run("pnpm", ["--filter", "@artrium/api", "build"]);
+
+const websiteUrl = process.env.WEBSITE_URL?.replace(/\/+$/, "");
+if (websiteUrl) {
+  await run("pnpm", ["--filter", "@artrium/admin", "build"], { VITE_API_BASE_URL: "", VITE_WEBSITE_URL: websiteUrl });
+  console.log(`\nBuild complete (server and admin; the website is on ${websiteUrl}). Start it with: pnpm start`);
+  process.exit(0);
+}
 
 // The website reads its content while it builds, so start the freshly built server against the real data.
 const server = spawn(process.execPath, ["apps/api/dist/server.mjs"], {

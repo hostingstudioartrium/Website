@@ -23,6 +23,11 @@ services:
         sync: false
       - key: TURSO_AUTH_TOKEN
         sync: false
+      # Render is the admin panel only: the website is on Vercel. Set to the website's address (for example
+      # https://website-pi-ashy-86.vercel.app, later the domain). Render then skips building the website and sends page
+      # visits there. Set in the Render dashboard.
+      - key: WEBSITE_URL
+        sync: false
       # Publish button: the Vercel deploy hook that rebuilds the website. Set in the Render dashboard, never in this file.
       - key: DEPLOY_HOOK_URL
         sync: false

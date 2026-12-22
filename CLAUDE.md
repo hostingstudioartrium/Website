@@ -9,7 +9,8 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/admin`: React, Vite, TypeScript, Tailwind CSS v4 via `@tailwindcss/vite`, shadcn/ui.
 - `apps/api`: Hono on Node.js (`@hono/node-server`). One process serves the API at `/api`, the website's static export at `/` and (in development) the admin at `/admin`.
 - Storage on the server's disk: SQLite via Node's built-in `node:sqlite` (`data/artrium.db`) and media files in `data/media/`. `DATA_DIR` moves both.
-- Hosting: a free Render web service for now. Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
+- Hosting: the website is on Vercel (static, rebuilt by pushes and by Publish). Render (free web service) is the admin panel only: with `WEBSITE_URL` set, `scripts/build.mjs` skips the website and the server sends page visits to `WEBSITE_URL` (302). Without `WEBSITE_URL` (local), one server still serves everything. Photos load straight from Cloudinary when the website is built with `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (`apps/website/src/lib/media.ts`).
+- Later: Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
 - Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). Online, with `GITHUB_TOKEN` (fine-grained, this repository only, "Contents: read and write") and `GITHUB_REPO`, the server commits `data/artrium.db` and `data/media/` through the GitHub API (`github-publish.ts`) and also publishes by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last admin change. Locally (`ENVIRONMENT=development` in a git checkout) the button commits `data/` and pushes with your own git login (`git-publish.ts`); it refuses when the branch is ahead of or behind GitHub. Every publish first deletes uploads no content uses that are over an hour old (`media-cleanup.ts`), on disk and in GitHub. The host rebuilds the website from the commit.
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
 - Admin protection: HTTP Basic Auth in `apps/api/src/server.ts`, with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/admin` and `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
@@ -54,7 +55,7 @@ From the repository root:
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
-Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`), `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off).
+Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`), `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off), `WEBSITE_URL` (the website's address when this server is the admin panel only).
 
 ## Folder conventions
 

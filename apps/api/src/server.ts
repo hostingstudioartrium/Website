@@ -33,6 +33,8 @@ const config = {
   migrationsDir: fromEnv("MIGRATIONS_DIR", join(here, "../migrations")),
   websiteDir: fromEnv("WEBSITE_DIR", join(repoRoot, "apps/website/out")),
   adminDir: fromEnv("ADMIN_DIR", join(repoRoot, "apps/admin/dist")),
+  // Where the website lives when this server is only the admin panel (Render, with the website on Vercel).
+  websiteUrl: process.env.WEBSITE_URL?.replace(/\/+$/, "") || null,
 };
 
 mkdirSync(config.dataDir, { recursive: true });
@@ -153,6 +155,16 @@ if (config.environment === "development" || adminProtected) {
   site.use("/admin/*", serveStatic({ root: config.adminDir, rewriteRequestPath: (path) => path.replace(/^\/admin/, "") }));
   // The admin is a single-page app: every other /admin path is one of its own routes.
   site.get("/admin/*", async (c) => c.html(await readFile(join(config.adminDir, "index.html"), "utf8")));
+}
+
+// Admin panel only: the website is on another host, so every other address is sent there, path included.
+// 302 (not permanent): browsers would remember a 301 for good, and the website's address will change to the domain.
+const websiteUrl = config.websiteUrl;
+if (websiteUrl) {
+  site.all("*", (c) => {
+    const url = new URL(c.req.url);
+    return c.redirect(`${websiteUrl}${url.pathname}${url.search}`, 302);
+  });
 }
 
 // Next.js build files have content hashes in their names, so they can be cached for good.
