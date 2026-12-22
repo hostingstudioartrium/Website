@@ -114,7 +114,20 @@ export function CollageCta({ content, cardLogo }: Props) {
   );
 
   return (
-    <section ref={sectionRef} data-ready="true" className="group/collage mx-auto max-w-7xl px-6 py-16 lg:max-w-none lg:px-10 lg:pt-[var(--header-h)]">
+    <section ref={sectionRef} data-ready="true" className="group/collage relative mx-auto max-w-7xl px-6 py-16 lg:max-w-none lg:px-10 lg:pt-[var(--header-h)]">
+      {/* The empty workshop, sketched in pencil, behind everything: the logo is "built" in it. As tall as the screen, so it
+          fills the view while the section is pinned, and faded at the top and bottom into the sections around it. Phones
+          show the part with the wooden arch. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file from public/, already sized and compressed */}
+      <img
+        src="/sketches/workshop.webp"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        draggable={false}
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[max(100%,100svh)] w-screen max-w-none -translate-x-1/2 -translate-y-1/2 object-cover object-[30%_50%] opacity-50 select-none [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_84%,transparent)] lg:object-center"
+      />
+
       {/* One box with the Figma proportions. Everything inside is placed in % of it. On desktop the box grows with the
           page unit (71 units = 1024px on a 1440 screen) but never gets taller than the screen under the header, so the
           pinned collage always fits, on 16:9, 16:10, square screens and 4K alike. The logo starts 22% left of the box and
