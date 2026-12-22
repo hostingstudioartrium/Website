@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Photo } from "@/components/media/Photo";
 import { PHONE_QUERY, phonePhoto, photoForScreen } from "@/lib/media";
 import type { GalleryPhoto } from "@/lib/gallery";
@@ -11,12 +11,10 @@ const DESKTOP = "(min-width: 1024px) and (min-aspect-ratio: 1/1)";
 
 type Props = {
   photos: GalleryPhoto[];
-  /** Drawn behind the stand, inside the frame. */
-  backdrop?: ReactNode;
   className?: string;
 };
 
-export default function FlatGallery({ photos, backdrop, className = "" }: Props) {
+export default function FlatGallery({ photos, className = "" }: Props) {
   const [index, setIndex] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const photo = photos[index];
@@ -50,13 +48,11 @@ export default function FlatGallery({ photos, backdrop, className = "" }: Props)
   return (
     <section className={`${styles.gallery} ${className}`} aria-label="Project gallery" onKeyDown={onKey}>
       <div className={styles.frame} data-upright={photo.phone !== null}>
-        {photo.cutout && <div className={styles.waves}>{backdrop}</div>}
         <picture>
           <source media={DESKTOP} srcSet={photo.wide} />
           <source media={PHONE_QUERY} srcSet={phonePhoto(photo.phone ?? photo.wide)} />
           <img
             className={styles.photo}
-            data-cutout={photo.cutout}
             src={photo.phone ?? photo.wide}
             alt={photo.name}
             draggable={false}
@@ -78,7 +74,7 @@ export default function FlatGallery({ photos, backdrop, className = "" }: Props)
         {photos.map((p, i) => (
           <button key={i} type="button" onClick={() => choose(i)} aria-label={p.name} aria-current={i === index} title={p.name}>
             <span className={styles.thumb}>
-              <Photo src={p.thumb} data-cutout={p.cutout} alt="" draggable={false} />
+              <Photo src={p.thumb} alt="" draggable={false} />
             </span>
           </button>
         ))}

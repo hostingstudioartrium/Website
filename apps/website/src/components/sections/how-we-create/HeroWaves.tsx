@@ -50,30 +50,3 @@ export function HeroWaves({ className }: Props) {
     </svg>
   );
 }
-
-/** The waves inside the gallery's frame, behind the stand (929 x 502 px in the design). */
-export function FrameWaves({ className }: Props) {
-  return (
-    <svg viewBox="0 0 929 502" preserveAspectRatio="none" aria-hidden="true" className={className}>
-      <defs>
-        <linearGradient id="fw-back" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f3e0d0" />
-          <stop offset="1" stopColor="#ecd3be" />
-        </linearGradient>
-        <linearGradient id="fw-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6e9dd" />
-          <stop offset="1" stopColor="#fbf3ea" />
-        </linearGradient>
-        <linearGradient id="fw-tan" x1="0" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stopColor="#efd6c3" />
-          <stop offset="1" stopColor="#d9ab8a" />
-        </linearGradient>
-      </defs>
-      <rect width="929" height="502" fill="url(#fw-back)" />
-      <path d="M0 260 C40 110 190 0 420 0 L700 0 C840 30 915 120 929 230 L929 502 L0 502 Z" fill="url(#fw-light)" />
-      <path d="M700 0 C840 30 915 120 929 230" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      <path d="M0 335 C35 255 110 208 225 200 C105 222 36 270 36 335 C38 420 170 478 335 502 L0 502 Z" fill="url(#fw-tan)" />
-      <path d="M0 335 C35 255 110 208 225 200" fill="none" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}

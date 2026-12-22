@@ -4,7 +4,7 @@ import FlatGallery from "@/components/media/FlatGallery";
 import { galleryPhotos } from "@/lib/gallery";
 import { mediaUrl } from "@/lib/media";
 import { CurvedCarouselFrame } from "@/components/three/CurvedCarouselFrame";
-import { FrameWaves, HeroWaves } from "@/components/sections/how-we-create/HeroWaves";
+import { HeroWaves } from "@/components/sections/how-we-create/HeroWaves";
 import { Rise } from "@/components/animations/Rise";
 
 type Props = { content: SectionData<"hwc.hero"> };
@@ -23,7 +23,7 @@ export function HwcHero({ content }: Props) {
       <HeroWaves className="pointer-events-none absolute top-0 left-0 -z-10 h-svh w-[260vw] max-w-none [mask-image:linear-gradient(to_bottom,black_82%,transparent)] lg:h-[min(100svh,calc(var(--uy)*64))] lg:w-full" />
 
       <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*1.7)] lg:left-1/2 lg:mx-0 lg:mt-0 lg:w-[calc(var(--g)*52.6)] lg:-translate-x-1/2">
-        <FlatGallery photos={galleryPhotos(content.gallery)} backdrop={<FrameWaves className="h-full w-full" />} className="w-full" />
+        <FlatGallery photos={galleryPhotos(content.gallery)} className="w-full" />
       </div>
 
       <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--header-h)+var(--g)*3.9)] lg:left-[calc(var(--u)*4)] lg:block lg:pl-[calc(var(--g)*1.25)] lg:text-[calc(var(--g)*1.36)] lg:leading-[1.65] lg:text-ink">
