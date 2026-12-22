@@ -18,6 +18,7 @@ const FLIGHT_MS = 1000;
 const RETURN_SPEED = 1.5; // closing plays the flight backwards, this much faster
 
 const noSubscribe = () => () => {};
+const notLite = () => false;
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -82,10 +83,12 @@ export function Lightbox({
   const closing = useRef(false);
   const hidden = useRef<HTMLElement | null>(null); // the thumbnail, hidden while its card is out
   // Blurring the page costs a lot without a graphics card: darken it only.
+  // Asked only once a photo is open: the check starts the graphics card, and doing that while the page loaded froze it
+  // for over a second (the pop-up is on the page, closed, from the start).
   const lite = useSyncExternalStore(
     noSubscribe,
-    isSoftwareRendering,
-    () => false,
+    src ? isSoftwareRendering : notLite,
+    notLite,
   );
 
   const showThumbnail = () => {

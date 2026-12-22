@@ -1,9 +1,8 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BackSide, RepeatWrapping, SRGBColorSpace, type Group } from "three";
+import { useEffect, useRef, useState } from "react";
+import { BackSide, RepeatWrapping, SRGBColorSpace, Texture, type Group } from "three";
 import { isSoftwareRendering } from "@/lib/softwareRendering";
 
 // The images sit on the inside of a ring. The camera is at the centre, so edge panels
@@ -21,21 +20,82 @@ function panelArgs(index: number): [number, number, number, number, number, bool
   return [RADIUS, RADIUS, PANEL_HEIGHT, 24, 1, true, index * SLOT_ANGLE + GAP / 2, SLOT_ANGLE - GAP];
 }
 
-function ImagePanel({ index, url }: { index: number; url: string }) {
-  const source = useTexture(url);
+// Photos can be huge (a camera gives 6000 x 4000). The graphics card needs a photo unpacked, and unpacking one that big
+// on the page's main thread froze scrolling for 1-2 seconds. So each photo is downloaded and then unpacked AND shrunk
+// to PHOTO_WIDTH by createImageBitmap, which does that work away from the main thread. Only the small copy reaches the
+// graphics card, however big the upload is. The ring never shows a photo wider than this.
+const PHOTO_WIDTH = 1280;
+const photos = new Map<string, Promise<ImageBitmap>>(); // one download per photo, kept for the next visit
 
-  // Clone before changing: the cached texture is shared by every slot showing this image.
-  const texture = useMemo(() => {
-    const copy = source.clone();
-    copy.colorSpace = SRGBColorSpace;
-    copy.wrapS = RepeatWrapping;
-    copy.repeat.x = -1; // seen from inside the ring the image is mirrored; flip it back
-    copy.needsUpdate = true;
-    return copy;
-  }, [source]);
+async function shrinkPhoto(url: string): Promise<ImageBitmap> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Photo ${url} answered ${response.status}`);
+  const blob = await response.blob();
+  // Turned upside down here because WebGL cannot flip an ImageBitmap itself (the texture says flipY = false).
+  const bitmap = await createImageBitmap(blob, {
+    resizeWidth: PHOTO_WIDTH,
+    resizeQuality: "high",
+    imageOrientation: "flipY",
+  });
+  if (bitmap.width <= PHOTO_WIDTH) return bitmap;
+  // A browser that ignored resizeWidth: shrink it on a canvas instead (rare, and still far cheaper than the full photo).
+  const canvas = document.createElement("canvas");
+  canvas.width = PHOTO_WIDTH;
+  canvas.height = Math.round((bitmap.height / bitmap.width) * PHOTO_WIDTH);
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return createImageBitmap(canvas);
+}
 
-  useEffect(() => () => texture.dispose(), [texture]);
+function loadPhoto(url: string): Promise<ImageBitmap> {
+  let photo = photos.get(url);
+  if (!photo) {
+    photo = shrinkPhoto(url);
+    photo.catch(() => photos.delete(url)); // try again next time instead of remembering the failure
+    photos.set(url, photo);
+  }
+  return photo;
+}
 
+// One texture per photo (photos repeat around the ring), each sent to the graphics card once.
+// A photo that cannot be loaded stays missing, and its panels stay plain.
+function usePhotoTextures(urls: (string | null)[]): Map<string, Texture> {
+  const [textures, setTextures] = useState(() => new Map<string, Texture>());
+  const key = urls.join("\n");
+
+  useEffect(() => {
+    let live = true;
+    const made: Texture[] = [];
+    for (const url of new Set(urls)) {
+      if (!url) continue;
+      loadPhoto(url).then(
+        (bitmap) => {
+          if (!live) return;
+          const texture = new Texture(bitmap);
+          texture.flipY = false;
+          texture.colorSpace = SRGBColorSpace;
+          texture.wrapS = RepeatWrapping;
+          texture.repeat.x = -1; // seen from inside the ring the image is mirrored; flip it back
+          texture.needsUpdate = true;
+          made.push(texture);
+          setTextures((current) => new Map(current).set(url, texture));
+        },
+        () => {},
+      );
+    }
+    return () => {
+      live = false;
+      for (const texture of made) texture.dispose();
+      setTextures(new Map());
+    };
+    // key stands for urls: a new array with the same photos must not reload them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return textures;
+}
+
+function ImagePanel({ index, texture }: { index: number; texture: Texture }) {
   return (
     <mesh>
       <cylinderGeometry args={panelArgs(index)} />
@@ -53,21 +113,9 @@ function PlaceholderPanel({ index }: { index: number }) {
   );
 }
 
-// A photo that cannot be loaded shows a plain panel. Without this, one missing photo takes the whole page down.
-class PhotoBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
 function Ring({ urls, spin }: { urls: (string | null)[]; spin: boolean }) {
   const ring = useRef<Group>(null);
+  const textures = usePhotoTextures(urls);
 
   useFrame((_, delta) => {
     if (spin && ring.current) ring.current.rotation.y += delta * SPEED;
@@ -77,17 +125,11 @@ function Ring({ urls, spin }: { urls: (string | null)[]; spin: boolean }) {
     <group ref={ring}>
       {Array.from({ length: SLOTS }, (_, index) => {
         const url = urls[index % urls.length] ?? null;
-        const plain = <PlaceholderPanel index={index} />;
-        return (
-          <PhotoBoundary key={`${index}-${url}`} fallback={plain}>
-            {url ? (
-              <Suspense fallback={plain}>
-                <ImagePanel index={index} url={url} />
-              </Suspense>
-            ) : (
-              plain
-            )}
-          </PhotoBoundary>
+        const texture = url ? textures.get(url) : undefined;
+        return texture ? (
+          <ImagePanel key={index} index={index} texture={texture} />
+        ) : (
+          <PlaceholderPanel key={index} index={index} />
         );
       })}
     </group>
