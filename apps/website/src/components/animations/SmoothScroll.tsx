@@ -24,7 +24,10 @@ export function SmoothScroll() {
   }, [pathname]);
 
   useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.1, autoRaf: false, wheelMultiplier: 1.4 }); // 1.4: each wheel turn moves further
+    // Scroll speed. wheelMultiplier: how far one wheel notch (or trackpad swipe) moves, 1 = a normal page; it was 1.4,
+    // which visitors found too fast. lerp: how quickly the page catches up each frame; lower glides more gently.
+    // Phones scroll natively (Lenis leaves touch alone), so neither changes them.
+    const lenis = new Lenis({ lerp: 0.08, autoRaf: false, wheelMultiplier: 0.8 });
     setLenis(lenis);
 
     lenis.on("scroll", ScrollTrigger.update);
