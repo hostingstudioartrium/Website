@@ -15,10 +15,12 @@ type MediaFrameProps = {
   tone?: "dark" | "light" | "warm";
   /** On phones, show the still image instead of the video when both are set (videos can lag on weaker phones). */
   preferImageOnPhones?: boolean;
+  /** The frame fills the whole screen, so phones need the big copy of the photo. */
+  full?: boolean;
 };
 
 /** Shows a CMS image or video, or a placeholder when none has been uploaded. */
-export function MediaFrame({ image, video, label, className, tone = "light", preferImageOnPhones = false }: MediaFrameProps) {
+export function MediaFrame({ image, video, label, className, tone = "light", preferImageOnPhones = false, full = false }: MediaFrameProps) {
   const videoSrc = mediaUrl(video);
   const imageSrc = mediaUrl(image);
 
@@ -42,6 +44,7 @@ export function MediaFrame({ image, video, label, className, tone = "light", pre
         // Images come from the CMS API at build time, so the static export serves them directly.
         <Photo
           src={imageSrc}
+          full={full}
           alt={label}
           className={clsx("absolute inset-0 h-full w-full object-cover", preferImageOnPhones && videoSrc && "lg:hidden")}
         />

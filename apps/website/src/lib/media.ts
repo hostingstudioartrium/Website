@@ -20,14 +20,17 @@ const CLOUDINARY = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 /**
  * Photos are uploaded at camera size (up to 6000 px). Cloudinary sends them at most this wide, in the smallest format
  * the browser can show (AVIF or WebP), at a quality the eye cannot tell apart. The widest place on the site (the
- * gallery frame on a 4K screen) is about 2000 px. Phones get a 1000 px copy (see phonePhoto).
+ * gallery frame on a 4K screen) is about 2000 px. Phones get a 1500 px copy (see phonePhoto).
  * On one screen every place uses the same size, so a photo is downloaded once and PreloadImages fills the cache with
  * exactly the files the pages ask for.
  */
 const PHOTO = "f_auto,q_auto,c_limit,w_2000";
-const PHONE_PHOTO = "f_auto,q_auto,c_limit,w_1000";
+const PHONE_PHOTO = "f_auto,q_auto,c_limit,w_1500";
 
-/** Phones held upright. Their screens are at most about 450 px wide with 2 to 3 dots per pixel: 1000 px is sharp. */
+/**
+ * Phones held upright. Their photos are about 350 px wide, but often taller than wide: a wide photo is then enlarged
+ * until its height fits, so 1000 px was blurry. 1500 px is sharp in the cards. Full-screen photos need more: see <Photo full>.
+ */
 export const PHONE_QUERY = "(max-width: 767px)";
 
 /**

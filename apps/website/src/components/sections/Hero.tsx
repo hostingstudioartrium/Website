@@ -16,7 +16,7 @@ export function Hero({ content }: Props) {
       <HeroIntro
         background={
           hasMedia ? (
-            <MediaFrame image={content.backgroundImage} video={content.backgroundVideo} label="Hero background" className="h-full w-full" tone="dark" preferImageOnPhones />
+            <MediaFrame image={content.backgroundImage} video={content.backgroundVideo} label="Hero background" className="h-full w-full" tone="dark" preferImageOnPhones full />
           ) : null
         }
         headline={content.headline}

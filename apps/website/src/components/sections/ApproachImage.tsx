@@ -81,6 +81,7 @@ export function ApproachImage({ title, tagline, imageSrc }: Props) {
       <Photo
         ref={imageRef}
         src={imageSrc}
+        full
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover"

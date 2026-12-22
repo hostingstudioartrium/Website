@@ -10,6 +10,20 @@ import { jumpToTop, setLenis } from "./lenisStore";
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
+// How far a flick on a phone glides after the finger lifts: Lenis raises the finger's speed to this power.
+// Lower is slower (its default is 1.7). The page still follows the finger exactly while it is down.
+const PHONE_GLIDE = 1.55;
+
+/** False for the touches that must stay with the browser. */
+function lenisHandles({ deltaX, deltaY, event }: { deltaX: number; deltaY: number; event: WheelEvent | TouchEvent }) {
+  if (!event.type.startsWith("touch")) return true;
+  if (document.documentElement.style.overflow === "hidden") return false; // a photo is open: the page must not move
+  if (event.type !== "touchmove") return true;
+  if (!event.cancelable || event.defaultPrevented) return false; // a sideways row is moving, or the wheel on /work
+  if (Math.abs(deltaX) > Math.abs(deltaY)) return false; // a sideways swipe, for the photo rows
+  return !(window.scrollY <= 0 && deltaY < 0); // pulling down at the top: refresh the page
+}
+
 // Smooth scrolling for the whole site, with Lenis.
 // Lenis runs on GSAP's ticker, so the scroll position and every ScrollTrigger animation update in the same frame
 // (no lag between the page and pinned or scrubbed sections). Readers who ask for reduced motion get normal
@@ -26,8 +40,15 @@ export function SmoothScroll() {
   useEffect(() => {
     // Scroll speed. wheelMultiplier: how far one wheel notch (or trackpad swipe) moves, 1 = a normal page; it was 1.4,
     // which visitors found too fast. lerp: how quickly the page catches up each frame; lower glides more gently.
-    // Phones scroll natively (Lenis leaves touch alone), so neither changes them.
-    const lenis = new Lenis({ lerp: 0.08, autoRaf: false, wheelMultiplier: 0.8 });
+    // syncTouch: Lenis scrolls on phones too, because the phone's own glide after a flick was too fast and cannot be set.
+    const lenis = new Lenis({
+      lerp: 0.08,
+      autoRaf: false,
+      wheelMultiplier: 0.8,
+      syncTouch: true,
+      touchInertiaExponent: PHONE_GLIDE,
+      virtualScroll: lenisHandles,
+    });
     setLenis(lenis);
 
     lenis.on("scroll", ScrollTrigger.update);

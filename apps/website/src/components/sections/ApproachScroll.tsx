@@ -126,6 +126,7 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
       {posterSrc && (
         <Photo
           src={posterSrc}
+          full
           alt=""
           aria-hidden="true"
           loading="lazy"

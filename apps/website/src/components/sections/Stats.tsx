@@ -21,7 +21,7 @@ export function Stats({ content }: Props) {
     <section className={clsx("relative overflow-hidden px-6 py-16 text-center lg:py-[calc(var(--u)*5.5)]", photo ? "bg-ink text-white" : "bg-white")}>
       {photo && (
         <>
-          <Photo src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <Photo full src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-ink/65" />
         </>
       )}

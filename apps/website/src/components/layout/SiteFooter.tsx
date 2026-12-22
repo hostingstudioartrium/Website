@@ -42,11 +42,22 @@ const socialIcons: Record<string, ReactNode> = {
   ),
   Email: <Mail strokeWidth={1.6} />,
 };
-const social = ["Instagram", "LinkedIn", "YouTube", "Email"];
+/** A link typed in the admin, with https:// added when it was left out. Null when empty (or not sent by an older API). */
+function webLink(value: string | undefined): string | null {
+  const link = value?.trim();
+  if (!link) return null;
+  return /^https?:\/\//i.test(link) ? link : `https://${link}`;
+}
 
 // Figma (1440 frame, 626px tall; sizes in vw = px / 14.4). Desktop places every block where the design has it.
 // Phones: one screen tall. Heading, then the line animation, then Explore and Connect side by side, then Get in touch.
 export function SiteFooter({ content, settings, nav }: Props) {
+  const social = [
+    { name: "Instagram", href: webLink(content.instagram) },
+    { name: "LinkedIn", href: webLink(content.linkedin) },
+    { name: "YouTube", href: webLink(content.youtube) },
+    { name: "Email", href: `mailto:${settings.studioEmail}` },
+  ];
   const explore = Array.isArray(nav) ? nav.filter((item) => item.label.trim()) : [];
   const [firstLine, ...restLines] = content.heading.split("\n");
   const video = mediaUrl(content.animationVideo);
@@ -120,11 +131,17 @@ export function SiteFooter({ content, settings, nav }: Props) {
 
         <FooterColumn title="Connect" className="lg:left-[calc(var(--u)*43.75)]" gap="lg:gap-[calc(var(--u)*2)]">
           {social.map((item) => (
-            <span key={item} className="flex items-center gap-3 leading-none lg:gap-[calc(var(--u)*1)]">
+            <span key={item.name} className="flex items-center gap-3 leading-none lg:gap-[calc(var(--u)*1)]">
               <span aria-hidden="true" className="size-4 shrink-0 lg:size-[calc(var(--u)*1.15)] [&>svg]:size-full">
-                {socialIcons[item]}
+                {socialIcons[item.name]}
               </span>
-              {item}
+              {item.href ? (
+                <a href={item.href} className="hover:text-terracotta" {...(item.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+                  {item.name}
+                </a>
+              ) : (
+                item.name
+              )}
             </span>
           ))}
         </FooterColumn>
@@ -135,7 +152,11 @@ export function SiteFooter({ content, settings, nav }: Props) {
               {settings.studioEmail}
             </a>
           </ContactLine>
-          <ContactLine icon={<Phone />}>{settings.studioPhone}</ContactLine>
+          <ContactLine icon={<Phone />}>
+            <a href={`tel:${settings.studioPhone.replace(/[^+\d]/g, "")}`} className="hover:text-terracotta">
+              {settings.studioPhone}
+            </a>
+          </ContactLine>
           <ContactLine icon={<MapPin />}>
             <span className="block text-sm leading-[1.5] whitespace-pre-line lg:w-[calc(var(--u)*16)] lg:max-w-none lg:text-[calc(var(--u)*1.11)]">
               {settings.studioAddress}
