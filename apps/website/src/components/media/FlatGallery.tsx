@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Photo } from "@/components/media/Photo";
+import { PHONE_QUERY, phonePhoto, photoForScreen } from "@/lib/media";
 import type { GalleryPhoto } from "@/lib/gallery";
 import styles from "./FlatGallery.module.css";
 
@@ -24,7 +26,7 @@ export default function FlatGallery({ photos, backdrop, className = "" }: Props)
     const desktop = window.matchMedia(DESKTOP).matches;
     for (const step of [1, -1]) {
       const next = photos[(index + step + photos.length) % photos.length];
-      if (next) new Image().src = desktop ? next.wide : (next.phone ?? next.wide);
+      if (next) new Image().src = desktop ? next.wide : photoForScreen(next.phone ?? next.wide);
     }
   }, [index, photos]);
 
@@ -51,6 +53,7 @@ export default function FlatGallery({ photos, backdrop, className = "" }: Props)
         {photo.cutout && <div className={styles.waves}>{backdrop}</div>}
         <picture>
           <source media={DESKTOP} srcSet={photo.wide} />
+          <source media={PHONE_QUERY} srcSet={phonePhoto(photo.phone ?? photo.wide)} />
           <img
             className={styles.photo}
             data-cutout={photo.cutout}
@@ -75,7 +78,7 @@ export default function FlatGallery({ photos, backdrop, className = "" }: Props)
         {photos.map((p, i) => (
           <button key={i} type="button" onClick={() => choose(i)} aria-label={p.name} aria-current={i === index} title={p.name}>
             <span className={styles.thumb}>
-              <img src={p.thumb} data-cutout={p.cutout} alt="" draggable={false} />
+              <Photo src={p.thumb} data-cutout={p.cutout} alt="" draggable={false} />
             </span>
           </button>
         ))}

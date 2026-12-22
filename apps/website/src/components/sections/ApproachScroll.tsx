@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useRef } from "react";
+import { Photo } from "@/components/media/Photo";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -34,6 +35,9 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
       // The stacked layout (phones and portrait tablets) shows the still background: the video stays hidden by CSS and,
       // with preload="none", is never downloaded there.
       if (isStacked()) return;
+
+      // Set here, not in the page, so phones do not download this picture a second time in the big size.
+      if (posterSrc) video.poster = posterSrc;
 
       // Reduced motion: no pinning or scrubbing. The poster frame and the title stay in place.
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -120,8 +124,7 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
       {/* Always in the page, so the pinned scroll is built once, in page order, when the page loads. Phones and
           portrait tablets see the still image instead (lg:hidden / hidden lg:block). */}
       {posterSrc && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           src={posterSrc}
           alt=""
           aria-hidden="true"
@@ -132,7 +135,6 @@ export function ApproachScroll({ title, tagline, videoSrc, posterSrc }: Props) {
       <video
         ref={videoRef}
         src={videoSrc}
-        poster={posterSrc ?? undefined}
         muted
         playsInline
         preload="none"

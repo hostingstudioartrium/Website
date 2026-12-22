@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { Photo } from "@/components/media/Photo";
 import { ImagePlaceholder } from "@/components/media/ImagePlaceholder";
 import { mediaUrl } from "@/lib/media";
 
@@ -39,8 +40,7 @@ export function MediaFrame({ image, video, label, className, tone = "light", pre
       )}
       {showImage && imageSrc && (
         // Images come from the CMS API at build time, so the static export serves them directly.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Photo
           src={imageSrc}
           alt={label}
           className={clsx("absolute inset-0 h-full w-full object-cover", preferImageOnPhones && videoSrc && "lg:hidden")}

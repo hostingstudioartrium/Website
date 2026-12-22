@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Photo } from "@/components/media/Photo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
@@ -100,8 +101,7 @@ export function SiteHeader({ content }: Props) {
       {/* Three columns: logo, centred nav, button. The equal outer columns keep the nav centred on the page. */}
       <div className="grid h-(--header-h) grid-cols-[1fr_auto_1fr] items-center px-6 lg:px-[calc(var(--u)*4.44)]">
         <Link href="/" aria-label="ARTRIUM Studio home" className="justify-self-start" onClick={() => setMenuOpen(false)}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo} alt="ARTRIUM Studio" width={151} height={61} className="h-8 w-auto lg:h-[calc(var(--u)*2.72)]" />
+          <Photo src={logo} alt="ARTRIUM Studio" width={151} height={61} className="h-8 w-auto lg:h-[calc(var(--u)*2.72)]" />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex lg:gap-[calc(var(--u)*2.78)]">

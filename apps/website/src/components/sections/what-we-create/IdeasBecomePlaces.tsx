@@ -5,7 +5,7 @@ import type { SectionData } from "@artrium/shared";
 import { ArchMotif } from "@/components/media/ArchMotif";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { STACKED_QUERY } from "@/lib/layout";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, photoForScreen } from "@/lib/media";
 import { Rise } from "@/components/animations/Rise";
 
 type Props = { content: SectionData<"wcw.ideas"> };
@@ -28,6 +28,12 @@ function HoverMedia({ image, video, label, className, tone }: {
   const ref = useRef<HTMLVideoElement>(null);
   const autoplays = useRef(false);
   const src = mediaUrl(video);
+  const poster = mediaUrl(image);
+
+  // Set in the browser, where the screen is known: phones get the smaller copy.
+  useEffect(() => {
+    if (ref.current && poster) ref.current.poster = photoForScreen(poster);
+  }, [poster]);
 
   useEffect(() => {
     const element = ref.current;
@@ -71,7 +77,6 @@ function HoverMedia({ image, video, label, className, tone }: {
       <video
         ref={ref}
         src={src}
-        poster={mediaUrl(image) ?? undefined}
         aria-label={label}
         muted
         loop

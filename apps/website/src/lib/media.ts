@@ -20,10 +20,15 @@ const CLOUDINARY = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 /**
  * Photos are uploaded at camera size (up to 6000 px). Cloudinary sends them at most this wide, in the smallest format
  * the browser can show (AVIF or WebP), at a quality the eye cannot tell apart. The widest place on the site (the
- * gallery frame on a 4K screen) is about 2000 px. Every place uses this one size, so a photo is downloaded once and
- * PreloadImages fills the cache with exactly the files the pages ask for.
+ * gallery frame on a 4K screen) is about 2000 px. Phones get a 1000 px copy (see phonePhoto).
+ * On one screen every place uses the same size, so a photo is downloaded once and PreloadImages fills the cache with
+ * exactly the files the pages ask for.
  */
 const PHOTO = "f_auto,q_auto,c_limit,w_2000";
+const PHONE_PHOTO = "f_auto,q_auto,c_limit,w_1000";
+
+/** Phones held upright. Their screens are at most about 450 px wide with 2 to 3 dots per pixel: 1000 px is sharp. */
+export const PHONE_QUERY = "(max-width: 767px)";
 
 /**
  * A key's address on Cloudinary, or null when it must come through the API. It matches where the server's
@@ -45,4 +50,14 @@ export function mediaUrl(key: string | null | undefined): string | null {
   // The starter photos ship with the code, not in Cloudinary: the API serves them.
   const direct = CLOUDINARY && !starterPhotoKeys.has(key) ? cloudinaryUrl(CLOUDINARY, key) : null;
   return direct ?? `${MEDIA_BASE}/${key}`;
+}
+
+/** The smaller copy of a photo, for phones. A photo that does not come from Cloudinary has only one size: unchanged. */
+export function phonePhoto(url: string): string {
+  return url.replace(`/image/upload/${PHOTO}/`, `/image/upload/${PHONE_PHOTO}/`);
+}
+
+/** The copy of a photo this screen uses: the same one <Photo> picks. Only call it in the browser. */
+export function photoForScreen(url: string): string {
+  return window.matchMedia(PHONE_QUERY).matches ? phonePhoto(url) : url;
 }

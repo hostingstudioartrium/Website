@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Photo } from "@/components/media/Photo";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -77,8 +78,7 @@ export function ApproachImage({ title, tagline, imageSrc }: Props) {
   return (
     <section ref={sectionRef} className="relative flex h-lvh items-start justify-center overflow-hidden bg-black">
       {/* The image starts hidden (opacity 0) and is faded in by the scroll timeline above. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Photo
         ref={imageRef}
         src={imageSrc}
         alt=""

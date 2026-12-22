@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { photoForScreen } from "@/lib/media";
 
 /** How many photos download at the same time. Two is gentle on the free server. */
 const LANES = 2;
@@ -18,7 +19,7 @@ export function PreloadImages({ urls }: { urls: string[] }) {
         const image = new Image();
         image.onload = () => resolve();
         image.onerror = () => resolve(); // a missing photo is skipped, not retried
-        image.src = url;
+        image.src = photoForScreen(url); // the same copy the pages show
       });
 
     const worker = async () => {

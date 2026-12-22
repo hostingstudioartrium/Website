@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { Photo } from "@/components/media/Photo";
 import type { SectionData } from "@artrium/shared";
 import { CountUp } from "@/components/animations/CountUp";
 import { RevealGroup } from "@/components/animations/RevealGroup";
@@ -20,8 +21,7 @@ export function Stats({ content }: Props) {
     <section className={clsx("relative overflow-hidden px-6 py-16 text-center lg:py-[calc(var(--u)*5.5)]", photo ? "bg-ink text-white" : "bg-white")}>
       {photo && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <Photo src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <div aria-hidden="true" className="absolute inset-0 bg-ink/65" />
         </>
       )}

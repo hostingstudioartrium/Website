@@ -1,6 +1,7 @@
 "use client";
 
 import type { SectionData } from "@artrium/shared";
+import { Photo } from "@/components/media/Photo";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Draggable } from "gsap/Draggable";
@@ -243,8 +244,7 @@ export function WorkArch({ content, logo }: Props) {
               {/* The ARTRIUM logo from the header. The section's heading stays as its text for screen readers. */}
               <h2>
                 <span className="sr-only">{content.heading}</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={logo} alt="ARTRIUM Studio" className="mx-auto h-auto w-[40cqw] lg:w-[24cqw]" />
+                <Photo src={logo} alt="ARTRIUM Studio" className="mx-auto h-auto w-[40cqw] lg:w-[24cqw]" />
               </h2>
             </div>
 

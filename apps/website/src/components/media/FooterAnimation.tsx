@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Photo } from "@/components/media/Photo";
 import { LineSketch } from "@/components/media/LineSketch";
 
 type Props = {
@@ -17,8 +18,7 @@ export function FooterAnimation({ video, safariVideo, image }: Props) {
   if (video) return <FooterVideo key={video} src={video} fallback={safariVideo} />;
   if (image) {
     // multiply: a white background disappears into the footer's colour, so a drawing on white shows no box around it.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={image} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />;
+    return <Photo src={image} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply" />;
   }
   return <LineSketch />;
 }

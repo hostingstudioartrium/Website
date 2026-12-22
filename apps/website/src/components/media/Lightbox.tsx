@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Photo } from "@/components/media/Photo";
 import { isSoftwareRendering } from "@/lib/softwareRendering";
 import { cn } from "@/lib/utils";
 
@@ -201,8 +202,7 @@ export function Lightbox({
         >
           {/* Front: the photo, printed with a white border. */}
           <div className="rounded-[18px] bg-white p-3 shadow-[0_30px_80px_-10px_rgb(0_0_0/0.45)] [backface-visibility:hidden] lg:p-[14px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Photo
               src={src}
               alt={alt}
               onLoad={flyIn}
@@ -219,8 +219,7 @@ export function Lightbox({
             className="absolute inset-0 grid place-items-center rounded-[18px] bg-[#fbf7f2] shadow-[0_30px_80px_-10px_rgb(0_0_0/0.45)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
           >
             {backLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Photo
                 src={backLogo}
                 alt=""
                 className="w-1/2 max-w-[18rem] object-contain"

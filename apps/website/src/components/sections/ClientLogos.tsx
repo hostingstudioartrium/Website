@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { Photo } from "@/components/media/Photo";
 import type { SectionData } from "@artrium/shared";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, photoForScreen } from "@/lib/media";
 
 type Props = { clients: SectionData<"home.hero">["clients"] };
 
@@ -73,7 +74,7 @@ export function ClientLogos({ clients }: Props) {
     let cancelled = false;
     // One by one, so a slow or missing file does not hold up the others.
     for (const url of urls.split("|").filter(Boolean)) {
-      measure(url).then(
+      measure(photoForScreen(url)).then(
         (result) => {
           if (result && !cancelled) setMeasured((known) => ({ ...known, [url]: result }));
         },
@@ -105,14 +106,12 @@ export function ClientLogos({ clients }: Props) {
                   className={`relative block shrink-0 overflow-hidden ${HEIGHT} ${size.outline ? "[filter:drop-shadow(0_0_1px_rgba(0,0,0,0.7))]" : ""}`}
                   style={{ aspectRatio: size.ratio }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.logo} alt={repeated ? "" : item.name} className="absolute max-w-none" style={size.style} />
+                  <Photo src={item.logo} alt={repeated ? "" : item.name} className="absolute max-w-none" style={size.style} />
                 </span>
               );
             }
             return item.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Photo
                 key={index}
                 src={item.logo}
                 alt={repeated ? "" : item.name}
