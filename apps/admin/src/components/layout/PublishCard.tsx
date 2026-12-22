@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { PublishResponse, PublishStatus } from "@artrium/shared";
+import type { PublishStatus } from "@artrium/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { getPublishStatus, publishContent } from "@/services/admin-api";
@@ -9,35 +9,21 @@ const DEPLOY_KEY = "artrium.publish.deploy";
 const SLOW_DEPLOY_MS = 15 * 60 * 1000;
 
 /**
- * The last publish, followed until the live site runs it. `liveAt` is the commit the server ran when the publish was
- * seen; once the server reports a different one, the host has deployed again, with the published content.
- * Kept in the browser, because the server forgets its last publish when it restarts with the new version.
+ * The last publish, followed until the live site shows it: once the live site's build started after the publish.
+ * Kept in the browser, because the server forgets its last publish when it restarts.
  */
-type Deploy = { commit: string; liveAt: string | null; at: number; done: boolean };
-
-function isDeploy(value: unknown): value is Deploy {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return typeof v.commit === "string" && (typeof v.liveAt === "string" || v.liveAt === null) && typeof v.at === "number" && typeof v.done === "boolean";
-}
+type Deploy = { at: number; done: boolean };
 
 function loadDeploy(): Deploy | null {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(DEPLOY_KEY) ?? "null");
-    return isDeploy(value) ? value : null;
+    const value = JSON.parse(localStorage.getItem(DEPLOY_KEY) ?? "null") as Partial<Deploy> | null;
+    return typeof value?.at === "number" && typeof value.done === "boolean" ? { at: value.at, done: value.done } : null;
   } catch {
     return null;
   }
 }
 
-const short = (commit: string) => commit.slice(0, 7);
-
-function describe(result: PublishResponse): string {
-  const removed = result.removed > 0 ? ` Removed ${result.removed} unused ${result.removed === 1 ? "file" : "files"}.` : "";
-  if (result.status === "unchanged") return `Nothing new to publish: the live site already has these changes.${removed}`;
-  const files = `${result.files} ${result.files === 1 ? "file" : "files"}`;
-  return `Published ${files}.${removed} The live site updates in a few minutes, once it has rebuilt.`;
-}
+const time = (at: number) => new Date(at).toLocaleTimeString();
 
 function secondsUntil(iso: string, now: number): number {
   return Math.max(0, Math.ceil((Date.parse(iso) - now) / 1000));
@@ -54,16 +40,14 @@ export function PublishCard() {
   const [now, setNow] = useState(() => Date.now());
   const [deploy, setDeploy] = useState<Deploy | null>(loadDeploy);
 
-  // Follow the latest publish: start tracking a new one, and mark it live once the server runs a newer commit.
+  // Follow the latest publish: start tracking a new one, and mark it live once the live site was built after it.
   useEffect(() => {
     if (!status) return;
     setDeploy((current) => {
       let next = current;
-      const published = status.last?.result.commit;
-      if (status.last && published && published !== current?.commit) {
-        next = { commit: published, liveAt: status.liveCommit, at: Date.parse(status.last.at), done: false };
-      }
-      if (next && !next.done && status.liveCommit && status.liveCommit !== next.liveAt) next = { ...next, done: true };
+      const startedAt = status.last ? Date.parse(status.last.at) : null;
+      if (startedAt !== null && startedAt > (current?.at ?? 0)) next = { at: startedAt, done: false };
+      if (next && !next.done && status.liveBuiltAt && Date.parse(status.liveBuiltAt) >= next.at) next = { ...next, done: true };
       if (next !== current && next) localStorage.setItem(DEPLOY_KEY, JSON.stringify(next));
       return next;
     });
@@ -119,46 +103,27 @@ export function PublishCard() {
       </Button>
 
       <div className="mt-3 space-y-1 text-sm" aria-live="polite">
-        {off && <p className="text-muted-foreground">Publishing is not set up on this server (GITHUB_TOKEN and GITHUB_REPO).</p>}
+        {off && <p className="text-muted-foreground">Publishing is not set up on this server (DEPLOY_HOOK_URL).</p>}
         {!running && status?.dueAt && <p>Changes waiting: publishing automatically in {clock(secondsUntil(status.dueAt, now))}.</p>}
-        {deploy && !deploy.done && status?.liveCommit && (
+        {deploy && !deploy.done && (
           now - deploy.at < SLOW_DEPLOY_MS ? (
             <p>
-              Rebuilding the live site with commit {short(deploy.commit)}… started {Math.max(0, Math.floor((now - deploy.at) / 60000))} min ago, usually 3 to 5
-              minutes. This page keeps checking.
+              Rebuilding the live site… started {Math.max(0, Math.floor((now - deploy.at) / 60000))} min ago, usually 1 to 3 minutes. This page keeps
+              checking.
             </p>
           ) : (
             <p className="text-destructive">
-              Commit {short(deploy.commit)} is not live after 15 minutes: check Events on Render, a deploy may have failed.
+              The changes published at {time(deploy.at)} are not live after 15 minutes: check Deployments on Vercel, the build may have failed.
             </p>
           )
         )}
-        {deploy && !deploy.done && status && !status.liveCommit && (
-          <p className="text-muted-foreground">The host rebuilds the live site from commit {short(deploy.commit)} in a few minutes.</p>
-        )}
-        {deploy?.done && (
-          <p className="text-green-700">
-            Live site updated: it now runs the content published at {new Date(deploy.at).toLocaleTimeString()} (commit {short(deploy.commit)}).
+        {deploy?.done && <p className="text-green-700">Live site updated with everything published at {time(deploy.at)}.</p>}
+        {status?.last && status.last.result.removed > 0 && (
+          <p className="text-muted-foreground">
+            Deleted {status.last.result.removed} unused {status.last.result.removed === 1 ? "file" : "files"}.
           </p>
         )}
-        {shownError ? (
-          <p className="text-destructive">{shownError}</p>
-        ) : (
-          status?.last && (
-            <p className="text-green-700">
-              {describe(status.last.result)}{" "}
-              <span className="text-muted-foreground">({new Date(status.last.at).toLocaleTimeString()})</span>
-              {status.last.result.commitUrl && (
-                <>
-                  {" "}
-                  <a href={status.last.result.commitUrl} target="_blank" rel="noreferrer" className="underline">
-                    View on GitHub
-                  </a>
-                </>
-              )}
-            </p>
-          )
-        )}
+        {shownError && <p className="text-destructive">{shownError}</p>}
       </div>
     </Card>
   );

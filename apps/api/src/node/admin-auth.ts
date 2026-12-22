@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 /** How long a sign-in lasts before the admin asks for the password again. */
 export const SESSION_MS = 8 * 60 * 60 * 1000;
@@ -26,10 +26,14 @@ const matches = (typed: string, expected: string) => timingSafeEqual(digest(type
 
 /**
  * Admin sign-in: checks the user name and password, gives out session tokens, and limits wrong guesses per address.
- * Sessions and attempt counts live in memory, so a restart signs everyone out.
+ * A session token carries its own end time and a signature made with the password, so a sign-in survives a restart
+ * (Render's free plan restarts often) and ends for everyone when the password changes. Attempt counts live in memory.
  */
 export function adminAuth(options: { username: string; password: string }): AdminAuth {
-  const sessions = new Map<string, number>();
+  // scrypt is slow on purpose, so the password cannot be guessed from a token.
+  const key = scryptSync(options.password, `artrium-admin:${options.username}`, 32);
+  const sign = (body: string) => createHmac("sha256", key).update(body).digest("base64url");
+  const signedOut = new Set<string>();
   const attempts = new Map<string, Attempts>();
 
   return {
@@ -43,9 +47,8 @@ export function adminAuth(options: { username: string; password: string }): Admi
 
       if (matches(username, options.username) && matches(password, options.password)) {
         attempts.delete(ip);
-        const token = randomBytes(32).toString("base64url");
-        sessions.set(token, now + SESSION_MS);
-        return { ok: true, token };
+        const body = `${now + SESSION_MS}.${randomBytes(16).toString("base64url")}`;
+        return { ok: true, token: `${body}.${sign(body)}` };
       }
 
       if (now - record.windowStart > WINDOW_MS) {
@@ -69,18 +72,15 @@ export function adminAuth(options: { username: string; password: string }): Admi
     },
 
     isSignedIn(token) {
-      if (!token) return false;
-      const expires = sessions.get(token);
-      if (expires === undefined) return false;
-      if (expires <= Date.now()) {
-        sessions.delete(token);
-        return false;
-      }
-      return true;
+      if (!token || signedOut.has(token)) return false;
+      const end = token.lastIndexOf(".");
+      const body = token.slice(0, end);
+      if (end < 1 || !matches(token.slice(end + 1), sign(body))) return false;
+      return Number(body.split(".")[0]) > Date.now();
     },
 
     logout(token) {
-      if (token) sessions.delete(token);
+      if (token && this.isSignedIn(token)) signedOut.add(token);
     },
   };
 }

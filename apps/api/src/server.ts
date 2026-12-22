@@ -14,6 +14,7 @@ import { withStarterMedia } from "./node/starter-media";
 import { adminAuth } from "./node/admin-auth";
 import { ADMIN_COOKIE, isLocalRequest } from "./middleware/cloudflare-access";
 import { deployHookPublisher } from "./node/deploy-hook";
+import { liveSite } from "./node/live-site";
 import { publishQueue } from "./node/publish-queue";
 import { migrate } from "./node/migrate";
 import { openDatabase } from "./node/turso-database";
@@ -89,11 +90,10 @@ const media = withStarterMedia(uploads, fileMediaStore(join(repoRoot, "apps/webs
 // seconds (default 120) the rebuild also starts by itself after the last change in the admin. Empty means off.
 const deployHookUrl = process.env.DEPLOY_HOOK_URL || "";
 const autoDelaySeconds = Number(process.env.PUBLISH_AUTO_DELAY || 120);
-// Render tells every running server which commit it was built from; the admin uses it to see a publish go live.
-const liveCommit = process.env.RENDER_GIT_COMMIT || null;
+const live = config.websiteUrl ? liveSite(config.websiteUrl) : null;
 let publisher: PublishControl | null = null;
 if (deployHookUrl) {
-  publisher = publishQueue("deploy", deployHookPublisher({ url: deployHookUrl, db, media }), autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, liveCommit);
+  publisher = publishQueue("deploy", deployHookPublisher({ url: deployHookUrl, db, media, live }), autoDelaySeconds > 0 ? autoDelaySeconds * 1000 : null, async () => live?.builtAt() ?? null);
 }
 
 const bindings: Bindings = {
@@ -192,6 +192,18 @@ site.notFound(async (c) => {
 const server = serve({ fetch: site.fetch, port: config.port }, (info) => {
   console.log(`ARTRIUM (${config.environment}) on http://localhost:${info.port}  data: ${config.dataDir}`);
 });
+
+// A restart or Render falling asleep forgets a waiting automatic publish. So on every start: content saved after the live
+// website was built still has to be published.
+async function resumePublish() {
+  const builtAt = await live?.builtAt();
+  if (!builtAt || !publisher) return;
+  const row = await db
+    .prepare("SELECT MAX(at) AS at FROM (SELECT MAX(updated_at) AS at FROM page_sections UNION ALL SELECT MAX(updated_at) AS at FROM content_entries)")
+    .first<{ at: string | null }>();
+  if (row?.at && Date.parse(row.at) > Date.parse(builtAt)) publisher.changed();
+}
+resumePublish().catch((error: unknown) => console.error("Could not check for unpublished changes", error));
 
 const shutdown = () => {
   server.close();

@@ -79,7 +79,7 @@ export async function getPublishStatus(): Promise<PublishStatus> {
   return publishStatusSchema.parse(await request("/api/admin/publish"));
 }
 
-/** Sends the content to GitHub; the host then rebuilds the live website from it. */
+/** Asks the website host to rebuild the live website from the saved content. */
 export async function publishContent(): Promise<PublishResponse> {
   return publishResponseSchema.parse(await request("/api/admin/publish", { method: "POST" }));
 }

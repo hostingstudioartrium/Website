@@ -10,8 +10,8 @@ export function publishQueue(
   mode: "deploy",
   publisher: Publisher,
   autoDelayMs: number | null,
-  /** The commit this server runs (RENDER_GIT_COMMIT on Render), so the admin can tell when a publish is live. */
-  liveCommit: string | null,
+  /** When the live website's build started, so the admin can tell when a publish is live. */
+  liveBuiltAt: () => Promise<string | null>,
 ): PublishControl {
   let timer: NodeJS.Timeout | null = null;
   let dueAt: number | null = null;
@@ -27,10 +27,12 @@ export function publishQueue(
 
   // A second request while one publish runs waits for it and gets the same answer.
   const publishNow = () => {
+    if (running) return running;
     cancelTimer();
-    running ??= publisher()
+    const at = new Date().toISOString(); // before the rebuild is asked for: the build that follows starts later
+    running = publisher()
       .then((result) => {
-        last = { at: new Date().toISOString(), result };
+        last = { at, result };
         lastError = null;
         return result;
       })
@@ -57,7 +59,7 @@ export function publishQueue(
       }, autoDelayMs);
     },
 
-    status: () => ({
+    status: async () => ({
       mode,
       auto: autoDelayMs !== null,
       autoDelaySeconds: autoDelayMs === null ? 0 : Math.round(autoDelayMs / 1000),
@@ -65,7 +67,7 @@ export function publishQueue(
       running: running !== null,
       last,
       lastError,
-      liveCommit,
+      liveBuiltAt: await liveBuiltAt(),
     }),
   };
 }

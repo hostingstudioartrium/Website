@@ -1,21 +1,9 @@
 import { z } from "zod";
 
-/**
- * Result of one publish.
- *
- * "published": the content (database and media) was committed to GitHub, and the host rebuilds the website from
- * that commit. "unchanged": GitHub already has exactly this content, so nothing was committed.
- */
+/** Result of one publish: the website host was asked to rebuild, and it reads the latest content while it builds. */
 export const publishResponseSchema = z.object({
-  status: z.enum(["published", "unchanged"]),
-  /** How many files the commit added or changed (the database counts as one). */
-  files: z.number().int().nonnegative(),
-  /** How many unused media files were deleted (from the server and from GitHub). */
+  /** How many unused media files were deleted. */
   removed: z.number().int().nonnegative(),
-  /** The commit that was made (its full id), or null when nothing was published. */
-  commit: z.string().nullable(),
-  /** Link to the commit on GitHub, when one was made. */
-  commitUrl: z.url().nullable(),
 });
 
 export type PublishResponse = z.infer<typeof publishResponseSchema>;
@@ -34,14 +22,15 @@ export const publishStatusSchema = z.object({
   /** When the next automatic publish runs, or null when nothing is waiting. */
   dueAt: z.iso.datetime().nullable(),
   running: z.boolean(),
+  /** The last publish that was started, and when. Forgotten when the server restarts. */
   last: z.object({ at: z.iso.datetime(), result: publishResponseSchema }).nullable(),
   /** Message of the last failed publish, cleared by the next successful one. */
   lastError: z.string().nullable(),
   /**
-   * The commit this server is running (Render sets RENDER_GIT_COMMIT), or null when unknown (local development).
-   * When it changes after a publish, the host has deployed the new content.
+   * When the build that is live now started, or null when unknown. The build reads the content after that moment, so
+   * a publish is live once this is later than the publish.
    */
-  liveCommit: z.string().nullable(),
+  liveBuiltAt: z.iso.datetime().nullable(),
 });
 
 export type PublishStatus = z.infer<typeof publishStatusSchema>;

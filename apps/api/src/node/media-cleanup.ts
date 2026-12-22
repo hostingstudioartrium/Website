@@ -1,4 +1,5 @@
 import type { Database, MediaStore } from "../types";
+import type { LiveSite } from "./live-site";
 
 // A new upload is not used by any page until its form is saved: keep unused files this long after upload.
 const GRACE_MS = 60 * 60 * 1000;
@@ -16,18 +17,24 @@ export type MediaCleanup = {
  * Deletes uploaded media that no content uses any more: not in any page section, project or setting, and uploaded
  * over an hour ago. Content stores media by file name (for example "1b2c….png"), so a file is used when its name
  * appears in the saved data. Runs before every publish, so old images do not pile up.
+ * Files the live website still shows are kept too: it needs them until the rebuild is done, or longer when that fails.
  */
-export async function cleanUnusedMedia(db: Database, media: MediaStore): Promise<MediaCleanup> {
+export async function cleanUnusedMedia(db: Database, media: MediaStore, live: LiveSite | null): Promise<MediaCleanup> {
   const rows = [
     ...(await db.prepare("SELECT data FROM page_sections").all<{ data: string }>()).results,
     ...(await db.prepare("SELECT data FROM content_entries").all<{ data: string }>()).results,
   ];
-  const used = rows.map((row) => String(row.data)).join("\n");
+  const saved = rows.map((row) => String(row.data)).join("\n");
 
   const names = await media.list();
 
   // Safety: with no saved content at all (an empty or broken database), delete nothing.
-  if (used.trim() === "") return { kept: names, removed: [], isKept: () => true };
+  if (saved.trim() === "") return { kept: names, removed: [], isKept: () => true };
+
+  // Without a view of the live website it is not known what it still shows: delete nothing this time.
+  const shown = live ? await live.pages() : "";
+  if (shown === null) return { kept: names, removed: [], isKept: () => true };
+  const used = `${saved}\n${shown}`;
 
   // Upload time from the media table. A file without a row is kept, since it cannot be dated.
   const uploadedRows = (await db.prepare("SELECT key, created_at FROM media").all<{ key: string; created_at: string }>()).results;

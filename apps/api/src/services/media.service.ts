@@ -42,7 +42,12 @@ export async function uploadMedia(env: Bindings, formData: FormData): Promise<Me
 
   const id = crypto.randomUUID();
   const key = `${id}.${rule.extension}`;
-  await env.MEDIA.put(key, await file.arrayBuffer());
+  try {
+    await env.MEDIA.put(key, await file.arrayBuffer());
+  } catch (error) {
+    console.error(error);
+    throw new AppError(502, "UPLOAD_FAILED", "The photo storage did not accept this file. Try again, or try a smaller file (under 10 MB for photos and 3D models).");
+  }
 
   const media = {
     id,

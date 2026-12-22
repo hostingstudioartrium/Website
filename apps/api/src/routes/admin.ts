@@ -25,10 +25,11 @@ export const adminRoutes = new Hono<AppEnv>();
 
 adminRoutes.use("*", requireAdmin);
 
-// Every successful change (save, upload, delete) starts the wait before an automatic publish, where that is on.
+// Every successful change (save, delete) starts the wait before an automatic publish, where that is on. An upload alone
+// changes nothing on the website: it counts once the form that uses it is saved.
 adminRoutes.use("*", async (c, next) => {
   await next();
-  if (c.req.method !== "GET" && c.res.ok && !c.req.path.endsWith("/publish")) c.env.PUBLISH?.changed();
+  if (c.req.method !== "GET" && c.res.ok && !/\/(publish|media)$/.test(c.req.path)) c.env.PUBLISH?.changed();
 });
 
 function parseCollection(value: string) {
@@ -78,7 +79,7 @@ adminRoutes.put("/sections/:key", async (c) => {
   return c.json(saved);
 });
 
-// Publish: sends the content to GitHub, and the host rebuilds the live website from it (see node/publish-queue.ts).
+// Publish: asks the website host to rebuild the live website from the saved content (see node/publish-queue.ts).
 const publishOff: PublishStatus = {
   mode: "off",
   auto: false,
@@ -87,17 +88,17 @@ const publishOff: PublishStatus = {
   running: false,
   last: null,
   lastError: null,
-  liveCommit: process.env.RENDER_GIT_COMMIT || null,
+  liveBuiltAt: null,
 };
 
-adminRoutes.get("/publish", (c) => c.json(publishStatusSchema.parse(c.env.PUBLISH?.status() ?? publishOff)));
+adminRoutes.get("/publish", async (c) => c.json(publishStatusSchema.parse((await c.env.PUBLISH?.status()) ?? publishOff)));
 
 adminRoutes.post("/publish", async (c) => {
   if (!c.env.PUBLISH) {
     throw new AppError(
       503,
       "PUBLISH_NOT_CONFIGURED",
-      "Publishing is not set up on this server: set GITHUB_TOKEN and GITHUB_REPO in the host's environment settings.",
+      "Publishing is not set up on this server: set DEPLOY_HOOK_URL in the host's environment settings.",
     );
   }
   return c.json(publishResponseSchema.parse(await c.env.PUBLISH.publishNow()));

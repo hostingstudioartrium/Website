@@ -8,12 +8,12 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/website`: Next.js 16, App Router, TypeScript, Tailwind CSS v4 via `@tailwindcss/postcss`, **static export** (`output: "export"`).
 - `apps/admin`: React, Vite, TypeScript, Tailwind CSS v4 via `@tailwindcss/vite`, shadcn/ui.
 - `apps/api`: Hono on Node.js (`@hono/node-server`). One process serves the API at `/api`, the website's static export at `/` and (in development) the admin at `/admin`.
-- Storage on the server's disk: SQLite via Node's built-in `node:sqlite` (`data/artrium.db`) and media files in `data/media/`. `DATA_DIR` moves both.
+- Storage: online, content is in Turso (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) and uploads are in Cloudinary (`CLOUDINARY_*`). Locally, both are on disk: `data/artrium.db` and `data/media/` (`DATA_DIR` moves both). The two are separate: local edits never reach the live site.
 - Hosting: the website is on Vercel (static, rebuilt by pushes and by Publish). Render (free web service) is the admin panel only: with `WEBSITE_URL` set, `scripts/build.mjs` skips the website and the server sends page visits to `WEBSITE_URL` (302). Without `WEBSITE_URL` (local), one server still serves everything. Photos load straight from Cloudinary when the website is built with `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (`apps/website/src/lib/media.ts`).
 - Later: Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
-- Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). Online, with `GITHUB_TOKEN` (fine-grained, this repository only, "Contents: read and write") and `GITHUB_REPO`, the server commits `data/artrium.db` and `data/media/` through the GitHub API (`github-publish.ts`) and also publishes by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last admin change. Locally (`ENVIRONMENT=development` in a git checkout) the button commits `data/` and pushes with your own git login (`git-publish.ts`); it refuses when the branch is ahead of or behind GitHub. Every publish first deletes uploads no content uses that are over an hour old (`media-cleanup.ts`), on disk and in GitHub. The host rebuilds the website from the commit.
+- Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). The server calls the Vercel deploy hook (`DEPLOY_HOOK_URL`), by hand or by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last save; Vercel rebuilds the website and reads the content from this API. A waiting publish survives a restart: on start the server compares the newest content with the live site's `/build.json` (`live-site.ts`), which also tells the card when a publish is live. Every publish first deletes uploads that are over an hour old and used neither by saved content nor by the live pages (`media-cleanup.ts`).
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
-- Admin protection: HTTP Basic Auth in `apps/api/src/server.ts`, with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/admin` and `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
+- Admin protection: a sign-in page and a signed session cookie (8 hours, survives restarts, ends when the password changes; `apps/api/src/node/admin-auth.ts`), with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
 - Forbidden: Sanity, WordPress, Strapi, Supabase, Firebase, or any paid CMS.
 - Do not activate billing or create paid resources without explicit instruction.
 
@@ -33,13 +33,13 @@ Guidance for AI assistants and developers working in this repository.
 
 - Tailwind v4 in Next.js needs `postcss.config.mjs` with `@tailwindcss/postcss`. Do not add `@tailwindcss/turbopack`: it is a Turbopack loader that is not wired up, and it breaks `@theme`.
 - Node.js 22.13 or newer is required (`node:sqlite`).
-- The website reads its content while it builds, so `pnpm build` starts the built server on port 8790 first. Content edits only reach the website after a rebuild. `scripts/build.mjs` deletes `apps/website/.next/cache/fetch-cache` first: Next.js (and Render) keep it between builds, and stale content would be reused. Keep that.
+- The website reads its content while it builds, so `pnpm build` starts the built server on port 8790 first. Content edits only reach the website after a rebuild. The website's `build` script deletes `.next/cache/fetch-cache` first (so does `scripts/build.mjs`): Next.js and the hosts keep it between builds, and stale content would be reused. Keep that.
 - Next.js requests page data as `__next.a.b.txt` but exports it as `__next.a/b.txt`; `apps/api/src/server.ts` maps one to the other. Keep that if the static serving changes.
 - The `esbuild` build script is allowed in the root `pnpm-workspace.yaml` (`allowBuilds`). Keep it there, not in app folders.
 - `apps/admin` imports `tslib` directly because `react-remove-scroll` (via Radix) does not declare it. Keep it.
 - The website layout uses `next/font/google`. Builds need network access to Google Fonts (Geist, Cormorant Garamond).
 - `apps/api/src/middleware/cloudflare-access.ts` (`requireAdmin`) fails closed unless the request is local development or the server's password gate is on. Keep both checks.
-- On Render's free plan, files written while running (admin edits, uploads) are lost on every restart or redeploy. Either edit content locally and push `data/`, or edit online and click Publish soon after. The server also commits to `main` when publishing, so `git pull` before pushing.
+- Render's free plan sleeps after 15 minutes without requests and restarts on every push. Nothing may be kept only in memory or on its disk.
 
 ## Commands
 
@@ -55,7 +55,7 @@ From the repository root:
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
-Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` (default `main`), `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off), `WEBSITE_URL` (the website's address when this server is the admin panel only).
+Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `DEPLOY_HOOK_URL`, `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off), `WEBSITE_URL` (the website's address when this server is the admin panel only).
 
 ## Folder conventions
 

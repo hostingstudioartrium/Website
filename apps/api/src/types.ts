@@ -36,7 +36,7 @@ export type MediaStore = {
   delete(key: string): Promise<void>;
 };
 
-/** Sends the current content (database and media) to where the live website is built from. */
+/** Asks the website host to rebuild the live website from the current content. */
 export type Publisher = () => Promise<PublishResponse>;
 
 /** Publishing on this server: by hand, automatically after changes, and its current state for the admin. */
@@ -44,7 +44,7 @@ export type PublishControl = {
   publishNow: () => Promise<PublishResponse>;
   /** Call after every change in the admin: starts (or restarts) the wait before an automatic publish. */
   changed: () => void;
-  status: () => PublishStatus;
+  status: () => Promise<PublishStatus>;
 };
 
 export type Bindings = {

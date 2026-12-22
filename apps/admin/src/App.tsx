@@ -12,7 +12,8 @@ import { SectionEditPage } from "@/routes/SectionEditPage";
 import { SettingsPage } from "@/routes/SettingsPage";
 import { getSession } from "@/services/admin-api";
 
-type SignIn = "checking" | "in" | "out";
+// "expired": the sign-in ended while working. The page stays open under the sign-in screen, so nothing typed is lost.
+type SignIn = "checking" | "in" | "out" | "expired";
 
 // The admin lives under /admin on the production domain, so the router uses that base path.
 export function App() {
@@ -23,7 +24,7 @@ export function App() {
       .then((session) => setSignIn(session.signedIn ? "in" : "out"))
       .catch(() => setSignIn("out"));
     // Any request that gets a 401 (the sign-in ended) sends the admin back to the sign-in screen.
-    const signedOut = () => setSignIn("out");
+    const signedOut = () => setSignIn((current) => (current === "in" || current === "expired" ? "expired" : "out"));
     window.addEventListener("admin-signed-out", signedOut);
     return () => window.removeEventListener("admin-signed-out", signedOut);
   }, []);
@@ -32,6 +33,12 @@ export function App() {
   if (signIn === "out") return <LoginPage onSignedIn={() => setSignIn("in")} />;
 
   return (
+    <>
+    {signIn === "expired" && (
+      <div className="fixed inset-0 z-50 overflow-auto">
+        <LoginPage onSignedIn={() => setSignIn("in")} />
+      </div>
+    )}
     <BrowserRouter basename="/admin">
       <Routes>
         <Route element={<AdminLayout />}>
@@ -47,5 +54,6 @@ export function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </>
   );
 }
