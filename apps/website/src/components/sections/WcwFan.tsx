@@ -1,12 +1,12 @@
 ﻿"use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { jumpToTop } from "@/components/animations/lenisStore";
-import { isStacked } from "@/lib/layout";
+import { STACKED_QUERY } from "@/lib/layout";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -27,22 +27,47 @@ const SCALES = [1, 0.862, 0.758, 0.613];
 const OFFSETS = [0, 0.427, 0.76, 1.023]; // right-edge offset, as a share of the front card's width
 const VISIBLE = SCALES.length;
 
-const staticStyle = (index: number) =>
-  index < VISIBLE
-    ? { transform: `translateX(${OFFSETS[index]! * 100}%) scale(${SCALES[index]})`, transformOrigin: "100% 50%", zIndex: 100 - index }
-    : { transform: `translateX(${OFFSETS[VISIBLE - 1]! * 100}%) scale(${SCALES[VISIBLE - 1]! * 0.9})`, transformOrigin: "100% 50%", zIndex: 0, opacity: 0 };
+// Phones: the front card is as wide as the text, and the cards behind it peek out above it, each a little narrower.
+// The stack fills the screen below the text, so the cards have no fixed shape there.
+const PHONE_SCALES = [1, 0.92, 0.84, 0.76];
+const PHONE_STEP = 6; // how far each card peeks out above the one in front, in % of the card's height
 
-// Offsets are percentages of the card's own width, so they stay right when the window is resized.
-// Cards scale from their right edge, so each one's right edge lands exactly on its offset.
-const stateFor = (position: number) => {
-  if (position < 0) return { xPercent: 240, opacity: 0, scale: 1, zIndex: 200 }; // waiting off to the right
-  if (position > VISIBLE - 1) {
-    return { xPercent: OFFSETS[VISIBLE - 1]! * 100, opacity: 0, scale: SCALES[VISIBLE - 1]! * 0.9, zIndex: 0 };
+// Where a card sits: 0 is the front, below 0 has left to the right, past the last visible place is hidden at the back.
+// Offsets are percentages of the card's own size, so they stay right when the window is resized. Cards scale from
+// their right edge (desktop) or top edge (phones), so that edge lands exactly on its offset.
+const stateFor = (position: number, phone: boolean) => {
+  const left = position < 0;
+  const hidden = position > VISIBLE - 1;
+  const place = Math.min(Math.max(position, 0), VISIBLE - 1);
+  const look = { opacity: hidden ? 0 : 1, zIndex: left ? 200 : hidden ? 0 : 100 - position };
+  if (phone) {
+    return {
+      ...look,
+      xPercent: left ? 120 : 0,
+      yPercent: -PHONE_STEP * place,
+      scale: PHONE_SCALES[place]! * (hidden ? 0.9 : 1),
+    };
   }
-  return { xPercent: OFFSETS[position]! * 100, opacity: 1, scale: SCALES[position]!, zIndex: 100 - position };
+  return {
+    ...look,
+    opacity: left ? 0 : look.opacity,
+    xPercent: left ? 240 : OFFSETS[place]! * 100,
+    yPercent: 0,
+    scale: SCALES[place]! * (hidden ? 0.9 : 1),
+  };
 };
 
-// The hero: the heading on the left, a stack of images on the right.
+// The same places as CSS, for the page as it comes from the server. The classes on the card pick one by screen.
+const cssTransform = (index: number, phone: boolean) => {
+  const { xPercent, yPercent, scale } = stateFor(index, phone);
+  return `translate(${xPercent}%, ${yPercent}%) scale(${scale})`;
+};
+const staticStyle = (index: number) => {
+  const { opacity, zIndex } = stateFor(index, false);
+  return { "--fan-phone": cssTransform(index, true), "--fan-desktop": cssTransform(index, false), opacity, zIndex } as CSSProperties;
+};
+
+// The hero: the heading on the left, a stack of images on the right (phones: below the heading, down to the bottom).
 // The section is sticky (CSS), with a spacer after it inside the same wrapper. While the spacer scrolls by, the
 // browser holds the section still and the cards leave the stack one at a time. When the last card has left, the
 // sticky hold ends by itself and the page scrolls on. The last card stays in front.
@@ -58,82 +83,86 @@ export function WcwFan({ heading, body, items }: Props) {
 
   useGSAP(
     () => {
-      const wrap = wrapRef.current;
-      const spacer = spacerRef.current;
-      const cards = gsap.utils.toArray<HTMLElement>("[data-fan-card]");
-      const count = cards.length;
-      if (!wrap || !spacer || count === 0) return;
+      // Runs again when the window changes between the phone and the desktop layout ("all" always matches).
+      gsap.matchMedia().add({ phone: STACKED_QUERY, always: "all" }, (context) => {
+        const phone = Boolean(context.conditions?.phone);
+        const wrap = wrapRef.current;
+        const spacer = spacerRef.current;
+        const cards = gsap.utils.toArray<HTMLElement>("[data-fan-card]", wrap);
+        const count = cards.length;
+        if (!wrap || !spacer || count === 0) return;
 
-      // Tell GSAP where each card sits before any tween reads it (the stack is first drawn from the server's style).
-      cards.forEach((card, index) => gsap.set(card, { transformOrigin: "100% 50%", x: 0, ...stateFor(index) }));
+        // Tell GSAP where each card sits before any tween reads it (the stack is first drawn from the server's style).
+        cards.forEach((card, index) => gsap.set(card, { transformOrigin: phone ? "50% 0%" : "100% 50%", x: 0, y: 0, ...stateFor(index, phone) }));
 
-      // Reduced motion: no hold and no animation, the stack just stands there.
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        // Reduced motion: no hold and no animation, the stack just stands there.
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      // How long the hold is. Phones: shorter, so one swipe carries the cards out. lvh, so the length does not
-      // change when a phone's address bar hides.
-      const sizeSpacer = () => {
-        spacer.style.height = `${Math.max(count - 1, 1) * (isStacked() ? 25 : 40)}lvh`; // one step per card that leaves
-      };
-      sizeSpacer();
+        // How long the hold is. Phones: shorter, so one swipe carries the cards out. lvh, so the length does not
+        // change when a phone's address bar hides.
+        const sizeSpacer = () => {
+          spacer.style.height = `${Math.max(count - 1, 1) * (phone ? 25 : 40)}lvh`; // one step per card that leaves
+        };
+        sizeSpacer();
 
-      // The exit: one step per card, except the last card, which stays in front. So the section never scrolls
-      // away empty.
-      const exit = gsap.timeline({ paused: true, defaults: { duration: 1, ease: "power1.inOut" } });
-      for (let step = 0; step < Math.max(count - 1, 1); step++) {
-        cards.forEach((card, index) => {
-          // A card that has already left stays where it is.
-          if (index >= step) exit.to(card, stateFor(index - step - 1), step);
+        // The exit: one step per card, except the last card, which stays in front. So the section never scrolls
+        // away empty.
+        const exit = gsap.timeline({ paused: true, defaults: { duration: 1, ease: "power1.inOut" } });
+        for (let step = 0; step < Math.max(count - 1, 1); step++) {
+          cards.forEach((card, index) => {
+            // A card that has already left stays where it is.
+            if (index >= step) exit.to(card, stateFor(index - step - 1, phone), step);
+          });
+        }
+
+        // still: the reader has turned back up, so the full stack stands still. It moves again only after a return to
+        // the very top of the page.
+        let still = false;
+        const showStill = () => {
+          still = true;
+          exit.progress(0);
+        };
+
+        // The hold lasts from the wrapper's top reaching the top of the screen until its bottom reaches the bottom.
+        // Going down: the cards follow the scroll. Going up: the stack stands still, in full.
+        ScrollTrigger.create({
+          trigger: wrap,
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => {
+            if (self.progress === 0) {
+              // Back at the top: the full stack, ready to play on the next scroll down. Stop here: the reader arrived by
+              // scrolling up, so the check below would switch "still" on again and the cards would never move.
+              still = false;
+              exit.progress(0);
+              return;
+            }
+            if (self.direction < 0) {
+              if (!still) showStill();
+              // Going up, nothing plays during the hold, so there is nothing to scroll through: go to the top at once.
+              // While the section is held, the screen looks the same at every position, so the jump cannot be seen.
+              const held = self.scroll() - self.start <= spacer.offsetHeight;
+              if (held) requestAnimationFrame(jumpToTop); // after this scroll update has finished
+              return;
+            }
+            if (!still) exit.progress(self.progress);
+          },
         });
-      }
 
-      // still: the reader has turned back up, so the full stack stands still. It moves again only after a return to
-      // the very top of the page.
-      let still = false;
-      const showStill = () => {
-        still = true;
-        exit.progress(0);
-      };
+        // Once the section is fully off the top of the screen, put the full stack back, unseen, so scrolling back up
+        // finds it standing still.
+        ScrollTrigger.create({
+          trigger: wrap,
+          start: "bottom top",
+          onEnter: showStill,
+        });
 
-      // The hold lasts from the wrapper's top reaching the top of the screen until its bottom reaches the bottom.
-      // Going down: the cards follow the scroll. Going up: the stack stands still, in full.
-      ScrollTrigger.create({
-        trigger: wrap,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          if (self.progress === 0) {
-            // Back at the top: the full stack, ready to play on the next scroll down. Stop here: the reader arrived by
-            // scrolling up, so the check below would switch "still" on again and the cards would never move.
-            still = false;
-            exit.progress(0);
-            return;
-          }
-          if (self.direction < 0) {
-            if (!still) showStill();
-            // Going up, nothing plays during the hold, so there is nothing to scroll through: go to the top at once.
-            // While the section is held, the screen looks the same at every position, so the jump cannot be seen.
-            const held = self.scroll() - self.start <= spacer.offsetHeight;
-            if (held) requestAnimationFrame(jumpToTop); // after this scroll update has finished
-            return;
-          }
-          if (!still) exit.progress(self.progress);
-        },
+        ScrollTrigger.addEventListener("refreshInit", sizeSpacer); // the window was resized
+        return () => {
+          spacer.style.height = "";
+          ScrollTrigger.removeEventListener("refreshInit", sizeSpacer);
+        };
       });
-
-      // Once the section is fully off the top of the screen, put the full stack back, unseen, so scrolling back up
-      // finds it standing still.
-      ScrollTrigger.create({
-        trigger: wrap,
-        start: "bottom top",
-        onEnter: showStill,
-      });
-
-      ScrollTrigger.addEventListener("refreshInit", sizeSpacer); // the window was resized
-      return () => {
-        spacer.style.height = "";
-        ScrollTrigger.removeEventListener("refreshInit", sizeSpacer);
-      };
     },
     { scope: wrapRef },
   );
@@ -158,12 +187,12 @@ export function WcwFan({ heading, body, items }: Props) {
         </div>
 
         {/* The stack. The front card is 364×450, 636px from the left and 140px from the top of the page. */}
-        <div className="relative h-[56vw] lg:absolute lg:inset-0 lg:h-auto">
+        <div className="relative min-h-[62vw] flex-1 lg:absolute lg:inset-0 lg:min-h-0">
           {list.map((item, index) => (
             <div
               key={index}
               data-fan-card
-              className="wcw-fan-card absolute top-[2vw] left-0 h-[52vw] w-[42vw] will-change-transform lg:left-[calc(var(--u)*44.2)] lg:w-[calc(var(--u)*25.3)]"
+              className="wcw-fan-card absolute inset-x-0 top-[15.3%] bottom-0 origin-top [transform:var(--fan-phone)] will-change-transform lg:right-auto lg:bottom-auto lg:origin-right lg:[transform:var(--fan-desktop)] lg:left-[calc(var(--u)*44.2)] lg:w-[calc(var(--u)*25.3)]"
               // The stacked state from the server, so the stack looks right before the script runs.
               style={staticStyle(index)}
             >
