@@ -163,6 +163,8 @@ const websiteUrl = config.websiteUrl;
 if (websiteUrl) {
   site.all("*", (c) => {
     const url = new URL(c.req.url);
+    // The admin's own address (admin.<domain>) opens the admin, not the website.
+    if (url.pathname === "/" && url.hostname.startsWith("admin.")) return c.redirect("/admin/", 302);
     return c.redirect(`${websiteUrl}${url.pathname}${url.search}`, 302);
   });
 }
