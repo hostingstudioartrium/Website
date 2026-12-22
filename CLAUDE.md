@@ -8,10 +8,10 @@ Guidance for AI assistants and developers working in this repository.
 - `apps/website`: Next.js 16, App Router, TypeScript, Tailwind CSS v4 via `@tailwindcss/postcss`, **static export** (`output: "export"`).
 - `apps/admin`: React, Vite, TypeScript, Tailwind CSS v4 via `@tailwindcss/vite`, shadcn/ui.
 - `apps/api`: Hono on Node.js (`@hono/node-server`). One process serves the API at `/api`, the website's static export at `/` and (in development) the admin at `/admin`.
-- Storage: online, content is in Turso (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) and uploads are in Cloudinary (`CLOUDINARY_*`). Locally, both are on disk: `data/artrium.db` and `data/media/` (`DATA_DIR` moves both). The two are separate: local edits never reach the live site.
-- Hosting: the website is on Vercel (static, rebuilt by pushes and by Publish). Render (free web service) is the admin panel only: with `WEBSITE_URL` set, `scripts/build.mjs` skips the website and the server sends page visits to `WEBSITE_URL` (302). Without `WEBSITE_URL` (local), one server still serves everything. Photos load straight from Cloudinary when the website is built with `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (`apps/website/src/lib/media.ts`). In those builds the videos are copied into the website (`apps/website/scripts/copy-videos.mjs`), so visitors get them from Vercel.
+- Storage: online, content is in Turso (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`) and uploads are in Cloudinary (`CLOUDINARY_*`). Locally, both are on disk: `data/artrium.db` and `data/media/` (`DATA_DIR` moves both). The two are separate: local edits never reach the live site (only `pnpm admin:live` edits the live content from this computer).
+- Hosting: the website is on Vercel (static, rebuilt by pushes and by Publish). Render (free web service) is the admin panel only: with `WEBSITE_URL` set, `scripts/build.mjs` skips the website and the server sends page visits to `WEBSITE_URL` (302). Without `WEBSITE_URL` (local), one server still serves everything. Photos load straight from Cloudinary when the website is built with `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (`apps/website/src/lib/media.ts`). In those builds the videos are copied into the website (`apps/website/scripts/copy-videos.mjs`), so visitors get them from Vercel. With `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` set on Vercel, the build reads the content straight from the database: `apps/website/scripts/build.mjs` runs the small read-only `apps/api/src/content-server.ts` on the build machine, so a build works while Render is off. Without them it asks the API (`CONTENT_API_URL`, `NEXT_PUBLIC_API_URL`).
 - Later: Hostinger is no longer planned; the final host will be a cheaper one, not yet chosen. It must run a long-lived Node 22.13+ process. Cloudflare Workers, D1 and R2 are no longer used.
-- Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). The server calls the Vercel deploy hook (`DEPLOY_HOOK_URL`), by hand or by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last save; Vercel rebuilds the website and reads the content from this API. A waiting publish survives a restart: on start the server compares the newest content with the live site's `/build.json` (`live-site.ts`), which also tells the card when a publish is live. Every publish first deletes uploads that are over an hour old and used neither by saved content nor by the live pages (`media-cleanup.ts`).
+- Publishing: the admin's Publish card (`/api/admin/publish`, `apps/api/src/node/publish-queue.ts`). The server calls the Vercel deploy hook (`DEPLOY_HOOK_URL`), by hand or by itself `PUBLISH_AUTO_DELAY` seconds (default 120) after the last save; Vercel rebuilds the website with the newest content from the database. A waiting publish survives a restart: on start the server compares the newest content with the live site's `/build.json` (`live-site.ts`), which also tells the card when a publish is live. Every publish first deletes uploads that are over an hour old and used neither by saved content nor by the live pages (`media-cleanup.ts`).
 - `packages/shared`: shared TypeScript types and Zod schemas, consumed as source (no build step).
 - Admin protection: a sign-in page and a signed session cookie (8 hours, survives restarts, ends when the password changes; `apps/api/src/node/admin-auth.ts`), with `ADMIN_USER` / `ADMIN_PASSWORD` from the environment (or the root `.env`). It covers `/api/admin`. Without a password of 12+ characters the admin is closed online; local development on localhost works without one. No other login system.
 - Forbidden: Sanity, WordPress, Strapi, Supabase, Firebase, or any paid CMS.
@@ -40,6 +40,7 @@ Guidance for AI assistants and developers working in this repository.
 - The website layout uses `next/font/google`. Builds need network access to Google Fonts (Geist, Cormorant Garamond).
 - `apps/api/src/middleware/cloudflare-access.ts` (`requireAdmin`) fails closed unless the request is local development or the server's password gate is on. Keep both checks.
 - Render's free plan sleeps after 15 minutes without requests and restarts on every push. Nothing may be kept only in memory or on its disk.
+- Render's free plan also allows only 5 GB of traffic a month, shared by the whole workspace, and switches the service off until the next month when it is used up (2026-12-22: photos had gone through it). Never send photos or videos through this server: `/api/media` redirects to Cloudinary (`MediaStore.publicUrl`), and the admin asks for small copies with `?preview`.
 
 ## Commands
 
@@ -53,6 +54,7 @@ From the repository root:
 | `pnpm typecheck` | Strict TypeScript check for every package |
 | `pnpm build` | Build the server bundle, then the website (static export, content read from that server) and the admin |
 | `pnpm start` | Run the built site (`apps/api/dist/server.mjs`) on `PORT` (default 8787) |
+| `pnpm admin:live` | Run the admin on this computer, connected to the live content (port 8800, settings in the git-ignored `.env.live`), for when Render is off |
 
 Migrations: add `apps/api/migrations/NNNN_name.sql`, never edit applied ones. The server applies new ones when it starts.
 Server settings (environment variables, or the root `.env` for `pnpm start`): `ADMIN_USER`, `ADMIN_PASSWORD`, `PORT`, `ENVIRONMENT` (`development` / `production`), `DATA_DIR`, `WEBSITE_DIR`, `ADMIN_DIR`, `MIGRATIONS_DIR`, `DEPLOY_HOOK_URL`, `PUBLISH_AUTO_DELAY` (seconds, default 120; 0 turns automatic publishing off), `WEBSITE_URL` (the website's address when this server is the admin panel only).
@@ -61,7 +63,7 @@ Server settings (environment variables, or the root `.env` for `pnpm start`): `A
 
 - `apps/website/src/app`: routes. `components/layout` (header, footer), `components/sections` (page sections), `components/media` (image placeholders and media), `components/three` (3D), `components/animations` (GSAP), `components/ui`.
 - `apps/admin/src`: `routes/` (pages), `components/ui` (shadcn), `components/layout`, `services/` (API client), `hooks/`, `lib/`.
-- `apps/api/src`: `routes/` (HTTP handlers), `services/` (business logic), `middleware/`, `db/` (SQLite access; SQL in `migrations/`), `node/` (SQLite, media files and migrations on Node), `server.ts` (entry), `types.ts`.
+- `apps/api/src`: `routes/` (HTTP handlers), `services/` (business logic), `middleware/`, `db/` (SQLite access; SQL in `migrations/`), `node/` (SQLite, media files and migrations on Node), `server.ts` (entry), `content-server.ts` (read-only, only for the website's build), `types.ts`.
 - `packages/shared/src/schemas`: Zod schemas, with inferred types exported from the same file.
 
 ## Commit conventions

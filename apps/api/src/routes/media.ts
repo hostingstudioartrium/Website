@@ -23,6 +23,15 @@ mediaRoutes.get("/:key", async (c) => {
   const key = c.req.param("key");
   if (!KEY_PATTERN.test(key)) throw new AppError(404, "NOT_FOUND", "Media not found.");
 
+  // Files on Cloudinary are not sent through this server: the browser is told to load them from there. Render's free plan
+  // allows 5 GB of traffic a month, and sending the photos used all of it. ?preview (the admin) asks for a small copy.
+  const direct = c.env.MEDIA.publicUrl?.(key, c.req.query("preview") !== undefined);
+  if (direct) {
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Cache-Control", "public, max-age=86400");
+    return c.redirect(direct, 302);
+  }
+
   const size = await c.env.MEDIA.size(key);
   if (size === null) throw new AppError(404, "NOT_FOUND", "Media not found.");
 

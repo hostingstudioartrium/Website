@@ -11,5 +11,6 @@ export function withStarterMedia(store: MediaStore, starter: MediaStore): MediaS
     ...store,
     size: (key) => storeFor(key).size(key),
     get: (key, range) => storeFor(key).get(key, range),
+    publicUrl: (key, preview) => storeFor(key).publicUrl?.(key, preview) ?? null,
   };
 }

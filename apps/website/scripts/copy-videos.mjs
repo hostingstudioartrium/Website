@@ -12,8 +12,7 @@ const CACHE = ".next/cache/videos";
 const PAGES = ["global", "home", "what-we-create", "how-we-create", "work", "contact"];
 
 const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
-const publicApi = process.env.NEXT_PUBLIC_API_URL;
-const api = process.env.CONTENT_API_URL ?? publicApi;
+const api = process.env.CONTENT_API_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
 /** Render's free server can be asleep, so the content is asked for a few times. */
 async function readPage(page) {
@@ -33,9 +32,10 @@ async function readPage(page) {
 async function download(key) {
   const cached = `${CACHE}/${key}`;
   if (await stat(cached).catch(() => null)) return "kept from the last build";
-  // Only the server knows how Cloudinary stored a .webm, so that one comes through the API.
-  const url = key.endsWith(".mp4") ? `https://res.cloudinary.com/${cloud}/video/upload/${key}` : `${publicApi}/api/media/${key}`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  // A .webm is kept as a raw file, or as a video when it is old or very big (apps/api/src/node/cloudinary-media-store.ts).
+  const video = `https://res.cloudinary.com/${cloud}/video/upload/${key}`;
+  const raw = key.endsWith(".webm") ? await fetch(video.replace("/video/", "/raw/"), { signal: AbortSignal.timeout(120_000) }) : null;
+  const response = raw?.ok ? raw : await fetch(video, { signal: AbortSignal.timeout(120_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = Buffer.from(await response.arrayBuffer());
   const expected = Number(response.headers.get("content-length"));
@@ -46,7 +46,7 @@ async function download(key) {
 }
 
 await rm(TARGET, { recursive: true, force: true });
-if (cloud && api && publicApi) {
+if (cloud && api) {
   try {
     const content = (await Promise.all(PAGES.map(readPage))).join("\n");
     const keys = new Set(content.match(/[0-9a-f-]{36}\.(?:mp4|webm)/g) ?? []);

@@ -50,7 +50,7 @@ function sign(params: Record<string, string>, secret: string): string {
 
 /**
  * Media files in Cloudinary (free plan). The server keeps the same keys as before (UUID plus extension), so the
- * website's links do not change. Files are downloaded through the API, as with the other stores.
+ * website's links do not change. Browsers load the files straight from Cloudinary (see publicUrl).
  */
 export function cloudinaryMediaStore(options: Options): MediaStore {
   const base = `https://api.cloudinary.com/v1_1/${options.cloudName}`;
@@ -103,6 +103,14 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
       if (!response.ok) return null;
       const length = Number(response.headers.get("content-length"));
       return Number.isFinite(length) ? length : null;
+    },
+
+    publicUrl(key, preview) {
+      // A .webm can be a raw file or a video, and only asking Cloudinary tells which: it keeps coming through the server.
+      if (isWebm(key)) return null;
+      if (kindOf(key) !== "image") return deliveryUrl(key);
+      // The same settings as the website's photos (apps/website/src/lib/media.ts), so Cloudinary makes each copy once.
+      return deliveryUrl(key).replace("/image/upload/", `/image/upload/f_auto,q_auto,c_limit,w_${preview ? 600 : 2000}/`);
     },
 
     async get(key, range?: ByteRange): Promise<MediaObject | null> {

@@ -31,6 +31,11 @@ export type MediaStore = {
   get(key: string, range?: ByteRange): Promise<MediaObject | null>;
   /** Size in bytes, or null when there is no such file. */
   size(key: string): Promise<number | null>;
+  /**
+   * For stores on a public host: the address browsers can load the file from by themselves, or null when it has to come
+   * through this server. `preview` asks for a small copy of a photo.
+   */
+  publicUrl?(key: string, preview: boolean): string | null;
   /** Names of all stored files. */
   list(): Promise<string[]>;
   delete(key: string): Promise<void>;

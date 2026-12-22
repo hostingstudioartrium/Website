@@ -84,9 +84,9 @@ export async function publishContent(): Promise<PublishResponse> {
   return publishResponseSchema.parse(await request("/api/admin/publish", { method: "POST" }));
 }
 
-/** Public URL for a stored file, used for previews. */
+/** Address of a stored file for the small previews in the forms (online: a small copy from Cloudinary). */
 export function mediaPreviewUrl(key: string): string {
-  return `${baseUrl}/api/media/${key}`;
+  return `${baseUrl}/api/media/${key}?preview`;
 }
 
 /** Whether the admin is signed in (or open on localhost), and whether it needs a password at all. */
