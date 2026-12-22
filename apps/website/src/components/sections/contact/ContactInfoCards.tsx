@@ -11,7 +11,7 @@ export function ContactInfoCards({ content, settings }: Props) {
     { value: settings.studioEmail, href: `mailto:${settings.studioEmail}` },
     { value: settings.studioPhone, href: `tel:${settings.studioPhone.replace(/\s/g, "")}` },
     { value: settings.studioAddress, href: undefined },
-    { value: "Instagram, LinkedIn, YouTube", href: undefined },
+    { value: "Instagram, LinkedIn, Facebook", href: undefined },
   ];
 
   return (

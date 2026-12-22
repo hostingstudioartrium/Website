@@ -136,7 +136,7 @@ export const sectionDefinitions = {
     cta: text("Button text", "Start a conversation", 60),
     instagram: text("Instagram link (empty: the name is shown without a link)", "", 200),
     linkedin: text("LinkedIn link (empty: the name is shown without a link)", "", 200),
-    youtube: text("YouTube link (empty: the name is shown without a link)", "", 200),
+    facebook: text("Facebook link (empty: the name is shown without a link)", "", 200),
     copyright: text("Copyright line", "© 2026 ARTRIUM Studio. All rights reserved.", 120),
     animationVideo: video("Animation: video (MP4 or WebM, wide, 16:9 or wider; plays without sound and repeats). A transparent WebM must be under 10 MB"),
     animationVideoSafari: video("Animation: MP4 for iPhone and Safari (only needed with a transparent WebM, which they cannot show; use the footer's colour as its background)"),

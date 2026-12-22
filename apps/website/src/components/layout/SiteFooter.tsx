@@ -34,13 +34,11 @@ const socialIcons: Record<string, ReactNode> = {
       <path d="M4 9h3.5v11H4zM5.75 3.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10.5 9H14v1.6c.6-1 1.8-1.9 3.5-1.9 2.6 0 3.5 1.7 3.5 4.4V20h-3.5v-6c0-1.3-.4-2.3-1.7-2.3-1.4 0-1.8 1-1.8 2.3v6h-3.5z" />
     </svg>
   ),
-  YouTube: (
+  Facebook: (
     <svg viewBox="0 0 24 24" {...iconProps}>
-      <rect x="2.5" y="5" width="19" height="14" rx="4" />
-      <path d="M10 9l5 3-5 3z" />
+      <path d="M17.5 2.5h-3a4.5 4.5 0 0 0-4.5 4.5v3H7v4h3v7.5h4V14h3l.5-4H14V7.5a1 1 0 0 1 1-1h2.5z" />
     </svg>
   ),
-  Email: <Mail strokeWidth={1.6} />,
 };
 /** A link typed in the admin, with https:// added when it was left out. Null when empty (or not sent by an older API). */
 function webLink(value: string | undefined): string | null {
@@ -55,8 +53,7 @@ export function SiteFooter({ content, settings, nav }: Props) {
   const social = [
     { name: "Instagram", href: webLink(content.instagram) },
     { name: "LinkedIn", href: webLink(content.linkedin) },
-    { name: "YouTube", href: webLink(content.youtube) },
-    { name: "Email", href: `mailto:${settings.studioEmail}` },
+    { name: "Facebook", href: webLink(content.facebook) },
   ];
   const explore = Array.isArray(nav) ? nav.filter((item) => item.label.trim()) : [];
   const [firstLine, ...restLines] = content.heading.split("\n");
