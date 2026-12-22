@@ -114,10 +114,10 @@ export function CollageCta({ content, cardLogo }: Props) {
   );
 
   return (
-    <section ref={sectionRef} data-ready="true" className="group/collage relative mx-auto max-w-7xl px-6 py-16 lg:max-w-none lg:px-10 lg:pt-[var(--header-h)]">
+    <section ref={sectionRef} data-ready="true" className="group/collage relative mx-auto max-w-7xl px-6 py-16 lg:max-w-none lg:px-10 lg:pt-[var(--header-h)] lg:[--box:min(calc(var(--u)*71),calc((100svh-var(--header-h)-6rem)*4/3),calc((100vw-var(--u)*6)/1.39))]">
       {/* The empty workshop, sketched in pencil, behind everything: the logo is "built" in it. As tall as the screen, so it
-          fills the view while the section is pinned, and faded at the top and bottom into the sections around it. Phones
-          show the part with the wooden arch. */}
+          fills the view while the section is pinned. Strong at the sides and almost gone behind the logo, so the logo stands
+          out (.workshop-sketch in globals.css). Phones show the part with the wooden arch. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file from public/, already sized and compressed */}
       <img
         src="/sketches/workshop.webp"
@@ -125,14 +125,15 @@ export function CollageCta({ content, cardLogo }: Props) {
         aria-hidden="true"
         loading="lazy"
         draggable={false}
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[max(100%,100svh)] w-screen max-w-none -translate-x-1/2 -translate-y-1/2 object-cover object-[30%_50%] opacity-50 select-none [mask-image:linear-gradient(to_bottom,transparent,black_18%,black_84%,transparent)] lg:object-center"
+        className="workshop-sketch pointer-events-none absolute top-1/2 left-1/2 h-[max(100%,100svh)] w-screen max-w-none -translate-x-1/2 -translate-y-1/2 object-cover object-[30%_50%] select-none lg:object-center"
       />
 
       {/* One box with the Figma proportions. Everything inside is placed in % of it. On desktop the box grows with the
           page unit (71 units = 1024px on a 1440 screen) but never gets taller than the screen under the header, so the
           pinned collage always fits, on 16:9, 16:10, square screens and 4K alike. The logo starts 22% left of the box and
-          the photos end 17% right of it (139% in all), so the box is also kept to the screen width / 1.39. */}
-      <div className="relative mx-auto aspect-[2/3] w-[min(100%,calc((100svh-var(--header-h)-5rem)*2/3))] max-w-5xl lg:aspect-[4/3] lg:w-[min(calc(var(--u)*71),calc((100svh-var(--header-h)-6rem)*4/3),calc((100vw-var(--u)*6)/1.39))] lg:max-w-none">
+          the photos end 17% right of it (139% in all), so the box is also kept to the screen width / 1.39. Its desktop width
+          is --box, set on the section, because the sketch uses it too. */}
+      <div className="relative mx-auto aspect-[2/3] w-[min(100%,calc((100svh-var(--header-h)-5rem)*2/3))] max-w-5xl lg:aspect-[4/3] lg:w-[var(--box)] lg:max-w-none">
         {/* Double arch outline, at the back. It drops in first. */}
         <svg
           data-collage-arch

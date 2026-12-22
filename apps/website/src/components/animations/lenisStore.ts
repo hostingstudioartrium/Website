@@ -27,8 +27,9 @@ export function jumpScrollTo(y: number) {
 
 /** Goes straight to the top of the page, cancelling any smooth scrolling still in progress. */
 export function jumpToTop() {
-  lenis?.scrollTo(0, { immediate: true, force: true });
   window.scrollTo({ top: 0, behavior: "instant" });
+  // Not lenis.scrollTo(0): Lenis ignores it when it is already gliding to 0, and then throws the page back down.
+  lenis?.reset();
 }
 
 /**

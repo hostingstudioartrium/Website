@@ -169,25 +169,26 @@ export function WcwFan({ heading, body, items }: Props) {
 
   // lg:[--u:...] is this section's own size unit. Its design is 47.2 units tall, so the unit is only limited by the
   // screen height when 47.2 units would be taller than the screen (100 / 47.2 = 2.118). Otherwise it fills the width.
+  // Phones: svh, the height with the browser's bars showing, so the whole front photo is visible above them.
   // On desktop the section is one screen tall, with the heading and the stack centred in it (.wcw-fan in globals.css).
   return (
     <div ref={wrapRef}>
       <section
         ref={sectionRef}
-        className="sticky top-0 flex flex-col gap-10 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+2rem)] pb-16 min-h-lvh wcw-fan lg:block lg:[--u:min(1vw,2.118svh)] lg:min-h-0 lg:p-0"
+        className="sticky top-0 flex flex-col gap-6 overflow-hidden bg-white px-6 pt-[calc(var(--header-h)+1.25rem)] pb-8 min-h-svh wcw-fan lg:block lg:[--u:min(1vw,2.118svh)] lg:min-h-0 lg:p-0"
       >
         {/* Figma: heading 64px from the left, 215px from the top of the page; body 502px from the top. */}
         <div className="wcw-fan-text lg:absolute lg:left-[calc(var(--u)*4.44)] lg:w-[calc(var(--u)*36)]">
-          <h1 className="font-didone text-4xl leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[calc(var(--u)*3.63)]">
+          <h1 className="font-didone text-[clamp(1.85rem,8.6vw,2.25rem)] leading-[1.23] tracking-[0.047em] text-terracotta uppercase whitespace-pre-line lg:text-[calc(var(--u)*3.63)]">
             {heading}
           </h1>
-          <p className="font-body mt-6 max-w-md text-sm leading-[1.5] tracking-[0.084em] text-[#161615] uppercase lg:mt-[calc(var(--u)*2.6)] lg:max-w-[calc(var(--u)*33)] lg:text-[calc(var(--u)*1.06)]">
+          <p className="font-body mt-4 max-w-md text-sm leading-[1.5] tracking-[0.084em] text-[#161615] uppercase lg:mt-[calc(var(--u)*2.6)] lg:max-w-[calc(var(--u)*33)] lg:text-[calc(var(--u)*1.06)]">
             {body}
           </p>
         </div>
 
         {/* The stack. The front card is 364×450, 636px from the left and 140px from the top of the page. */}
-        <div className="relative min-h-[62vw] flex-1 lg:absolute lg:inset-0 lg:min-h-0">
+        <div className="relative min-h-[50vw] flex-1 lg:absolute lg:inset-0 lg:min-h-0">
           {list.map((item, index) => (
             <div
               key={index}

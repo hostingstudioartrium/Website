@@ -360,3 +360,25 @@ html[data-page-arch]::view-transition-new(site-header) {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
+
+/* The workshop sketch behind the logo on How We Create (CollageCta.tsx): strong at the sides, almost gone behind the
+   logo, so the logo stands out. Two masks, multiplied: the first fades the top and bottom edges into the page, the
+   second is a soft oval over the logo (its width, height and centre).
+   opacity = strength at the sides. The 0.08 = how much of that is left behind the logo.
+   Desktop: the logo is placed and sized by --box (0.95 of it wide, its middle 0.245 of it left of the centre), so the
+   oval is too: it stays behind the logo on every screen shape. */
+.workshop-sketch {
+  opacity: 0.5;
+  mask-image:
+    linear-gradient(to bottom, transparent, black 16%, black 86%, transparent),
+    radial-gradient(90% 45% at 50% 72%, rgb(0 0 0 / 0.08) 50%, black);
+  mask-composite: intersect;
+}
+@media (width >= 64rem) and (min-aspect-ratio: 1/1) {
+  .workshop-sketch {
+    opacity: 0.65;
+    mask-image:
+      linear-gradient(to bottom, transparent, black 16%, black 86%, transparent),
+      radial-gradient(calc(var(--box)*0.88) 78% at calc(50% - var(--box)*0.245) 70%, rgb(0 0 0 / 0.08) 50%, black);
+  }
+}
