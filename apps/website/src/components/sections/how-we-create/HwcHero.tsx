@@ -50,7 +50,7 @@ export function HwcHero({ content }: Props) {
 
       <div className="relative order-4 mt-10 self-start pr-5 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*15.6)] lg:right-[calc(var(--u)*2.6)] lg:mt-0 lg:pr-[calc(var(--g)*1.7)]">
         <span aria-hidden="true" className={`${LINE} right-0`} />
-        <p className="font-body w-min text-lg tracking-[0.12em] uppercase lg:text-[calc(var(--g)*2.6)] lg:leading-[1.55]">
+        <p className="font-body text-lg tracking-[0.12em] uppercase lg:w-min lg:text-[calc(var(--g)*2.6)] lg:leading-[1.55]">
           {content.tagline}
         </p>
       </div>
