@@ -9,24 +9,25 @@ type Props = { content: SectionData<"work.hero"> };
 
 type Side = "left" | "right";
 
-// One photo split down the middle: one half in colour, the other as a blueprint.
-// Pointing at the blueprint half (or tapping it on a touch screen) fades it into colour and turns the other half
-// into the blueprint. The line always stays at 50%.
+// Two pictures of the same view, split down the middle: one half shows the colour picture, the other the sketch.
+// Pointing at the sketch half (or tapping it on a touch screen) turns it into colour and the other half into the
+// sketch. The line always stays at 50%. Without a sketch in the CMS, the colour picture simply fills the whole frame.
 export function WorkHero({ content }: Props) {
   const [colourSide, setColourSide] = useState<Side>("right");
+  const sides: readonly Side[] = content.sketch ? ["left", "right"] : [];
 
   return (
     // Figma (1440 frame): the photo is 1313×996, 62px from each side.
     <section className="px-4 pt-28 lg:px-[calc(var(--u)*4.3)] lg:pt-36">
       <div className="relative h-[32rem] overflow-hidden select-none lg:h-[calc(var(--u)*69.2)]">
-        {/* Bottom layer: the photo in colour, full width. */}
+        {/* Bottom layer: the colour picture, full width. */}
         <div className="absolute inset-0">
           <MediaFrame image={content.image} label="Interior by Artrium Studio" className="h-full w-full" tone="warm" />
         </div>
 
-        {/* Blueprint copies over each half; each shows while the other half is the colour one. They sweep sideways,
-            so the colour flows out from the middle line towards the side being pointed at, the blueprint following. */}
-        {(["left", "right"] as const).map((side) => (
+        {/* The sketch over each half; each shows while the other half is the colour one. They sweep sideways,
+            so the colour flows out from the middle line towards the side being pointed at, the sketch following. */}
+        {sides.map((side) => (
           <div
             key={side}
             aria-hidden="true"
@@ -42,12 +43,16 @@ export function WorkHero({ content }: Props) {
                   : "[clip-path:inset(0_0_0_50%)] opacity-100",
             )}
           >
-            <Blueprint image={content.image} />
+            <MediaFrame image={content.sketch} label="" className="h-full w-full" tone="light" />
+            {/* Phones: the white words lie over most of the picture, and a sketch is mostly white paper. */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_20%,rgb(16_14_13/0.5)_36%,rgb(16_14_13/0.45)_100%)] lg:hidden" />
           </div>
         ))}
 
         {/* The fixed line down the middle. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/70" />
+        {content.sketch && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/70" />
+        )}
 
         {/* Shade behind the text only, top and bottom, so the white words read over pale sky and floor alike. */}
         <div
@@ -56,7 +61,7 @@ export function WorkHero({ content }: Props) {
         />
 
         {/* Two invisible areas, one per half. Pointing at a half (or tapping or clicking it) makes it the colour one. */}
-        {(["left", "right"] as const).map((side) => (
+        {sides.map((side) => (
           <button
             key={side}
             type="button"
@@ -85,26 +90,5 @@ export function WorkHero({ content }: Props) {
         </div>
       </div>
     </section>
-  );
-}
-
-// The photo as a blueprint: inverted to grey (dark edges become light lines), washed in blueprint blue (the screen
-// blend keeps the light lines and turns the dark ground blue), with a faint drafting grid on top.
-function Blueprint({ image }: { image: string | null }) {
-  return (
-    <div className="absolute inset-0 bg-[#0f3d75]">
-      <div className="absolute inset-0 [filter:grayscale(1)_invert(1)_contrast(2.2)_brightness(0.9)]">
-        <MediaFrame image={image} label="" className="h-full w-full" tone="dark" />
-      </div>
-      <div className="absolute inset-0 bg-[#123f7a] mix-blend-screen" />
-      <div
-        className="absolute inset-0 opacity-70"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.16) 1px, transparent 1px), linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px)",
-          backgroundSize: "120px 120px, 120px 120px, 24px 24px, 24px 24px",
-        }}
-      />
-    </div>
   );
 }

@@ -370,7 +370,8 @@ export const sectionDefinitions = {
   
       "work.hero": defineSection("work", "Hero", {
     headline: text("Headline", "Let's create it together", 100),
-    image: image("Hero image (one picture: one half in colour, the other black and white; a click swaps them)"),
+    image: image("Colour picture (shows in the half the mouse is on)"),
+    sketch: image("Sketch picture (shows in the other half; use the same view and shape as the colour picture; when empty, the colour picture fills both halves)"),
     statement: textarea("Statement", "We don't just create spaces. We create experiences.", 200),
     subline: text("Subline", "All projects: cultural pavilions, exhibition architecture, brand environments, immersive installations", 220),
   }),
