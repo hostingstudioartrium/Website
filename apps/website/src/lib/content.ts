@@ -81,6 +81,8 @@ const defaultSettings: SettingsData = {
   studioEmail: "hello@artrium.studio",
   studioPhone: "+91 98765 43210",
   studioAddress: "The Creative Block, Studio 04, Lavelle Road, Bengaluru, India",
+  headingFont: null,
+  bodyFont: null,
 };
 
 export async function getSettings(): Promise<SettingsData> {

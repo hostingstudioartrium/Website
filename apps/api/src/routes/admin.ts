@@ -2,6 +2,7 @@ import {
   collectionSchema,
   contentListSchema,
   directUploadResponseSchema,
+  googleFontsResponseSchema,
   mediaSchema,
   publishStatusSchema,
   sectionWriteSchema,
@@ -9,6 +10,7 @@ import {
 } from "@artrium/shared";
 import { Hono } from "hono";
 import { AppError } from "../errors";
+import { listGoogleFonts } from "../services/fonts.service";
 import { requireAdmin } from "../middleware/cloudflare-access";
 import { getAllSections, saveSection } from "../services/section.service";
 import { listAllMedia, startDirectUpload, uploadMedia } from "../services/media.service";
@@ -123,3 +125,6 @@ adminRoutes.post("/media", async (c) => {
 adminRoutes.post("/media/direct", async (c) => {
   return c.json(directUploadResponseSchema.parse(await startDirectUpload(c.env, await readJson(c.req.raw))));
 });
+
+// Every font on Google Fonts, for the font pickers in the admin (see services/fonts.service.ts).
+adminRoutes.get("/fonts", async (c) => c.json(googleFontsResponseSchema.parse({ fonts: await listGoogleFonts() })));

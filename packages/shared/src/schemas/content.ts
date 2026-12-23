@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fontChoiceSchema } from "./fonts";
 import { slugSchema } from "./common";
 
 /** Collections the CMS manages. "settings" holds exactly one entry (slug "site"). */
@@ -27,6 +28,10 @@ export const settingsDataSchema = z.object({
   studioEmail: z.email(),
   studioPhone: z.string().trim().max(40),
   studioAddress: z.string().trim().max(300),
+  /** Font for headings and display text; null keeps the website's built-in font. */
+  headingFont: fontChoiceSchema.nullable().default(null),
+  /** Font for body text and menus; null keeps the website's built-in font. */
+  bodyFont: fontChoiceSchema.nullable().default(null),
 });
 export type SettingsData = z.infer<typeof settingsDataSchema>;
 

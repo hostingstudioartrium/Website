@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Serif_Display, Geist, Geist_Mono, Manrope, Playfair_Display } from "next/font/google";
 import { PageTransition } from "@/components/animations/PageTransition";
@@ -10,7 +11,8 @@ import { CustomScrollbar } from "@/components/ui/scroll/CustomScrollbar";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { PreloadImages } from "@/components/media/PreloadImages";
-import { getFirstImageKeys, getPageSections, section } from "@/lib/content";
+import { googleFontsCssUrl, type SettingsData } from "@artrium/shared";
+import { getFirstImageKeys, getPageSections, getSettings, section } from "@/lib/content";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
 
@@ -77,16 +79,34 @@ const organisationData = {
 // plan has about 25 GB per 30 days), so only the top of each page; the rest load when the visitor scrolls near them.
 const PRELOAD_PER_PAGE = 3;
 
+/** The fonts chosen in the CMS (Settings) replace the built-in ones: headings and display text, then body text and menus. */
+function siteFonts(settings: SettingsData): CSSProperties {
+  const vars: Record<string, string> = {};
+  const stack = (family: string) => `"${family}", Arial, Helvetica, sans-serif`;
+  if (settings.headingFont) {
+    for (const name of ["--font-display", "--font-didone", "--font-playfair"]) vars[name] = stack(settings.headingFont.family);
+  }
+  if (settings.bodyFont) {
+    for (const name of ["--font-sans", "--font-body"]) vars[name] = stack(settings.bodyFont.family);
+  }
+  return vars as CSSProperties;
+}
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const global = await getPageSections("global");
+  const settings = await getSettings();
   const photoUrls = (await getFirstImageKeys(PRELOAD_PER_PAGE)).map((key) => mediaUrl(key) ?? "");
 
   return (
     <html
       lang="en"
+      style={siteFonts(settings)}
       className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${dmSerif.variable} ${playfair.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {[...new Set([settings.headingFont, settings.bodyFont].flatMap((font) => (font ? [googleFontsCssUrl(font)] : [])))].map((href) => (
+          <link key={href} rel="stylesheet" href={href} precedence="default" />
+        ))}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organisationData) }} />
         <SiteLoader />
         <SiteHeader content={section(global, "global.header")} />

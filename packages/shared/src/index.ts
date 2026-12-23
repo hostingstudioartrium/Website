@@ -47,6 +47,9 @@ export {
 } from "./schemas/sections";
 export type { Field, ItemValue, PageId, SectionData, SectionKey, SectionPageResponse } from "./schemas/sections";
 
+export { fontChoiceSchema, googleFontSchema, googleFontsCssUrl, googleFontsResponseSchema } from "./schemas/fonts";
+export type { FontChoice, GoogleFont } from "./schemas/fonts";
+
 export { adminSectionSchema, adminSectionsResponseSchema, pageInfo } from "./schemas/sections";
 export type { AdminSection } from "./schemas/sections";
 

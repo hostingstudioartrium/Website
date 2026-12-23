@@ -5,6 +5,8 @@ import {
   contentEntrySchema,
   contentListSchema,
   directUploadResponseSchema,
+  googleFontsResponseSchema,
+  type GoogleFont,
   mediaSchema,
   publishStatusSchema,
   type AdminSection,
@@ -100,6 +102,11 @@ async function sendToStorage(file: File, url: string, fields: Record<string, str
   if (response.ok) return;
   const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
   throw new Error(`The photo storage did not accept this file: ${body?.error?.message ?? `HTTP ${response.status}`}`);
+}
+
+/** Every font on Google Fonts, read by the server (the browser is not allowed to read Google's list itself). */
+export async function listGoogleFonts(): Promise<GoogleFont[]> {
+  return googleFontsResponseSchema.parse(await request("/api/admin/fonts")).fonts;
 }
 
 /** How publishing works on this server and what it is doing (waiting, running, last result). */

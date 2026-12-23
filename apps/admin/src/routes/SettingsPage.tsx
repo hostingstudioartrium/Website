@@ -1,19 +1,24 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
-import { settingsDataSchema, type ContentEntry, type SettingsData } from "@artrium/shared";
-import { createEntry, listEntries, updateEntry } from "@/services/admin-api";
+import { settingsDataSchema, type ContentEntry, type GoogleFont, type SettingsData } from "@artrium/shared";
+import { FontPicker } from "@/components/settings/FontPicker";
+import { createEntry, listEntries, listGoogleFonts, updateEntry } from "@/services/admin-api";
 
 const empty: SettingsData = {
   studioEmail: "",
   studioPhone: "",
   studioAddress: "",
+  headingFont: null,
+  bodyFont: null,
 };
 
 export function SettingsPage() {
   const [entry, setEntry] = useState<ContentEntry | null>(null);
   const [form, setForm] = useState<SettingsData>(empty);
   const [loading, setLoading] = useState(true);
+  const [fonts, setFonts] = useState<GoogleFont[] | null>(null);
+  const [fontError, setFontError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -31,6 +36,12 @@ export function SettingsPage() {
         setMessage({ kind: "error", text: loadError instanceof Error ? loadError.message : "Could not load settings." });
       })
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    listGoogleFonts()
+      .then(setFonts)
+      .catch((loadError: unknown) => setFontError(loadError instanceof Error ? loadError.message : "Could not load the fonts."));
   }, []);
 
   function update<K extends keyof SettingsData>(key: K, value: SettingsData[K]) {
@@ -94,6 +105,30 @@ export function SettingsPage() {
             onChange={(event) => update("studioAddress", event.target.value)}
           />
         </Field>
+
+        <section className="space-y-6 border-t border-border pt-6">
+          <div>
+            <h2 className="font-medium">Website fonts</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Any font from Google Fonts. Empty keeps the website's built-in font. Shows on the website after publishing.
+            </p>
+          </div>
+          {fontError && <p className="text-sm text-destructive">{fontError}</p>}
+          <FontPicker
+            id="headingFont"
+            label="Headings and display text"
+            value={form.headingFont}
+            fonts={fonts}
+            onChange={(font) => update("headingFont", font)}
+          />
+          <FontPicker
+            id="bodyFont"
+            label="Body text and menus"
+            value={form.bodyFont}
+            fonts={fonts}
+            onChange={(font) => update("bodyFont", font)}
+          />
+        </section>
 
         {message && (
           <p className={message.kind === "ok" ? "text-sm text-green-700" : "text-sm text-destructive"}>{message.text}</p>
