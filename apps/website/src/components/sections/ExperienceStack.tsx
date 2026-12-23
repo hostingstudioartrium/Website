@@ -282,12 +282,14 @@ export function ExperienceStack({ heading, pill, body, items }: Props) {
           >
             <div
               data-stack-spin
-              className="h-full w-full will-change-transform"
+              className="relative h-full w-full will-change-transform"
             >
+              {/* The card is a wide box that the fan stands on its side. The photo is turned a quarter back, in a box
+                  with the two sides swapped, so it fills the same card but stands upright. */}
               <MediaFrame
                 image={item.image}
                 label={item.title || `Stacked image ${index + 1}`}
-                className="h-full w-full rounded-xl lg:rounded-[calc(var(--u)*1.4)] shadow-xl"
+                className="absolute! top-1/2 left-1/2 h-[calc(100%*47/31)] w-[calc(100%*31/47)] -translate-x-1/2 -translate-y-1/2 rotate-90 rounded-xl lg:rounded-[calc(var(--u)*1.4)] shadow-xl"
                 tone={
                   index % 3 === 0 ? "dark" : index % 3 === 1 ? "warm" : "light"
                 }

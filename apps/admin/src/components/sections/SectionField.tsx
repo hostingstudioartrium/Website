@@ -63,6 +63,7 @@ function ScalarInput({ id, field, value, onChange, label }: ScalarProps) {
       <MediaUpload
         id={id}
         kind={field.kind}
+        shape={field.kind === "image" ? field.shape : undefined}
         value={typeof value === "string" ? value : null}
         onChange={(key) => onChange(key)}
       />

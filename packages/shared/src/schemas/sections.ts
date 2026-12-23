@@ -22,7 +22,13 @@ const videoKeyPattern = new RegExp(`^[0-9a-f-]{36}\\.(${videoExtensions.join("|"
 const modelKeyPattern = new RegExp(`^[0-9a-f-]{36}\\.(${modelExtensions.join("|")})$`);
 
 export type TextField = { kind: "text" | "textarea"; label: string; default: string; max: number };
-export type MediaField = { kind: "image" | "video" | "model"; label: string; default: string | null };
+export type MediaField = {
+  kind: "image" | "video" | "model";
+  label: string;
+  default: string | null;
+  /** Width / height of the place the photo fills on the website; the admin's preview is cut to the same shape. */
+  shape?: number;
+};
 export type ScalarField = TextField | MediaField;
 export type ListField<F extends Record<string, ScalarField>> = {
   kind: "list";
@@ -54,8 +60,8 @@ export function textarea(label: string, value: string, max = 1000): TextField {
   return { kind: "textarea", label, default: value, max };
 }
 
-export function image(label: string, value: string | null = null): MediaField {
-  return { kind: "image", label, default: value };
+export function image(label: string, value: string | null = null, shape?: number): MediaField {
+  return { kind: "image", label, default: value, shape };
 }
 
 export function video(label: string, value: string | null = null): MediaField {
@@ -179,7 +185,7 @@ export const sectionDefinitions = {
       "Every space begins with an idea. We turn that idea into an environment where design, culture and creativity come together. From immersive exhibitions to distinctive brand environments, we create spaces that invite people to explore, connect and experience.",
       600,
     ),
-    images: list("Stacked images (each drops in on scroll, with its own text)", "Image", { image: image("Image"), title: text("Title", "Title", 80), caption: textarea("Caption", "A short line about this image.", 240), details: textarea("Details", "More about this image.", 600) }, [{ image: null, title: "Garden Light", caption: "Painted landscapes that turn a wall into a window.", details: "Layered brushwork and soft daylight let each piece feel like a view out of the room. Placed on a long wall, the series sets a calm, unhurried pace for the space." }, { image: null, title: "Golden Hour", caption: "Warm tones that guide the eye from one room to the next.", details: "Amber light runs through the series and draws visitors forward. The palette works well as a sequence of rooms, each one warmer than the last." }, { image: null, title: "Open Sky", caption: "Vast skies that make a space feel larger than it is.", details: "Wide clouds and open horizons stretch the eye and open up a smaller room. It suits lobbies and corridors where depth matters more than detail." }, { image: null, title: "Quiet Forest", caption: "Layered greens that soften the edges of a gallery.", details: "Dense foliage and shaded paths add texture without clutter. The softer greens balance hard architectural lines and make a gallery feel more lived in." }], 6),
+    images: list("Portrait cards (each drops in on scroll, with its own text)", "Card", { image: image("Portrait photo (upright, 2:3, for example 1200 × 1800 px; a wide photo is cut at the sides, as shown here)", null, 2 / 3), title: text("Title", "Title", 80), caption: textarea("Caption", "A short line about this image.", 240), details: textarea("Details", "More about this image.", 600) }, [{ image: null, title: "Garden Light", caption: "Painted landscapes that turn a wall into a window.", details: "Layered brushwork and soft daylight let each piece feel like a view out of the room. Placed on a long wall, the series sets a calm, unhurried pace for the space." }, { image: null, title: "Golden Hour", caption: "Warm tones that guide the eye from one room to the next.", details: "Amber light runs through the series and draws visitors forward. The palette works well as a sequence of rooms, each one warmer than the last." }, { image: null, title: "Open Sky", caption: "Vast skies that make a space feel larger than it is.", details: "Wide clouds and open horizons stretch the eye and open up a smaller room. It suits lobbies and corridors where depth matters more than detail." }, { image: null, title: "Quiet Forest", caption: "Layered greens that soften the edges of a gallery.", details: "Dense foliage and shaded paths add texture without clutter. The softer greens balance hard architectural lines and make a gallery feel more lived in." }], 6),
   }),
   "home.behindScenes": defineSection("home", "Behind the Scenes", {
     heading: text("Heading", "We're crafting something worth experiencing.", 120),

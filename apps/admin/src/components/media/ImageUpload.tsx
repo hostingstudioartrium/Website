@@ -10,6 +10,8 @@ type MediaUploadProps = {
   value: string | null;
   onChange: (key: string | null) => void;
   id: string;
+  /** Width / height to cut the preview to, so it looks as on the website. Without it, the whole photo is shown. */
+  shape?: number;
 };
 
 const ACCEPT: Record<MediaKind, string> = {
@@ -18,7 +20,7 @@ const ACCEPT: Record<MediaKind, string> = {
   model: ".glb,model/gltf-binary",
 };
 
-export function MediaUpload({ kind, value, onChange, id }: MediaUploadProps) {
+export function MediaUpload({ kind, value, onChange, id, shape }: MediaUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +41,12 @@ export function MediaUpload({ kind, value, onChange, id }: MediaUploadProps) {
   return (
     <div className="mt-1 space-y-3">
       {value && kind === "image" && (
-        <img src={mediaPreviewUrl(value)} alt="" className="max-h-56 rounded-md border border-border object-cover" />
+        <img
+          src={mediaPreviewUrl(value)}
+          alt=""
+          className={shape ? "h-56 rounded-md border border-border object-cover" : "max-h-56 rounded-md border border-border object-cover"}
+          style={shape ? { aspectRatio: shape } : undefined}
+        />
       )}
       {value && kind === "model" && <p className="text-sm text-muted-foreground">3D model uploaded.</p>}
       {value && kind === "video" && (
