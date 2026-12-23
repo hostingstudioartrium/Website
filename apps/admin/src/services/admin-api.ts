@@ -69,22 +69,21 @@ export async function saveSection(key: string, data: Record<string, unknown>): P
   );
 }
 
-/** Vercel refuses requests over 4.5 MB, so files over 4 MB go straight to Cloudinary, with a form signed by the server. */
-const DIRECT_UPLOAD_BYTES = 4 * 1024 * 1024;
-
+/**
+ * Every file goes straight from the browser to Cloudinary when the server uses Cloudinary: the server only checks the file
+ * and signs the upload. So the photos never pass through the server (its traffic is limited on Render and Vercel). Where
+ * the server keeps files itself (this computer's disk), it answers without a form, and the file is sent through the server.
+ */
 export async function uploadMedia(file: File): Promise<Media> {
-  if (file.size > DIRECT_UPLOAD_BYTES) {
-    const { direct } = directUploadResponseSchema.parse(
-      await request("/api/admin/media/direct", {
-        method: "POST",
-        body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
-      }),
-    );
-    if (direct) {
-      await sendToStorage(file, direct.url, direct.fields);
-      return direct.media;
-    }
-    // No direct uploads here (files on this computer's disk): send it through the server, as below.
+  const { direct } = directUploadResponseSchema.parse(
+    await request("/api/admin/media/direct", {
+      method: "POST",
+      body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
+    }),
+  );
+  if (direct) {
+    await sendToStorage(file, direct.url, direct.fields);
+    return direct.media;
   }
 
   const form = new FormData();
