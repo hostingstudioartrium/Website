@@ -56,6 +56,19 @@
     top: calc(var(--header-h) + var(--fan-avail) / 2);
     transform: translateY(-50%);
   }
+
+  /* How We Create hero (HwcHero.tsx): fills the first screen on every desktop shape. Flat screens keep the design, a
+     photo 52.6 units wide. Taller ones (MacBooks) have height left over: the photo grows into the free space on its
+     right, up to 60vw, and is never cropped. What is still left over moves the whole group down.
+     The photo with its thumbnails is 0.6604 of its width high; 10.7 units are the gaps around them. */
+  .hwc-hero {
+    --u: 1vw;
+    --uy: min(1vw, 1.6svh);
+    --g: min(1vw, 2.05svh); /* smaller on flat screens, so everything fits one screen */
+    --room: calc(min(100svh, var(--uy)*64) - var(--header-h) - var(--g)*10.7);
+    --photo-w: clamp(calc(var(--g)*52.6), calc(var(--room) / 0.6604), 60vw);
+    --group-top: calc(var(--header-h) + max(0px, (var(--room) - var(--photo-w)*0.6604) * 2 / 3));
+  }
 }
 
 body {

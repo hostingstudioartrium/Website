@@ -14,19 +14,20 @@ const LINE = "absolute inset-y-0 w-[3px] rounded-full bg-gradient-to-b from-[#e0
 
 // First screen, from the design: soft waves behind everything, the themes and the heading on the left, the gallery in a
 // white frame in the middle, the tagline on the right, with a thin orange line beside the themes and the tagline.
-// Its unit is --g (1/100 of the width; smaller on flat screens, so it always fits one screen). Left and right places
-// use --u (the width). Below it, the carousel keeps its own place, measured in --uy.
+// Its sizes come from hwc-hero in globals.css: the unit is --g (1/100 of the width; smaller on flat screens, so it always
+// fits one screen), and on taller screens (MacBooks) the gallery gets bigger. Left and right places use --u (the width).
+// Below it, the carousel keeps its own place, measured in --uy.
 export function HwcHero({ content }: Props) {
   return (
-    <section className="relative isolate flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0 lg:[--g:min(1vw,2.05svh)] lg:[--u:1vw] lg:[--uy:min(1vw,1.6svh)]">
+    <section className="hwc-hero relative isolate flex flex-col px-6 pt-[calc(var(--header-h)+0.5rem)] pb-16 lg:block lg:h-[calc(var(--uy)*108)] lg:p-0">
       {/* The waves cover the first screen and fade out before the carousel. */}
       <HeroWaves className="pointer-events-none absolute top-0 left-0 -z-10 h-svh w-[260vw] max-w-none [mask-image:linear-gradient(to_bottom,black_82%,transparent)] lg:h-[min(100svh,calc(var(--uy)*64))] lg:w-full" />
 
-      <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*1.7)] lg:left-1/2 lg:mx-0 lg:mt-0 lg:w-[calc(var(--g)*52.6)] lg:-translate-x-1/2">
+      <div className="order-2 mx-auto mt-10 w-full min-w-0 lg:absolute lg:top-[calc(var(--group-top)+var(--g)*1.7)] lg:left-[calc(50%-var(--g)*26.3)] lg:mx-0 lg:mt-0 lg:w-(--photo-w)">
         <FlatGallery photos={galleryPhotos(content.gallery)} className="w-full" />
       </div>
 
-      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--header-h)+var(--g)*3.9)] lg:left-[calc(var(--u)*4)] lg:block lg:pl-[calc(var(--g)*1.25)] lg:text-[calc(var(--g)*1.36)] lg:leading-[1.65] lg:text-ink">
+      <ul className="font-body order-3 mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm tracking-[0.12em] text-ink/70 uppercase lg:absolute lg:top-[calc(var(--group-top)+var(--g)*3.9)] lg:left-[calc(var(--u)*4)] lg:block lg:pl-[calc(var(--g)*1.25)] lg:text-[calc(var(--g)*1.36)] lg:leading-[1.65] lg:text-ink">
         <li aria-hidden="true" className={`${LINE} hidden lg:left-0 lg:block`} />
         {content.themes.map((theme, index) => (
           <li key={index}>
@@ -35,7 +36,7 @@ export function HwcHero({ content }: Props) {
         ))}
       </ul>
 
-      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*20.6)] lg:left-[calc(var(--u)*4.3)] lg:mt-0">
+      <div className="order-1 mt-10 lg:absolute lg:top-[calc(var(--group-top)+var(--g)*20.6)] lg:left-[calc(var(--u)*4.3)] lg:mt-0">
         <h1 className="font-display text-5xl leading-none font-medium uppercase lg:w-min lg:text-[calc(var(--g)*4.1)] lg:leading-[0.95]">
           {content.heading.split("\n").map((line, index) => (
             <Rise key={index} delay={0.3 + index * 0.1}>
@@ -48,7 +49,7 @@ export function HwcHero({ content }: Props) {
         </p>
       </div>
 
-      <div className="relative order-4 mt-10 self-start pr-5 lg:absolute lg:top-[calc(var(--header-h)+var(--g)*15.6)] lg:right-[calc(var(--u)*2.6)] lg:mt-0 lg:pr-[calc(var(--g)*1.7)]">
+      <div className="relative order-4 mt-10 self-start pr-5 lg:absolute lg:top-[calc(var(--group-top)+var(--g)*15.6)] lg:right-[calc(var(--u)*2.6)] lg:mt-0 lg:pr-[calc(var(--g)*1.7)]">
         <span aria-hidden="true" className={`${LINE} right-0`} />
         <p className="font-body text-lg tracking-[0.12em] uppercase lg:w-min lg:text-[calc(var(--g)*2.6)] lg:leading-[1.55]">
           {content.tagline}
