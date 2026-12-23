@@ -405,6 +405,7 @@ export const sectionDefinitions = {
     eyebrow: text("Eyebrow", "Get in touch", 60),
     heading: text("Heading", "Connect with us!", 80),
     image: image("Side image"),
+    belowImage: image("Image below the form, centred (leave empty for none)"),
   }),
   "contact.cards": defineSection("contact", "Contact Cards", {
     cards: list("Cards", "Card", { kicker: text("Label", "Direct correspondence", 60), title: text("Title", "Email us", 40), body: textarea("Description", "For general enquiries, partnerships, monograph inquiries and commercial projects.", 200) }, [
