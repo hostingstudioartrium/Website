@@ -4,15 +4,14 @@ import {
   apiErrorSchema,
   contentEntrySchema,
   contentListSchema,
+  directUploadResponseSchema,
   mediaSchema,
-  publishResponseSchema,
   publishStatusSchema,
   type AdminSection,
   type CollectionName,
   type ContentEntry,
   type EntryInput,
   type Media,
-  type PublishResponse,
   type PublishStatus,
 } from "@artrium/shared";
 
@@ -68,10 +67,39 @@ export async function saveSection(key: string, data: Record<string, unknown>): P
   );
 }
 
+/** Vercel refuses requests over 4.5 MB, so files over 4 MB go straight to Cloudinary, with a form signed by the server. */
+const DIRECT_UPLOAD_BYTES = 4 * 1024 * 1024;
+
 export async function uploadMedia(file: File): Promise<Media> {
+  if (file.size > DIRECT_UPLOAD_BYTES) {
+    const { direct } = directUploadResponseSchema.parse(
+      await request("/api/admin/media/direct", {
+        method: "POST",
+        body: JSON.stringify({ filename: file.name, contentType: file.type, size: file.size }),
+      }),
+    );
+    if (direct) {
+      await sendToStorage(file, direct.url, direct.fields);
+      return direct.media;
+    }
+    // No direct uploads here (files on this computer's disk): send it through the server, as below.
+  }
+
   const form = new FormData();
   form.append("file", file);
   return mediaSchema.parse(await request("/api/admin/media", { method: "POST", body: form }));
+}
+
+async function sendToStorage(file: File, url: string, fields: Record<string, string>): Promise<void> {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(fields)) form.append(name, value);
+  form.append("file", file);
+  const response = await fetch(url, { method: "POST", body: form }).catch(() => {
+    throw new Error("The upload was interrupted. Check your internet connection and try again.");
+  });
+  if (response.ok) return;
+  const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+  throw new Error(`The photo storage did not accept this file: ${body?.error?.message ?? `HTTP ${response.status}`}`);
 }
 
 /** How publishing works on this server and what it is doing (waiting, running, last result). */
@@ -80,8 +108,8 @@ export async function getPublishStatus(): Promise<PublishStatus> {
 }
 
 /** Asks the website host to rebuild the live website from the saved content. */
-export async function publishContent(): Promise<PublishResponse> {
-  return publishResponseSchema.parse(await request("/api/admin/publish", { method: "POST" }));
+export async function publishContent(): Promise<PublishStatus> {
+  return publishStatusSchema.parse(await request("/api/admin/publish", { method: "POST" }));
 }
 
 /** Address of a stored file for the small previews in the forms (online: a small copy from Cloudinary). */

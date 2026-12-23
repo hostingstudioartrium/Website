@@ -70,3 +70,16 @@ export const mediaSchema = z.object({
   createdAt: z.string(),
 });
 export type Media = z.infer<typeof mediaSchema>;
+
+/** POST /api/admin/media/direct: asks to send one file straight from the browser to the photo storage. */
+export const directUploadRequestSchema = z.object({
+  filename: z.string(),
+  contentType: z.string(),
+  size: z.number().int().nonnegative(),
+});
+
+/** The form to send the file with, or null when this server's storage only takes files through POST /api/admin/media. */
+export const directUploadResponseSchema = z.object({
+  direct: z.object({ media: mediaSchema, url: z.string(), fields: z.record(z.string(), z.string()) }).nullable(),
+});
+export type DirectUploadResponse = z.infer<typeof directUploadResponseSchema>;

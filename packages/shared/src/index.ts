@@ -12,6 +12,8 @@ export {
   collectionSchema,
   contentEntrySchema,
   contentListSchema,
+  directUploadRequestSchema,
+  directUploadResponseSchema,
   entryInputSchema,
   entryStatusSchema,
   mediaSchema,
@@ -22,6 +24,7 @@ export {
 export type {
   CollectionName,
   ContentEntry,
+  DirectUploadResponse,
   EntryInput,
   EntryStatus,
   Media,

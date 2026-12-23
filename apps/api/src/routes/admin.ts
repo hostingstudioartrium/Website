@@ -1,8 +1,8 @@
 import {
   collectionSchema,
   contentListSchema,
+  directUploadResponseSchema,
   mediaSchema,
-  publishResponseSchema,
   publishStatusSchema,
   sectionWriteSchema,
   type PublishStatus,
@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import { AppError } from "../errors";
 import { requireAdmin } from "../middleware/cloudflare-access";
 import { getAllSections, saveSection } from "../services/section.service";
-import { listAllMedia, uploadMedia } from "../services/media.service";
+import { listAllMedia, startDirectUpload, uploadMedia } from "../services/media.service";
 import {
   createEntry,
   listCollection,
@@ -29,7 +29,7 @@ adminRoutes.use("*", requireAdmin);
 // changes nothing on the website: it counts once the form that uses it is saved.
 adminRoutes.use("*", async (c, next) => {
   await next();
-  if (c.req.method !== "GET" && c.res.ok && !/\/(publish|media)$/.test(c.req.path)) c.env.PUBLISH?.changed();
+  if (c.req.method !== "GET" && c.res.ok && !/\/(publish|media|media\/direct)$/.test(c.req.path)) c.env.PUBLISH?.changed();
 });
 
 function parseCollection(value: string) {
@@ -101,7 +101,9 @@ adminRoutes.post("/publish", async (c) => {
       "Publishing is not set up on this server: set DEPLOY_HOOK_URL in the host's environment settings.",
     );
   }
-  return c.json(publishResponseSchema.parse(await c.env.PUBLISH.publishNow()));
+  await c.env.PUBLISH.publishNow();
+  // The whole status, not only the result: on Vercel the next status request can reach a copy that knows nothing of this publish.
+  return c.json(publishStatusSchema.parse(await c.env.PUBLISH.status()));
 });
 
 adminRoutes.get("/media", async (c) => {
@@ -115,4 +117,9 @@ adminRoutes.post("/media", async (c) => {
   });
   const media = await uploadMedia(c.env, formData);
   return c.json(mediaSchema.parse(media), 201);
+});
+
+// Big files go straight from the browser to the photo storage: this only checks the file and signs the upload.
+adminRoutes.post("/media/direct", async (c) => {
+  return c.json(directUploadResponseSchema.parse(await startDirectUpload(c.env, await readJson(c.req.raw))));
 });

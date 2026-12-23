@@ -53,13 +53,16 @@ export function PublishCard() {
     });
   }, [status]);
 
+  // On Vercel each request can reach another copy of the server, which may not know the last publish: keep the one we have.
+  const show = useCallback((next: PublishStatus) => setStatus((current) => ({ ...next, last: next.last ?? current?.last ?? null })), []);
+
   const refresh = useCallback(async () => {
     try {
-      setStatus(await getPublishStatus());
+      show(await getPublishStatus());
     } catch {
       // Status is a nice-to-have: keep showing the last one.
     }
-  }, []);
+  }, [show]);
 
   useEffect(() => {
     void refresh();
@@ -75,12 +78,12 @@ export function PublishCard() {
     setBusy(true);
     setError(null);
     try {
-      await publishContent();
+      show(await publishContent());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Publishing failed.");
+      void refresh();
     } finally {
       setBusy(false);
-      void refresh();
     }
   };
 

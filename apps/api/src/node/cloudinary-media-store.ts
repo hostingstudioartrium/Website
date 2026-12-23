@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
-import type { ByteRange, MediaObject, MediaStore } from "../types";
+import type { ByteRange, MediaObject, MediaStore, UploadForm } from "../types";
 import { CONTENT_TYPES } from "./file-media-store";
 
 type Options = {
@@ -82,19 +82,25 @@ export function cloudinaryMediaStore(options: Options): MediaStore {
     await fetch(`${base}/${kind}/destroy`, { method: "POST", body: form });
   };
 
+  // The signature only allows storing a file under this one name, and Cloudinary accepts it for an hour.
+  const uploadForm = (key: string, size: number): UploadForm => {
+    const kind = isWebm(key) && size <= RAW_MAX_BYTES ? "raw" : kindOf(key);
+    const params = { public_id: kind === "raw" ? key : publicIdOf(key), timestamp: String(Math.floor(Date.now() / 1000)) };
+    return {
+      url: `${base}/${kind}/upload`,
+      fields: { ...params, api_key: options.apiKey, signature: sign(params, options.apiSecret) },
+    };
+  };
+
   return {
+    directUpload: uploadForm,
+
     async put(key, data) {
-      const kind = isWebm(key) && data.byteLength <= RAW_MAX_BYTES ? "raw" : kindOf(key);
-      const publicId = kind === "raw" ? key : publicIdOf(key);
-      const timestamp = String(Math.floor(Date.now() / 1000));
-      const params = { public_id: publicId, timestamp };
+      const { url, fields } = uploadForm(key, data.byteLength);
       const form = new FormData();
       form.append("file", new Blob([data], { type: CONTENT_TYPES[extname(key).toLowerCase()] ?? "application/octet-stream" }), key);
-      form.append("public_id", publicId);
-      form.append("timestamp", timestamp);
-      form.append("api_key", options.apiKey);
-      form.append("signature", sign(params, options.apiSecret));
-      const response = await fetch(`${base}/${kind}/upload`, { method: "POST", body: form });
+      for (const [name, value] of Object.entries(fields)) form.append(name, value);
+      const response = await fetch(url, { method: "POST", body: form });
       if (!response.ok) throw new Error(`Cloudinary upload failed for ${key}: HTTP ${response.status}`);
     },
 

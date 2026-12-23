@@ -22,6 +22,7 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
+    "@artrium/api": "workspace:*",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.3",

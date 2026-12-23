@@ -5,19 +5,18 @@ import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
-import { getCookie, setCookie } from "hono/cookie";
 import { createApp } from "./app";
 import { b2MediaStore } from "./node/b2-media-store";
 import { cloudinaryMediaStore } from "./node/cloudinary-media-store";
 import { fileMediaStore } from "./node/file-media-store";
 import { withStarterMedia } from "./node/starter-media";
 import { adminAuth } from "./node/admin-auth";
-import { ADMIN_COOKIE, isLocalRequest } from "./middleware/cloudflare-access";
 import { deployHookPublisher } from "./node/deploy-hook";
 import { liveSite } from "./node/live-site";
 import { publishQueue } from "./node/publish-queue";
 import { migrate } from "./node/migrate";
 import { openDatabase } from "./node/turso-database";
+import { adminSessionRoutes } from "./routes/admin-session";
 import type { Bindings, PublishControl } from "./types";
 
 // One Node process serves the whole site: the API at /api, the admin at /admin and the website at /.
@@ -108,45 +107,7 @@ const bindings: Bindings = {
 const api = createApp();
 const site = new Hono();
 
-
-// Admin sign-in. The cookie is HttpOnly, so page scripts cannot read it, and SameSite=Strict, so other sites cannot send it.
-site.get("/api/admin/session", (c) => {
-  const local = isLocalRequest(c.req.url, config.environment);
-  return c.json({ signedIn: local || (adminSessions?.isSignedIn(getCookie(c, ADMIN_COOKIE)) ?? false), protected: adminProtected });
-});
-
-site.post("/api/admin/login", async (c) => {
-  if (!adminSessions) return c.json({ error: { code: "ADMIN_NOT_CONFIGURED", message: "The admin is closed: set ADMIN_PASSWORD on the server." } }, 503);
-  const body = (await c.req.json().catch(() => null)) as { username?: unknown; password?: unknown } | null;
-  const username = typeof body?.username === "string" ? body.username.slice(0, 200) : "";
-  const password = typeof body?.password === "string" ? body.password.slice(0, 200) : "";
-  // Render adds the visitor's address as the last entry of X-Forwarded-For, so the last one is the one to count.
-  const ip = c.req.header("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
-
-  const result = adminSessions.login(ip, username, password);
-  if (result.ok) {
-    setCookie(c, ADMIN_COOKIE, result.token, {
-      httpOnly: true,
-      sameSite: "Strict",
-      path: "/",
-      maxAge: 8 * 60 * 60,
-      secure: config.environment === "production",
-    });
-    return c.json({ signedIn: true });
-  }
-  if (result.reason === "locked") {
-    c.header("Retry-After", String(result.retryAfterSeconds));
-    return c.json({ error: { code: "TOO_MANY_ATTEMPTS", message: "Too many wrong passwords. Wait a few minutes and try again." } }, 429);
-  }
-  return c.json({ error: { code: "INVALID_LOGIN", message: "Wrong user name or password." } }, 401);
-});
-
-site.post("/api/admin/logout", (c) => {
-  adminSessions?.logout(getCookie(c, ADMIN_COOKIE));
-  setCookie(c, ADMIN_COOKIE, "", { httpOnly: true, sameSite: "Strict", path: "/", maxAge: 0, secure: config.environment === "production" });
-  return c.json({ signedIn: false });
-});
-
+site.route("/api/admin", adminSessionRoutes(adminSessions, config.environment));
 site.all("/api/*", (c) => api.fetch(c.req.raw, bindings));
 
 // The admin is served in local development, or online once it is password protected.

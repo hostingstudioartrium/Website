@@ -24,6 +24,9 @@ export type MediaObject = {
 /** Byte range, both ends included. */
 export type ByteRange = { start: number; end: number };
 
+/** Where to POST a file, and the form fields to send with it (the file itself goes in the field "file"). */
+export type UploadForm = { url: string; fields: Record<string, string> };
+
 /** Uploaded images, videos and 3D models. */
 export type MediaStore = {
   put(key: string, data: ArrayBuffer): Promise<void>;
@@ -36,6 +39,8 @@ export type MediaStore = {
    * through this server. `preview` asks for a small copy of a photo.
    */
   publicUrl?(key: string, preview: boolean): string | null;
+  /** For stores that take files straight from the browser: a signed form for this one file. `size` is in bytes. */
+  directUpload?(key: string, size: number): UploadForm;
   /** Names of all stored files. */
   list(): Promise<string[]>;
   delete(key: string): Promise<void>;
