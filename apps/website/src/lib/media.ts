@@ -17,8 +17,16 @@ const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE?.replace(/\/+$/, "") || `$
  */
 const CLOUDINARY = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
 
-/** Videos the build copied into the website itself (scripts/copy-videos.mjs), so they do not use Cloudinary's allowance. */
-const COPIED_VIDEOS = new Set((process.env.NEXT_PUBLIC_COPIED_VIDEOS ?? "").split(",").filter(Boolean));
+/**
+ * Videos and photos the build copied into the website itself (scripts/copy-media.mjs), so they do not use Cloudinary's
+ * allowance. A video is named after its key. A photo is there in two sizes, named key.width.type.
+ */
+const COPIED = new Map(
+  (process.env.NEXT_PUBLIC_COPIED_MEDIA ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((name) => [name.replace(/(\.\d+)\.\w+$/, "$1"), `/media/${name}`] as const),
+);
 
 /**
  * Photos are uploaded at camera size (up to 6000 px). Cloudinary sends them at most this wide, in the smallest format
@@ -53,14 +61,17 @@ function cloudinaryUrl(cloud: string, key: string): string | null {
 /** Public URL of a stored image or video, or null when no file is set. */
 export function mediaUrl(key: string | null | undefined): string | null {
   if (!key) return null;
-  if (CLOUDINARY && COPIED_VIDEOS.has(key)) return `/media/${key}`;
+  const copy = CLOUDINARY ? (COPIED.get(`${key}.2000`) ?? COPIED.get(key)) : undefined;
+  if (copy) return copy;
   // The starter photos ship with the code, not in Cloudinary: the API serves them.
   const direct = CLOUDINARY && !starterPhotoKeys.has(key) ? cloudinaryUrl(CLOUDINARY, key) : null;
   return direct ?? `${MEDIA_BASE}/${key}`;
 }
 
-/** The smaller copy of a photo, for phones. A photo that does not come from Cloudinary has only one size: unchanged. */
+/** The smaller copy of a photo, for phones. A photo from the API has only one size: unchanged. */
 export function phonePhoto(url: string): string {
+  const copiedKey = url.match(/^\/media\/(.+)\.2000\.\w+$/)?.[1];
+  if (copiedKey) return COPIED.get(`${copiedKey}.1500`) ?? url;
   return url.replace(`/image/upload/${PHOTO}/`, `/image/upload/${PHONE_PHOTO}/`);
 }
 

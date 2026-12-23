@@ -20,7 +20,7 @@
 # production
 /build
 
-# videos copied in by scripts/copy-videos.mjs during a build
+# videos and photos copied in by scripts/copy-media.mjs during a build
 /public/media/
 
 # misc

@@ -1,4 +1,4 @@
-// Builds the website: gets the content ready, drops the old content cache, copies the videos, then runs Next.js.
+// Builds the website: gets the content ready, drops the old content cache, copies the videos and photos, then runs Next.js.
 //
 // Where the pages read their content from:
 //   - TURSO_DATABASE_URL set (Vercel): straight from the database. The API's small read-only content server
@@ -57,7 +57,7 @@ if (TURSO_DATABASE_URL && !servedHere) {
 
 try {
   await run("scripts/clear-content-cache.mjs", { env });
-  await run("scripts/copy-videos.mjs", { env });
+  await run("scripts/copy-media.mjs", { env });
   await run(nextCommand, { args: ["build"], env });
 } catch (error) {
   console.error(`Build failed: ${error.message}`);
