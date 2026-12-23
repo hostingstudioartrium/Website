@@ -1,4 +1,5 @@
 ﻿import type { SectionData, SettingsData } from "@artrium/shared";
+import { EmailLink } from "@/components/sections/contact/EmailLink";
 
 type Props = {
   content: SectionData<"contact.cards">;
@@ -8,7 +9,7 @@ type Props = {
 // Email, phone and address come from the Settings collection. The social card text is fixed for now.
 export function ContactInfoCards({ content, settings }: Props) {
   const values = [
-    { value: settings.studioEmail, href: `mailto:${settings.studioEmail}` },
+    { value: settings.studioEmail, href: undefined, email: true },
     { value: settings.studioPhone, href: `tel:${settings.studioPhone.replace(/\s/g, "")}` },
     { value: settings.studioAddress, href: undefined },
     { value: "Instagram, LinkedIn, Facebook", href: undefined },
@@ -25,7 +26,9 @@ export function ContactInfoCards({ content, settings }: Props) {
               <h3 className="mt-3 text-sm font-semibold">{card.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{card.body}</p>
               <div className="mt-auto pt-6">
-                {contact?.href ? (
+                {contact?.email ? (
+                  <EmailLink email={contact.value} className="text-sm break-words hover:text-terracotta" />
+                ) : contact?.href ? (
                   <a href={contact.href} className="text-sm break-words hover:text-terracotta">
                     {contact.value}
                   </a>

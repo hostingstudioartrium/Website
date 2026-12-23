@@ -3,20 +3,41 @@
 import { useState, type FormEvent } from "react";
 import type { SectionData } from "@artrium/shared";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { mailtoUrl, openEmail, type EmailDraft } from "@/lib/email";
 
-type Props = { content: SectionData<"contact.form"> };
+type Props = { content: SectionData<"contact.form">; studioEmail: string };
 
 const fieldClass =
   "mt-2 w-full rounded-lg border border-ink/10 bg-sand/60 px-4 py-3 text-sm outline-none transition-colors focus:border-terracotta";
 
-export function ContactForm({ content }: Props) {
-  const [notice, setNotice] = useState<string | null>(null);
+/** The email, written from what was typed. Empty fields are left out. */
+function writeEmail(form: FormData, to: string): EmailDraft {
+  const typed = (field: string) => String(form.get(field) ?? "").trim();
+  const details = [
+    ["Name", typed("name")],
+    ["Phone", typed("phone")],
+    ["Email", typed("email")],
+  ].filter(([, value]) => value);
+  return {
+    to,
+    subject: `Enquiry from ${typed("name")}`,
+    body: [
+      "Hello ARTRIUM Studio,",
+      typed("message") || "I would like to talk to you about a project.",
+      details.map(([label, value]) => `${label}: ${value}`).join("\n"),
+    ].join("\n\n"),
+  };
+}
 
-  // The API has no contact endpoint yet. Until one exists, submitting only shows this notice
-  // and nothing is sent anywhere.
+export function ContactForm({ content, studioEmail }: Props) {
+  const [draft, setDraft] = useState<EmailDraft | null>(null);
+
+  // Nothing is sent from here: the visitor's own email opens with the message written, and they press Send there.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice("Thank you. The contact form is not connected to the studio inbox yet, so your message was not sent.");
+    const email = writeEmail(new FormData(event.currentTarget), studioEmail);
+    openEmail(email);
+    setDraft(email);
   }
 
   return (
@@ -36,9 +57,17 @@ export function ContactForm({ content }: Props) {
           </div>
           <div>
             <label htmlFor="phone" className="text-sm">
-              Phone number
+              Phone number <span className="text-muted">(optional)</span>
             </label>
-            <input id="phone" name="phone" type="tel" autoComplete="tel" className={fieldClass} />
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              pattern="[+]?[0-9 \(\)\-]{7,20}"
+              title="Please type a phone number, for example +91 98765 43210, or leave this empty."
+              className={fieldClass}
+            />
           </div>
           <div>
             <label htmlFor="email" className="text-sm">
@@ -50,19 +79,25 @@ export function ContactForm({ content }: Props) {
             <label htmlFor="message" className="text-sm">
               Message <span className="text-muted">(optional)</span>
             </label>
-            <textarea id="message" name="message" rows={5} className={fieldClass} />
+            {/* The text travels inside a link, and a very long link does not open. */}
+            <textarea id="message" name="message" rows={5} maxLength={1000} className={fieldClass} />
           </div>
 
           <button
             type="submit"
             className="w-full rounded-lg bg-terracotta py-4 text-sm tracking-[0.3em] text-white uppercase transition-colors hover:bg-ink"
           >
-            Send message
+            Continue to email
           </button>
 
-          {notice && (
-            <p role="status" className="text-center text-sm text-muted">
-              {notice}
+          {draft && (
+            <p role="status" className="text-center text-sm leading-relaxed text-muted">
+              Your email is written. Press Send there to reach us.
+              <br />
+              Nothing opened, or not using Gmail?{" "}
+              <a href={mailtoUrl(draft)} className="text-terracotta underline underline-offset-4">
+                Open your email app
+              </a>
             </p>
           )}
         </form>

@@ -26,7 +26,7 @@ export default async function ContactPage() {
   return (
     <main className="flex-1">
       <ContactBanner content={section(sections, "contact.banner")} />
-      <ContactForm content={section(sections, "contact.form")} />
+      <ContactForm content={section(sections, "contact.form")} studioEmail={settings.studioEmail} />
       <ContactInfoCards content={section(sections, "contact.cards")} settings={settings} />
       <StudioVisit content={section(sections, "contact.visit")} settings={settings} />
       <StatementBand title={statement.title} subtitle={statement.subtitle} />
