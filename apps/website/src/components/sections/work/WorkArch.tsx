@@ -196,11 +196,12 @@ export function WorkArch({ content, logo }: Props) {
     // pb-0: the orange statement band that follows sits directly under the dome.
     // overflow-clip: the lower half of the wheel is hidden by the clip-path below, but a clip-path keeps its space.
     // Without this, that hidden half makes the page longer and leaves an empty band under the footer.
-    <section ref={sectionRef} className="overflow-clip pt-16 pb-0 lg:pt-[calc(var(--u)*10)]">
+    <section ref={sectionRef} className="overflow-clip pt-16 pb-0 lg:pt-[calc(var(--u)*6)]">
       {/* The stage: the top half of the wheel. It clips only top and bottom, so cards run out to the screen edges.
           Desktop: 25:14, and never taller than the screen under the header (max-w = that height x 25/14), so the
-          dome and its text are always on screen. Phones: square, taller, for a bigger wheel and the popped picture with its tag. */}
-      <div className="@container relative mx-auto aspect-square w-full [clip-path:inset(-60%_-20%_0_-20%)] lg:aspect-[25/14] lg:max-w-[min(110rem,calc((100svh-var(--header-h)-4rem)*25/14))]">
+          dome and its text are always on screen. The cards reach 57% of the stage's width to each side of its middle, so
+          max-w 80vw keeps free space between them and the screen's edges. Phones: square, taller, for a bigger wheel and the popped picture with its tag. */}
+      <div className="@container relative mx-auto aspect-square w-full [clip-path:inset(-60%_-20%_0_-20%)] lg:aspect-[25/14] lg:max-w-[min(110rem,calc((100svh-var(--header-h)-4rem)*25/14),80vw)]">
         {/* The wheel: a square as wide as the stage, its centre on the stage's bottom edge (the stage is 56cqw tall,
             the wheel's centre 50cqw below its top, so top = 6cqw). GSAP turns it; Draggable lets the visitor spin it
             by hand or click a card. */}
@@ -213,7 +214,7 @@ export function WorkArch({ content, logo }: Props) {
                 cardRefs.current[index] = element;
               }}
               className={cn(
-                "absolute top-1/2 left-1/2 aspect-[3/4] w-[25cqw] lg:w-[29cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
+                "absolute top-1/2 left-1/2 aspect-[3/4] w-[25cqw] lg:aspect-[4/5] lg:w-[20cqw] -translate-x-1/2 -translate-y-1/2 cursor-pointer overflow-hidden rounded-[1.4cqw] shadow-xl select-none",
                 "transition-opacity duration-300",
                 // The popped card's slot empties, so it does not show behind the pop-out.
                 index === shown && "opacity-0",
@@ -233,7 +234,7 @@ export function WorkArch({ content, logo }: Props) {
 
         {/* The cream dome: a half circle on the stage's bottom edge, with the same centre as the wheel, covering the
             cards' inner ends. It does not turn, and lets clicks through to the wheel. */}
-        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[43.5cqw] w-[87cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[16cqw] pt-[9cqw] text-center lg:h-[33.5cqw] lg:w-[67cqw] lg:px-[11cqw] lg:pt-[12.5cqw]">
+        <div className="pointer-events-none absolute bottom-0 left-1/2 z-10 flex h-[43.5cqw] w-[87cqw] -translate-x-1/2 flex-col items-center justify-start rounded-t-full bg-cream px-[16cqw] pt-[9cqw] text-center lg:h-[37cqw] lg:w-[74cqw] lg:px-[13cqw] lg:pt-[11cqw]">
           {/* The section's heading and text, and a popped-out card's text, share one spot (same grid cell) and
               cross-fade: the heading while nothing is popped out, the card's text while a picture is out. */}
           <div className="grid w-full place-items-center">
@@ -275,9 +276,9 @@ export function WorkArch({ content, logo }: Props) {
             key={shown}
             ref={popRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-[calc(50%-23cqw)] z-20 w-[46cqw] lg:top-[-5.5cqw] lg:left-[calc(50%-14.5cqw)] lg:w-[29cqw]"
+            className="pointer-events-none absolute top-0 left-[calc(50%-23cqw)] z-20 w-[46cqw] lg:top-[-5cqw] lg:left-[calc(50%-12cqw)] lg:w-[24cqw]"
           >
-            <div className="aspect-[3/4] overflow-hidden rounded-[1.5cqw] shadow-2xl lg:rounded-[0.4cqw]">
+            <div className="aspect-[3/4] overflow-hidden rounded-[1.5cqw] lg:aspect-[4/5] shadow-2xl lg:rounded-[0.4cqw]">
               <MediaFrame image={featured.image} label="" tone="warm" className="h-full w-full rounded-none" />
             </div>
             {/* The tag: tied to the picture by a short string, like a label on a gift. Phones only. */}

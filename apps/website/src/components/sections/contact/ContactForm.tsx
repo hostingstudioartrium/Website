@@ -69,9 +69,8 @@ export function ContactForm({ content }: Props) {
       </div>
 
       {content.belowImage && (
-        <div className="col-span-full mx-auto w-full max-w-md">
-          <MediaFrame image={content.belowImage} label="Studio sketch" className="aspect-square rounded-none" tone="light" />
-        </div>
+        // As wide as the form above and the cards below it.
+        <MediaFrame image={content.belowImage} label="Studio sketch" className="col-span-full aspect-[4/3] w-full rounded-none lg:aspect-video" tone="light" />
       )}
     </section>
   );

@@ -30,6 +30,7 @@ function splitTitle(title: string) {
 // Journey timeline. On phones the cards swipe one at a time: the card in the middle is the selected one. On tablets
 // and desktop the arrows (or a click) select a card. The selected card is taller, raised and terracotta, with the
 // milestone's image faintly behind it. Its text rises in each time it is selected.
+// Phones: only the colours change. Every size there is the same for a selected and an unselected card, so nothing moves.
 // Figma (1440 frame, sizes in vw = px / 14.4): cards 221px wide and 249px apart, 440px tall (500px selected).
 export function JourneyTimeline({ content }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -37,6 +38,8 @@ export function JourneyTimeline({ content }: Props) {
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   // While the list is gliding to a card on its own, its scroll events must not change the selection.
   const ignoreScroll = useRef(false);
+  // The card was selected by swiping: the finger is moving the list, so the list must not also glide by itself.
+  const swiped = useRef(false);
   const milestones = content.milestones;
   const total = milestones.length;
   const [active, setActive] = useState(Math.min(2, Math.max(total - 1, 0)));
@@ -70,6 +73,9 @@ export function JourneyTimeline({ content }: Props) {
   const settleTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
+    const bySwipe = swiped.current;
+    swiped.current = false;
+    if (bySwipe) return; // the swipe itself brings the card to the middle
     const list = listRef.current;
     const item = itemRefs.current[active];
     if (!list || !item || !isStacked()) return;
@@ -108,7 +114,10 @@ export function JourneyTimeline({ content }: Props) {
         nearest = index;
       }
     });
-    if (nearest !== active) setActive(nearest);
+    if (nearest !== active) {
+      swiped.current = true;
+      setActive(nearest);
+    }
   };
 
   const step = (direction: number) =>
@@ -127,6 +136,9 @@ export function JourneyTimeline({ content }: Props) {
       <ol
         ref={listRef}
         onScroll={onSwipe}
+        onTouchStart={() => {
+          ignoreScroll.current = false; // the finger takes over from a glide
+        }}
         className="relative mt-10 flex snap-x snap-mandatory items-end gap-5 overflow-x-auto px-[11vw] pb-6 scroll-px-[11vw] md:px-[28vw] md:scroll-px-[28vw] lg:mt-[calc(var(--u)*1.53)] lg:gap-[calc(var(--u)*1.94)] lg:overflow-visible lg:px-0 lg:pb-0 lg:pl-[calc(var(--u)*7.71)] lg:scroll-px-0 lg:snap-none"
       >
         {milestones.map((item, index) => {
@@ -156,7 +168,7 @@ export function JourneyTimeline({ content }: Props) {
                   className={cn(
                   "mt-3 block w-full transition-all duration-[900ms] lg:mt-[calc(var(--u)*0.9)]",
                     isActive
-                      ? "h-1 bg-[#c15b3d] lg:h-[calc(var(--u)*0.28)]"
+                      ? "h-0.5 bg-[#c15b3d] lg:h-[calc(var(--u)*0.28)]"
                       : "h-0.5 bg-umber/25 lg:h-[calc(var(--u)*0.14)]",
                   )}
                 />
@@ -170,13 +182,11 @@ export function JourneyTimeline({ content }: Props) {
                   className={cn(
                     "relative mt-4 flex w-full flex-col overflow-hidden rounded-xl border text-left [transition:height_900ms_ease-out,background-color_500ms,border-color_500ms,box-shadow_500ms] lg:mt-[calc(var(--u)*1)] lg:rounded-[calc(var(--u)*0.9)]",
                     isActive
-                      ? "h-[28rem] border-[#cf6e50] bg-[#cf6e50] p-5 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[calc(var(--u)*34.72)] lg:p-[calc(var(--u)*1.74)]"
+                      ? "h-[28rem] border-[#cf6e50] bg-[#cf6e50] p-4 text-white shadow-[0_1.5vw_3vw_-0.5vw_rgba(207,110,80,0.55)] lg:h-[calc(var(--u)*34.72)] lg:p-[calc(var(--u)*1.74)]"
                       : "h-[28rem] border-[#e2d4c3] bg-[#f9f6f2] p-4 shadow-[0_0.4vw_1.2vw_rgba(151,112,82,0.12)] hover:border-umber/40 lg:h-[calc(var(--u)*30.56)] lg:p-[calc(var(--u)*1.46)]",
                   )}
                 >
-                  {isActive && (
-                    <ActiveBackdrop image={item.image} title={item.title} />
-                  )}
+                  <ActiveBackdrop isActive={isActive} image={item.image} title={item.title} />
                   <CardBody item={item} index={index} isActive={isActive} />
                 </button>
               </div>
@@ -210,7 +220,7 @@ export function JourneyTimeline({ content }: Props) {
   );
 }
 
-// The text rises and fades in each time the card becomes the selected one (the same motion as Rise).
+// The text rises and fades in each time the card becomes the selected one (the same motion as Rise). Not on phones.
 function RiseWhenSelected({
   isActive,
   className,
@@ -224,7 +234,7 @@ function RiseWhenSelected({
 
   useEffect(() => {
     const element = ref.current;
-    if (!isActive || !element) return;
+    if (!isActive || !element || isStacked()) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tween = gsap.fromTo(
       element,
@@ -245,15 +255,25 @@ function RiseWhenSelected({
 }
 
 // The selected card's background: its image, faint, under a terracotta wash, with corner marks at the top.
+// Phones: it fades in and out with the card's colour. It has its own terracotta under the image there, so the image
+// looks the same during the fade as after it. Desktop: it is there or not.
 function ActiveBackdrop({
+  isActive,
   image,
   title,
 }: {
+  isActive: boolean;
   image: string | null;
   title: string;
 }) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <span
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-0 isolate bg-[#cf6e50] transition-opacity duration-500 lg:isolation-auto lg:bg-transparent lg:transition-none",
+        isActive ? "opacity-100" : "opacity-0 lg:hidden",
+      )}
+    >
       {image && (
         <MediaFrame
           image={image}
@@ -285,7 +305,7 @@ function CardBody({
         className={cn(
           "relative block w-full overflow-hidden rounded-lg transition-all duration-500 lg:rounded-[calc(var(--u)*0.55)]",
           isActive
-            ? "h-48 ring-1 ring-white/20 lg:h-[calc(var(--u)*13.33)]"
+            ? "h-44 ring-1 ring-white/20 lg:h-[calc(var(--u)*13.33)]"
             : "h-44 lg:h-[calc(var(--u)*12.22)]",
         )}
       >
@@ -298,10 +318,10 @@ function CardBody({
         {tag && (
           <span
             className={cn(
-              "font-body absolute bottom-2 left-2 rounded-[3px] px-2 py-1 text-[0.6rem] leading-none tracking-[0.12em] uppercase lg:py-[calc(var(--u)*0.3)] lg:text-[calc(var(--u)*0.625)]",
+              "font-body absolute bottom-2 left-2 rounded-[3px] border px-2 py-1 text-[0.6rem] leading-none tracking-[0.12em] uppercase transition-colors duration-500 lg:transition-none lg:py-[calc(var(--u)*0.3)] lg:text-[calc(var(--u)*0.625)]",
               isActive
-                ? "border border-white/20 bg-black/40 text-white lg:bottom-[calc(var(--u)*0.76)] lg:left-[calc(var(--u)*0.76)] lg:px-[calc(var(--u)*0.62)]"
-                : "bg-[#f9f6f2]/90 text-[#1f1a18] lg:bottom-[calc(var(--u)*0.55)] lg:left-[calc(var(--u)*0.55)] lg:px-[calc(var(--u)*0.55)]",
+                ? "border-white/20 bg-black/40 text-white lg:bottom-[calc(var(--u)*0.76)] lg:left-[calc(var(--u)*0.76)] lg:px-[calc(var(--u)*0.62)]"
+                : "border-transparent bg-[#f9f6f2]/90 text-[#1f1a18] lg:border-0 lg:bottom-[calc(var(--u)*0.55)] lg:left-[calc(var(--u)*0.55)] lg:px-[calc(var(--u)*0.55)]",
             )}
           >
             {tag}
@@ -321,14 +341,19 @@ function CardBody({
             className={cn(
               "font-display leading-none font-light transition-all duration-500",
               isActive
-                ? "text-5xl text-white lg:text-[calc(var(--u)*3.33)]"
+                ? "text-4xl text-white lg:text-[calc(var(--u)*3.33)]"
                 : "text-4xl text-[#c15b3d] lg:text-[calc(var(--u)*2.5)]",
             )}
           >
             {item.number}
           </span>
-          {isActive && kicker && (
-            <span className="font-body mb-1 ml-4 text-[0.6rem] tracking-[0.14em] whitespace-nowrap text-[#f4efe6]/80 uppercase lg:mb-[calc(var(--u)*0.2)] lg:ml-[calc(var(--u)*1.53)] lg:text-[calc(var(--u)*0.69)]">
+          {kicker && (
+            <span
+              className={cn(
+                "font-body mb-1 ml-4 text-[0.6rem] tracking-[0.14em] whitespace-nowrap text-[#f4efe6]/80 uppercase transition-opacity duration-500 lg:transition-none lg:mb-[calc(var(--u)*0.2)] lg:ml-[calc(var(--u)*1.53)] lg:text-[calc(var(--u)*0.69)]",
+                !isActive && "opacity-0 lg:hidden",
+              )}
+            >
               {kicker}
             </span>
           )}
@@ -338,7 +363,7 @@ function CardBody({
           className={cn(
             "font-body block font-semibold tracking-[0.02em] whitespace-pre-line uppercase transition-all duration-500",
             isActive
-              ? "mt-4 text-xl leading-[1.25] text-white lg:mt-[calc(var(--u)*1.39)] lg:text-[calc(var(--u)*1.67)]"
+              ? "mt-4 text-lg leading-[1.35] text-white lg:mt-[calc(var(--u)*1.39)] lg:text-[calc(var(--u)*1.67)] lg:leading-[1.25]"
               : "mt-4 text-lg leading-[1.35] text-[#1f1a18] lg:mt-[calc(var(--u)*1.34)] lg:text-[calc(var(--u)*1.39)]",
           )}
         >
@@ -346,7 +371,7 @@ function CardBody({
         </span>
         <span
           className={cn(
-            "font-body mt-3 block text-xs leading-[1.58] tracking-[-0.02em] lg:mt-[calc(var(--u)*0.97)] lg:text-[calc(var(--u)*0.83)]",
+            "font-body mt-3 block text-xs leading-[1.58] tracking-[-0.02em] transition-colors duration-500 lg:transition-none lg:mt-[calc(var(--u)*0.97)] lg:text-[calc(var(--u)*0.83)]",
             isActive ? "text-white/90" : "text-[#362f2a]",
           )}
         >
@@ -356,13 +381,13 @@ function CardBody({
 
       <span
         className={cn(
-          "mt-auto block h-0.5 w-full lg:h-[calc(var(--u)*0.14)]",
+          "mt-auto block h-0.5 w-full transition-colors duration-500 lg:transition-none lg:h-[calc(var(--u)*0.14)]",
           isActive ? "bg-white/25" : "bg-[#e2d4c3]/80",
         )}
       />
       <span
         className={cn(
-          "font-body mt-3 flex items-center justify-between text-[0.65rem] lg:mt-[calc(var(--u)*1.18)]",
+          "font-body mt-3 flex items-center justify-between text-[0.65rem] transition-colors duration-500 lg:transition-none lg:mt-[calc(var(--u)*1.18)]",
           isActive
             ? "text-white/90 lg:text-[calc(var(--u)*0.76)]"
             : "text-[#6e645e] lg:text-[calc(var(--u)*0.69)]",
@@ -372,10 +397,10 @@ function CardBody({
         <span
           aria-hidden="true"
           className={cn(
-            "rounded-full",
+            "size-2 rounded-full transition-colors duration-500 lg:transition-none",
             isActive
-              ? "size-2 bg-white lg:size-[calc(var(--u)*0.55)]"
-              : "size-1.5 bg-umber/50 lg:size-[calc(var(--u)*0.42)]",
+              ? "bg-white lg:size-[calc(var(--u)*0.55)]"
+              : "bg-umber/50 lg:size-[calc(var(--u)*0.42)]",
           )}
         />
       </span>

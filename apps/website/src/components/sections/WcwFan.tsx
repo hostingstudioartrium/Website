@@ -71,8 +71,10 @@ const staticStyle = (index: number) => {
 // The section is sticky (CSS), with a spacer after it inside the same wrapper. While the spacer scrolls by, the
 // browser holds the section still and the cards leave the stack one at a time. When the last card has left, the
 // sticky hold ends by itself and the page scrolls on. The last card stays in front.
-// Scrolling back up shows the full stack standing still and skips the hold, straight to the top of the page. That is
-// the only time the script moves the scroll position. From the top, scrolling down plays it again.
+// Scrolling back up during the hold plays the cards backwards, so they follow the scroll both ways.
+// Only once the reader has gone on to the next section does the way back up show the full stack standing still and skip
+// the hold, straight to the top of the page. That is the only time the script moves the scroll position. From the top,
+// scrolling down plays it again.
 // Sticky needs every element around it to be free of overflow hidden/auto/scroll (overflow-x: clip is fine).
 export function WcwFan({ heading, body, items }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -115,8 +117,8 @@ export function WcwFan({ heading, body, items }: Props) {
           });
         }
 
-        // still: the reader has turned back up, so the full stack stands still. It moves again only after a return to
-        // the very top of the page.
+        // still: the reader has gone on to the next section, so the full stack stands still. It moves again only after a
+        // return to the very top of the page.
         let still = false;
         const showStill = () => {
           still = true;
@@ -124,28 +126,26 @@ export function WcwFan({ heading, body, items }: Props) {
         };
 
         // The hold lasts from the wrapper's top reaching the top of the screen until its bottom reaches the bottom.
-        // Going down: the cards follow the scroll. Going up: the stack stands still, in full.
+        // The cards follow the scroll, down and up, until the reader has gone on to the next section.
         ScrollTrigger.create({
           trigger: wrap,
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => {
             if (self.progress === 0) {
-              // Back at the top: the full stack, ready to play on the next scroll down. Stop here: the reader arrived by
-              // scrolling up, so the check below would switch "still" on again and the cards would never move.
+              // Back at the top: the full stack, ready to play on the next scroll down.
               still = false;
               exit.progress(0);
               return;
             }
-            if (self.direction < 0) {
-              if (!still) showStill();
-              // Going up, nothing plays during the hold, so there is nothing to scroll through: go to the top at once.
-              // While the section is held, the screen looks the same at every position, so the jump cannot be seen.
-              const held = self.scroll() - self.start <= spacer.offsetHeight;
-              if (held) requestAnimationFrame(jumpToTop); // after this scroll update has finished
+            if (!still) {
+              exit.progress(self.progress);
               return;
             }
-            if (!still) exit.progress(self.progress);
+            // Coming back up from the next section, nothing plays during the hold, so there is nothing to scroll through: go
+            // to the top at once. The full stack stands still at every position of the hold, so the jump cannot be seen.
+            const held = self.scroll() - self.start <= spacer.offsetHeight;
+            if (self.direction < 0 && held) requestAnimationFrame(jumpToTop); // after this scroll update has finished
           },
         });
 
