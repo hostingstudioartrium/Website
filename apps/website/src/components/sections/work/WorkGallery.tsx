@@ -91,8 +91,8 @@ export function WorkGallery({ projects, cardLogo }: Props) {
                       className="group relative h-full min-h-0 cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                     >
                       {/* Rises from below when the row comes into view: rows one after another, and within a
-                          row left to right. Slight zoom on hover; no caption. */}
-                      <RiseImage delay={rowIndex * 0.15 + position * 0.08} className="h-full w-full">
+                          row left to right. Slight zoom on hover; no caption. fromPlace: the gallery is exactly one screen. */}
+                      <RiseImage fromPlace delay={rowIndex * 0.15 + position * 0.08} className="h-full w-full">
                         <MediaFrame
                           image={project.imageKey}
                           label={project.title}

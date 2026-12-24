@@ -12,13 +12,19 @@ type Props = {
   children: ReactNode;
   /** Seconds to wait after the image comes into view, so images next to each other follow one another. */
   delay?: number;
+  /**
+   * Start when the image's final place (its parent) comes into view. Without it, the image itself is measured, which
+   * waits 160px lower, so it starts a little later. Needed where a section fits one screen exactly: there, the bottom
+   * images would stay hidden until the reader scrolls past the section.
+   */
+  fromPlace?: boolean;
   className?: string;
 };
 
 // An image that rises from below when it scrolls into view: it moves up, unmasks from its bottom edge and settles
 // from a slight zoom. The same entrance as the What We Create cards and the home carousel. It plays each time the
 // reader scrolls down to it, never in reverse on the way up (see playOnEnter).
-export function RiseImage({ children, delay = 0, className = "" }: Props) {
+export function RiseImage({ children, delay = 0, fromPlace = false, className = "" }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -38,7 +44,7 @@ export function RiseImage({ children, delay = 0, className = "" }: Props) {
         .to(zoom, { scale: 1, duration: 1.0, ease: "power3.out" }, delay);
 
       // Trigger on the section-independent wrapper so each image plays when it reaches the screen.
-      playOnEnter(root, timeline, "top 90%");
+      playOnEnter((fromPlace && root.parentElement) || root, timeline, "top 90%");
     },
     { scope: rootRef },
   );
